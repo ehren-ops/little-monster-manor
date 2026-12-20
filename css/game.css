@@ -289,3 +289,7 @@ svg{display:block}
 .seg button.on{background:linear-gradient(#ffe38a,#e0a93a);border-color:var(--gold);color:var(--ink)}
 .seg.sunlock button:not([data-t=sunshine]){opacity:.4}
 .world.on small{display:none}
+.navbtn{display:flex;align-items:center;justify-content:center;gap:10px;min-width:clamp(140px,34vh,200px);padding:0 clamp(16px,4vh,30px)}
+.navbtn b{font-size:clamp(22px,6vh,32px);font-weight:700}
+.navbtn .gl{display:block}
+.navbtn svg{display:block;width:clamp(26px,7vh,38px);height:clamp(26px,7vh,38px);fill:currentColor}

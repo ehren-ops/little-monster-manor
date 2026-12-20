@@ -2061,6 +2061,12 @@
       bell(1047, 0.09, 0.6, 0.06);
       bell(1319, 0.2, 0.8, 0.05);
     },
+    hero(t) {
+      try {
+        if (HERO_SND[t]) HERO_SND[t]();
+      } catch (e) {
+      }
+    },
     pop() {
       tone(880, 0, 0.12, "sine", 0.14);
       tone(1320, 0.05, 0.12, "sine", 0.1);
@@ -2168,6 +2174,75 @@
     s.start(t);
     s.stop(t + d + 0.1);
   }
+  function glide(t0, d, pts, type, v, lp, vib) {
+    const a = au();
+    if (!a || !prefs.sound || a.state !== "running") return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type;
+    o.frequency.setValueAtTime(pts[0][1], t);
+    pts.slice(1).forEach((p) => o.frequency.linearRampToValueAtTime(p[1], t + p[0] * d));
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, d * 0.2));
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g);
+    let out = g;
+    if (lp) {
+      const f = a.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = lp;
+      g.connect(f);
+      out = f;
+    }
+    if (vib) {
+      const l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = vib[0];
+      lg.gain.value = vib[1];
+      l.connect(lg);
+      lg.connect(o.frequency);
+      l.start(t);
+      l.stop(t + d + 0.05);
+    }
+    out.connect(master());
+    o.start(t);
+    o.stop(t + d + 0.05);
+  }
+  var HERO_SND = {
+    vp() {
+      glide(0, 0.09, [[0, 1700], [1, 2600]], "sine", 0.07);
+      glide(0.13, 0.09, [[0, 1800], [1, 2800]], "sine", 0.07);
+      bell(1568, 0.3, 0.5, 0.05);
+      bell(2093, 0.38, 0.5, 0.04);
+    },
+    // bat squeaks and a bright bell
+    wi() {
+      for (let i = 0; i < 5; i++) glide(i * 0.13, 0.11, [[0, 430 + i % 2 * 70], [1, 300 + i % 2 * 60]], "sawtooth", 0.05, 1500);
+      sfx.sparkle && setTimeout(() => sfx.sparkle(), 700);
+    },
+    // a cackle
+    gh() {
+      glide(0, 1.1, [[0, 330], [0.4, 540], [1, 300]], "sine", 0.12, null, [6, 12]);
+      glide(0, 1.1, [[0, 660], [0.4, 1080], [1, 600]], "sine", 0.03, null, [6, 20]);
+    },
+    // wooooo
+    co() {
+      [262, 330, 392].forEach((f, i) => tone(f, i * 0.17, 0.16, "triangle", 0.12));
+      tone(131, 0.55, 0.7, "sawtooth", 0.05);
+      tone(196, 0.55, 0.7, "sawtooth", 0.04);
+    },
+    // one, two, three, dramatic chord
+    fr() {
+      noise(0, 0.25, 0.08, "bandpass", 2500);
+      glide(0, 0.3, [[0, 1400], [1, 90]], "sawtooth", 0.06, 2e3);
+      glide(0.35, 0.5, [[0, 120], [0.5, 95], [1, 70]], "sawtooth", 0.1, 350, [7, 6]);
+    },
+    // zap and a grumble
+    wa() {
+      [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * 0.07, 0.35, "triangle", 0.08));
+      bell(1976, 0.4, 0.6, 0.04);
+      tone(110, 0.36, 0.3, "sine", 0.12);
+    }
+    // spell and a thump
+  };
   var TRACKS = {
     lullaby: {
       eighth: 0.44,
@@ -4974,7 +5049,7 @@
       el3.setAttribute("aria-label", HERO_NAMES[t]);
       el3.onclick = () => {
         picked = i;
-        sfx.pop();
+        sfx.hero(t);
         say(HERO_NAMES[t], { rate: 0.85 });
         drawSelect(0);
       };

@@ -52,12 +52,15 @@ function scan(text) {
     else if (!sel.startsWith('@')) for (const s of sel.split(',').map(x => x.trim())) {
       const r = info[s] || (info[s] = {});
       for (const dc of splitTop(body, ';')) { const k = dc.indexOf(':'); if (k < 0) continue; const p = dc.slice(0, k).trim(), val = dc.slice(k + 1).trim();
-        if (p === 'display') r.display = val; if (p === 'flex-direction') r.dir = val; if (p === 'flex-wrap') r.wrap = val; if (p === 'flex-flow') { if (/column/.test(val)) r.dir = 'column'; if (/wrap/.test(val) && !/nowrap/.test(val)) r.wrap = 'wrap'; } }
+        if (p === 'display') r.display = val; if (p === 'flex-direction') r.dir = val; if (p === 'place-items' && /center/.test(val)) r.pic = 1; if (/^grid-template/.test(p)) r.tmpl = 1; if (p === 'flex-wrap') r.wrap = val; if (p === 'flex-flow') { if (/column/.test(val)) r.dir = 'column'; if (/wrap/.test(val) && !/nowrap/.test(val)) r.wrap = 'wrap'; } }
     }
     i = j;
   }
 }
 scan(css);
+// Old Safari does not reliably centre content of a <button> that is a grid container, so grid + place-items:center becomes a centred flex column.
+const centredGrid = r => r && /grid/.test(r.display || '') && r.pic && !r.tmpl;
+for (const r of Object.values(info)) if (centredGrid(r)) { r.display = 'flex'; r.dir = 'column'; }
 const manualKind = { '#done .row-actions': 'flex', '.ibtn.diff': 'grid', '.ibtn.tog2': 'grid' }; // selectors that inherit display from another rule
 const warn = [];
 function lowerBlock(text) {
@@ -71,6 +74,7 @@ function lowerBlock(text) {
     if (sel.startsWith('@media') || sel.startsWith('@supports')) { res += `${head}{${lowerBlock(body)}}`; i = j; continue; }
     if (sel.startsWith('@')) { res += `${head}{${lowerClamp(body)}}`; i = j; continue; }
     const decls = [], extra = []; let gapRow = null, gapCol = null;
+    const toFlex = sel.split(',').some(x => { const r = info[x.trim()]; return r && r.pic && !r.tmpl && /grid/.test(body.replace(/\s/g, '').match(/display:([a-z-]+)/) ? RegExp.$1 : ''); });
     for (const dc of splitTop(body, ';')) {
       const k = dc.indexOf(':'); if (k < 0) { if (dc.trim()) decls.push(dc.trim()); continue; }
       const p = dc.slice(0, k).trim(); let v = lowerClamp(dc.slice(k + 1).trim());
@@ -80,6 +84,8 @@ function lowerBlock(text) {
         if (p === 'gap') { gapRow = w[0]; gapCol = w[1] || w[0]; } else if (p === 'row-gap') gapRow = w[0]; else gapCol = w[0];
         continue;
       }
+      if (toFlex && p === 'display') { decls.push('display:flex', 'flex-direction:' + (sel === '.ibig' ? 'row' : 'column'), 'align-items:center', 'justify-content:center'); continue; }
+      if (toFlex && (p === 'place-items' || p === 'align-content')) continue;
       decls.push(`${p}:${v}`);
     }
     if (gapRow || gapCol) {
@@ -111,6 +117,13 @@ if (wrapGap['#fit']) {
   const [pr, pc] = wrapGap['#fit'];
   for (const [s, [r, c]] of Object.entries(wrapGap)) if (s !== '#fit' && /^\.[a-z]+$/.test(s)) legacyCss += `#fit>${s}{margin:calc(${pr} * .5 - ${r} * .5) calc(${pc} * .5 - ${c} * .5)}\n`;
 }
+legacyCss += `
+/* Icons and pictures sit dead centre in round and big buttons even if the browser mishandles flex or grid inside a button */
+.pad{position:relative}
+.corner>svg,.corner>canvas,.pad>svg{position:absolute;left:50%;top:50%;margin:0;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
+.ibtn>svg,.ibtn>.gl,.diff>svg,.world>.gl{margin-left:auto;margin-right:auto}
+.srow{display:flex;align-items:center}.srow b{flex:1;min-width:0}.srow .sw{margin-left:10px}
+`;
 legacyCss += '\n/* #fit turns into a grid on slot puzzles, where the margin stand-in for gap must not apply */\n#fit.hs{margin:0}#fit.hs>*{margin:0}\n';
 fs.writeFileSync(path.join(out, 'game.css'), legacyCss);
 

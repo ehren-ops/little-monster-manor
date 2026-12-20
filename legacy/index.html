@@ -105,15 +105,15 @@
 <!-- HERO SELECT -->
 <section id="select" class="screen" hidden>
   <h2>Choose your hero!</h2>
-  <p class="selhint">Tap a friend, then press the big play button.</p>
+  <p class="selhint">Tap a friend to hear them. Then press Next.</p>
   <div class="well" id="selWell">
     <canvas id="selCv" width="256" height="64"></canvas>
     <div id="selBtns"></div>
   </div>
   <div class="heroname" id="heroName">&nbsp;</div>
   <div class="row-actions">
-    <button class="big ghostbtn ibig" id="selBack" aria-label="Back" data-ic="back"></button>
-    <button class="big gold ibig play" id="selGo" aria-label="Go" data-ic="play"></button>
+    <button class="big ghostbtn navbtn" id="selBack" aria-label="Back"><span class="gl" data-ic="back"></span><b>Back</b></button>
+    <button class="big gold navbtn" id="selGo" aria-label="Next"><b>Next</b><span class="gl" data-ic="next"></span></button>
   </div>
 </section>
 

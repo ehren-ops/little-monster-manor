@@ -106,3 +106,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Four tracks: Waltz (new default for Dark Manor), Lullaby, Calm (soft major key, harp and pad, less moody) and Sunshine (bright and bouncy).
 - Saves from before this update switch to Waltz once. After that the player's own choice is kept.
 - World and music are linked: choosing Sunny Kingdom plays Sunshine automatically and locks the picker, and going back to Dark Manor restores the player's own style. The Sunny Kingdom button stays greyed out until that world is built.
+
+### Update: hero picker and iPad button centering
+- Hero picker buttons now say Back (arrow left) and Next (arrow right), and the hint reads "Tap a friend to hear them. Then press Next."
+- Each hero makes its own sound when tapped: Vampire Princess (bat squeaks and a bell), Little Witch (cackle), Ghost Girl (a wobbly woooo), Little Count (one, two, three and a dramatic chord), Frankie (zap and grumble), Boy Warlock (spell and thump). They follow the Sounds switch.
+- Legacy build: buttons that centred their icon with grid are now built as centred flex columns, and round buttons also centre the icon by position, so icons and pictures sit in the middle on old Safari.

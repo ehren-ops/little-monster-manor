@@ -45,6 +45,7 @@ function noise(t0, d, v, ftype, freq) {
 const rnd = n => Math.floor(Math.random() * n);
 export const sfx = {
   chime() { bell(784, 0, .5, .07); bell(1047, .09, .6, .06); bell(1319, .2, .8, .05); },
+  hero(t) { try { if (HERO_SND[t]) HERO_SND[t](); } catch (e) { /* sound is optional */ } },
   pop() { tone(880, 0, .12, 'sine', .14); tone(1320, .05, .12, 'sine', .1); },
   oops() { tone(300, 0, .2, 'sine', .12); tone(240, .14, .25, 'sine', .1); },
   ping(i) { tone(500 + i * 50, 0, .25, 'triangle', .16); },
@@ -78,6 +79,25 @@ function mwind(t, d, v) { // a faint breath of wind through the old hall
   const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + d * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + d);
   s.connect(f); f.connect(g); g.connect(mus.inp); s.start(t); s.stop(t + d + 0.1);
 }
+// Short character sounds for the hero picker, all made with WebAudio.
+function glide(t0, d, pts, type, v, lp, vib) { // pts: [fraction of d, frequency]
+  const a = au(); if (!a || !prefs.sound || a.state !== 'running') return;
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0; o.type = type;
+  o.frequency.setValueAtTime(pts[0][1], t); pts.slice(1).forEach(p => o.frequency.linearRampToValueAtTime(p[1], t + p[0] * d));
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, d * 0.2)); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); let out = g;
+  if (lp) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; g.connect(f); out = f; }
+  if (vib) { const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = vib[0]; lg.gain.value = vib[1]; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + d + 0.05); }
+  out.connect(master()); o.start(t); o.stop(t + d + 0.05);
+}
+const HERO_SND = {
+  vp() { glide(0, .09, [[0, 1700], [1, 2600]], 'sine', .07); glide(.13, .09, [[0, 1800], [1, 2800]], 'sine', .07); bell(1568, .3, .5, .05); bell(2093, .38, .5, .04); }, // bat squeaks and a bright bell
+  wi() { for (let i = 0; i < 5; i++) glide(i * .13, .11, [[0, 430 + (i % 2) * 70], [1, 300 + (i % 2) * 60]], 'sawtooth', .05, 1500); sfx.sparkle && setTimeout(() => sfx.sparkle(), 700); }, // a cackle
+  gh() { glide(0, 1.1, [[0, 330], [.4, 540], [1, 300]], 'sine', .12, null, [6, 12]); glide(0, 1.1, [[0, 660], [.4, 1080], [1, 600]], 'sine', .03, null, [6, 20]); }, // wooooo
+  co() { [262, 330, 392].forEach((f, i) => tone(f, i * .17, .16, 'triangle', .12)); tone(131, .55, .7, 'sawtooth', .05); tone(196, .55, .7, 'sawtooth', .04); }, // one, two, three, dramatic chord
+  fr() { noise(0, .25, .08, 'bandpass', 2500); glide(0, .3, [[0, 1400], [1, 90]], 'sawtooth', .06, 2000); glide(.35, .5, [[0, 120], [.5, 95], [1, 70]], 'sawtooth', .1, 350, [7, 6]); }, // zap and a grumble
+  wa() { [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * .07, .35, 'triangle', .08)); bell(1976, .4, .6, .04); tone(110, .36, .3, 'sine', .12); } // spell and a thump
+};
 const TRACKS = {
   lullaby: {
     eighth: 0.44, bars: 16, vol: 0.26, lp: 2200, echo: [0.52, 0.34, 0.32],

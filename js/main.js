@@ -149,7 +149,7 @@ function buildSelBtns() {
   const b = $('selBtns'); b.innerHTML = '';
   HEROES.forEach((t, i) => {
     const el = document.createElement('button'); el.setAttribute('aria-label', HERO_NAMES[t]);
-    el.onclick = () => { picked = i; sfx.pop(); say(HERO_NAMES[t], { rate: 0.85 }); drawSelect(0); };
+    el.onclick = () => { picked = i; sfx.hero(t); say(HERO_NAMES[t], { rate: 0.85 }); drawSelect(0); };
     b.appendChild(el);
   });
 }
