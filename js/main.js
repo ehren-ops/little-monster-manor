@@ -6,14 +6,14 @@ import { LEVELS } from './levels.js';
 import { fitCanvas } from './engine.js';
 import { startLevel, stopLevel, stats } from './game.js';
 import { data, kid, save, resetLevel, levelState, addKid, switchKid, MAX_KIDS } from './save.js';
-import { say, sfx, prefs, stopSay, setMusic } from './audio.js';
+import { say, sfx, prefs, stopSay, setMusic, setTrack } from './audio.js';
 import { paintIcons, ic } from './icons.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 
 const $ = id => document.getElementById(id);
-const screens = ['title', 'who', 'settings', 'select', 'game'];
+const screens = ['title', 'who', 'settings', 'name', 'select', 'game'];
 let current = '', timer = 0;
-prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice !== false;
+prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice !== false; prefs.track = data.track === 'waltz' ? 'waltz' : 'lullaby';
 paintIcons();
 sparkleS.seen = kid().seen;
 
@@ -29,6 +29,23 @@ function show(name) {
   if (name === 'who') buildWho();
   if (name === 'settings') paintSettings();
 }
+
+/* ---------- name entry ---------- */
+let nameNext = 'title';
+function openName(next) {
+  nameNext = next; $('nameIn').value = kid().name || ''; show('name'); $('nameIn').focus();
+  say('What is your name?', { rate: 0.85 });
+}
+function finishName() {
+  const v = $('nameIn').value.trim().replace(/\s+/g, ' ');
+  if (!v) { const e = $('nameIn'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); sfx.oops(); e.focus(); return; }
+  $('nameIn').blur(); kid().name = v.charAt(0).toUpperCase() + v.slice(1); save(); sfx.chime();
+  say('Nice to meet you, ' + kid().name + '!', { rate: 0.85 });
+  if (nameNext === 'play') { if (kid().hero) play(); else show('select'); } else show(nameNext);
+}
+$('nameGo').onclick = finishName;
+$('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finishName(); } });
+$('nameBack').onclick = () => { sfx.pop(); $('nameIn').blur(); show(kid().name ? (nameNext === 'settings' ? 'settings' : 'title') : 'title'); };
 
 /* ---------- small hero portraits ---------- */
 function portrait(cv, heroes) {
@@ -46,14 +63,14 @@ function buildWho() {
   data.kids.forEach((k, i) => {
     const b = document.createElement('button'); b.className = 'pcard' + (i === data.cur ? ' on' : ''); b.setAttribute('aria-label', 'Player ' + (i + 1));
     const c = document.createElement('canvas'); c.width = 30; c.height = 40; portrait(c, [k.hero || 'vp']);
-    const n = document.createElement('span'); n.className = 'num'; n.textContent = String(i + 1);
+    const n = document.createElement('span'); n.className = 'num'; n.textContent = k.name || String(i + 1);
     b.append(c, n);
-    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); show(kid().hero ? 'title' : 'select'); };
+    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); if (!kid().name) openName('title'); else show(kid().hero ? 'title' : 'select'); };
     box.appendChild(b);
   });
   if (data.kids.length < MAX_KIDS) {
-    const b = document.createElement('button'); b.className = 'pcard'; b.setAttribute('aria-label', 'New player'); b.innerHTML = ic('plus') + '<span class="num">' + (data.kids.length + 1) + '</span>';
-    b.onclick = () => { sfx.pop(); addKid(); sparkleS.seen = kid().seen; picked = 0; paintTitleIcons(); show('select'); };
+    const b = document.createElement('button'); b.className = 'pcard'; b.setAttribute('aria-label', 'New player'); b.innerHTML = ic('plus');
+    b.onclick = () => { sfx.pop(); addKid(); sparkleS.seen = kid().seen; picked = 0; paintTitleIcons(); openName('select'); };
     box.appendChild(b);
   }
 }
@@ -63,6 +80,8 @@ $('whoBack').onclick = () => { sfx.pop(); show('title'); };
 /* ---------- settings ---------- */
 function paintSettings() {
   document.querySelectorAll('#diffRow .diff').forEach(b => b.classList.toggle('on', b.dataset.d === kid().diff));
+  $('nameLbl').textContent = kid().name || 'Name';
+  document.querySelectorAll('#moreRow .trk').forEach(b => b.classList.toggle('on', b.dataset.t === prefs.track));
   document.querySelectorAll('#togRow .tog').forEach(b => {
     const on = prefs[b.dataset.k]; b.classList.toggle('off', !on); b.querySelector('.badge').innerHTML = ic(on ? 'check' : 'x');
   });
@@ -74,6 +93,8 @@ document.querySelectorAll('#togRow .tog').forEach(b => b.onclick = () => {
   if (prefs[k]) { if (k === 'sound') sfx.chime(); if (k === 'voice') say('Hello, little one!'); } else if (k === 'voice') stopSay();
   paintSettings();
 });
+document.querySelectorAll('#moreRow .trk').forEach(b => b.onclick = () => { prefs.track = b.dataset.t; data.track = prefs.track; save(); if (!prefs.music) { prefs.music = true; data.music = true; save(); } setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings(); });
+$('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
 $('setBack').onclick = () => { sfx.pop(); show('title'); };
 
@@ -93,7 +114,7 @@ function drawTitle(f) {
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
 }
-$('playBtn').onclick = () => { sfx.pop(); if (!kid().hero) { show('select'); } else play(); };
+$('playBtn').onclick = () => { sfx.pop(); if (!kid().name) openName('play'); else if (!kid().hero) show('select'); else play(); };
 $('heroBtn').onclick = () => { sfx.pop(); show('select'); };
 
 /* ---------- hero select ---------- */

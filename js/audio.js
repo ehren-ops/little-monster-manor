@@ -1,5 +1,5 @@
 // Narration (device speech for now; clips arrive in milestone 6) and WebAudio sound effects.
-export const prefs = { sound: true, music: true, voice: true };
+export const prefs = { sound: true, music: true, voice: true, track: 'lullaby' };
 
 let ac = null, mst = null, nb = null, voice = null;
 function au() {
@@ -9,8 +9,18 @@ function au() {
     return ac;
   } catch (e) { return null; }
 }
+// iPhone mutes WebAudio when the ringer switch is on silent. Looping a silent <audio> clip makes iOS treat the page as media playback.
+let silentEl = null;
+function makeSilent() {
+  const n = 8000, b = new Uint8Array(44 + n), dv = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, 8000, true); dv.setUint32(28, 8000, true); dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); w(36, 'data'); dv.setUint32(40, n, true); b.fill(128, 44);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
 let gestured = false;
-export function unlock() { au(); gestured = true; if (prefs.music && !mus.timer && !document.hidden) startMusic(); }
+export function unlock() {
+  au(); gestured = true;
+  try { if (!silentEl) { silentEl = new Audio(makeSilent()); silentEl.loop = true; silentEl.setAttribute('playsinline', ''); } if (silentEl.paused) silentEl.play().catch(() => {}); } catch (e) { /* no audio element */ }
+ if (prefs.music && !mus.timer && !document.hidden) startMusic(); }
 ['pointerdown', 'touchend', 'click', 'keydown'].forEach(ev => document.addEventListener(ev, unlock, { passive: true }));
 
 function master() {
@@ -50,15 +60,10 @@ export const sfx = {
   creak() { const a = au(); if (!a || !prefs.sound || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; const t = a.currentTime; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(115, t + .35); o.frequency.linearRampToValueAtTime(85, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.connect(f); f.connect(g); g.connect(master()); o.start(t); o.stop(t + .7); noise(0, .5, .02, 'bandpass', 900); }
 };
 
-// ---------- music: a slow gothic lullaby in A minor, soft music-box melody over a warm pad, scheduled ahead with WebAudio ----------
-const mus = { gain: null, inp: null, timer: 0, next: 0, n: 0, duck: 1 };
+// ---------- music: two tracks, both scheduled ahead with WebAudio ----------
+// "lullaby": slow gothic lullaby, music-box melody over a warm pad (default). "waltz": the original brighter music-box waltz.
+const mus = { gain: null, inp: null, timer: 0, next: 0, n: 0, duck: 1, T: null };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
-// 16 bars of 3/4: first half moody A minor, second half lifts to C major so it stays gentle and never tense.
-const CH = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [52, 56, 59], [57, 60, 64],
-  [55, 60, 64], [55, 59, 62], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [53, 57, 60], [52, 56, 59]];
-const MEL = [[76, 0, 0, 81, 0, 79], [76, 0, 72, 0, 0, 0], [77, 0, 0, 81, 0, 77], [76, 0, 72, 0, 79, 0], [77, 0, 74, 0, 0, 81], [79, 0, 76, 0, 72, 0], [80, 0, 0, 83, 0, 80], [81, 0, 0, 0, 0, 0],
-  [79, 0, 0, 84, 0, 79], [79, 0, 74, 0, 83, 0], [81, 0, 77, 0, 0, 72], [76, 0, 0, 79, 0, 76], [74, 0, 77, 0, 81, 0], [76, 0, 0, 72, 0, 69], [77, 0, 0, 72, 0, 0], [80, 0, 0, 76, 0, 0]];
-const EIGHTH = 0.44;
 function mnote(f, t, d, type, v, att) {
   const a = au(); if (!a || !mus.inp) return;
   const o = a.createOscillator(), g = a.createGain(); o.type = type; o.frequency.value = f;
@@ -72,36 +77,57 @@ function mwind(t, d, v) { // a faint breath of wind through the old hall
   const g = a.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + d * 0.5); g.gain.linearRampToValueAtTime(0.0001, t + d);
   s.connect(f); f.connect(g); g.connect(mus.inp); s.start(t); s.stop(t + d + 0.1);
 }
-function mstep(t, n) {
-  const bar = Math.floor(n / 6) % 16, s = n % 6;
-  if (s === 0) {
-    CH[bar].forEach((m, i) => { mnote(hz(m), t, EIGHTH * 6.4, 'sine', 0.05, 0.9); mnote(hz(m) * 1.003, t, EIGHTH * 6.4, 'triangle', 0.018, 1.1); });
-    mnote(hz(CH[bar][0] - 24), t, EIGHTH * 6, 'sine', 0.1, 0.4); // deep root, like a distant organ
-    if (bar % 4 === 1) mwind(t, EIGHTH * 8, 0.035);
+const TRACKS = {
+  lullaby: {
+    eighth: 0.44, bars: 16, vol: 0.26, lp: 2200, echo: [0.52, 0.34, 0.32],
+    // first half moody A minor, second half lifts to C major so it stays gentle and never tense
+    CH: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [52, 56, 59], [57, 60, 64], [55, 60, 64], [55, 59, 62], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [53, 57, 60], [52, 56, 59]],
+    MEL: [[76, 0, 0, 81, 0, 79], [76, 0, 72, 0, 0, 0], [77, 0, 0, 81, 0, 77], [76, 0, 72, 0, 79, 0], [77, 0, 74, 0, 0, 81], [79, 0, 76, 0, 72, 0], [80, 0, 0, 83, 0, 80], [81, 0, 0, 0, 0, 0], [79, 0, 0, 84, 0, 79], [79, 0, 74, 0, 83, 0], [81, 0, 77, 0, 0, 72], [76, 0, 0, 79, 0, 76], [74, 0, 77, 0, 81, 0], [76, 0, 0, 72, 0, 69], [77, 0, 0, 72, 0, 0], [80, 0, 0, 76, 0, 0]],
+    step(t, n) {
+      const bar = Math.floor(n / 6) % 16, s = n % 6, E = this.eighth;
+      if (s === 0) {
+        this.CH[bar].forEach(m => { mnote(hz(m), t, E * 6.4, 'sine', 0.05, 0.9); mnote(hz(m) * 1.003, t, E * 6.4, 'triangle', 0.018, 1.1); });
+        mnote(hz(this.CH[bar][0] - 24), t, E * 6, 'sine', 0.1, 0.4);
+        if (bar % 4 === 1) mwind(t, E * 8, 0.035);
+      }
+      if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E * 2.6, 'sine', 0.05, 0.05);
+      const m = this.MEL[bar][s];
+      if (m) { mnote(hz(m), t, 1.8, 'sine', 0.075, 0.006); mnote(hz(m) * 2, t, 0.45, 'sine', 0.022, 0.004); mnote(hz(m) * 3.01, t, 0.15, 'sine', 0.008, 0.002); }
+      if (bar === 15 && s === 5) mnote(hz(93), t, 2.2, 'sine', 0.03, 0.01);
+    }
+  },
+  waltz: {
+    eighth: 0.36, bars: 8, vol: 0.3, lp: 9000, echo: null,
+    CH: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59], [57, 60, 64], [53, 57, 60], [52, 56, 59], [57, 60, 64]],
+    MEL: [[81, 0, 76, 0, 72, 76], [77, 0, 72, 0, 69, 72], [74, 0, 77, 0, 81, 77], [76, 0, 80, 0, 83, 80], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 77, 72], [80, 0, 76, 0, 71, 76], [69, 0, 72, 0, 76, 0]],
+    step(t, n) {
+      const bar = Math.floor(n / 6) % 8, s = n % 6, E = this.eighth;
+      if (s === 0) { this.CH[bar].forEach(m => mnote(hz(m), t, E * 6.2, 'triangle', 0.05, 0.5)); mnote(hz(this.CH[bar][0] - 12), t, E * 2.8, 'sine', 0.11, 0.03); }
+      if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E * 2.4, 'sine', 0.07, 0.03);
+      const m = this.MEL[bar][s];
+      if (m) { mnote(hz(m), t, 1.3, 'sine', 0.085, 0.006); mnote(hz(m) * 2, t, 0.35, 'sine', 0.03, 0.004); }
+    }
   }
-  if (s === 3) mnote(hz(CH[bar][0] - 12), t, EIGHTH * 2.6, 'sine', 0.05, 0.05);
-  const m = MEL[bar][s];
-  if (m) { mnote(hz(m), t, 1.8, 'sine', 0.075, 0.006); mnote(hz(m) * 2, t, 0.45, 'sine', 0.022, 0.004); mnote(hz(m) * 3.01, t, 0.15, 'sine', 0.008, 0.002); }
-  if (bar === 15 && s === 5) mnote(hz(93), t, 2.2, 'sine', 0.03, 0.01); // tiny star-bell before the loop restarts
-}
+};
 export function startMusic() {
   const a = au(); if (!a || !prefs.music || mus.timer) return;
-  mus.gain = a.createGain(); mus.gain.gain.value = 0.0001; mus.gain.gain.linearRampToValueAtTime(0.26 * mus.duck, a.currentTime + 2); mus.gain.connect(master());
-  // warm lowpass plus a soft echo so it sounds like a big stone hall
-  mus.inp = a.createGain(); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
-  const dl = a.createDelay(1); dl.delayTime.value = 0.52; const fb = a.createGain(); fb.gain.value = 0.34; const wet = a.createGain(); wet.gain.value = 0.32;
-  mus.inp.connect(lp); lp.connect(mus.gain); lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(mus.gain);
+  const T = TRACKS[prefs.track] || TRACKS.lullaby; mus.T = T;
+  mus.gain = a.createGain(); mus.gain.gain.value = 0.0001; mus.gain.gain.linearRampToValueAtTime(T.vol * mus.duck, a.currentTime + 2); mus.gain.connect(master());
+  mus.inp = a.createGain(); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = T.lp;
+  mus.inp.connect(lp); lp.connect(mus.gain);
+  if (T.echo) { const dl = a.createDelay(1); dl.delayTime.value = T.echo[0]; const fb = a.createGain(); fb.gain.value = T.echo[1]; const wet = a.createGain(); wet.gain.value = T.echo[2]; lp.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(mus.gain); }
   mus.next = a.currentTime + 0.1; mus.n = 0;
-  mus.timer = setInterval(() => { while (mus.next < a.currentTime + 0.6) { mstep(mus.next, mus.n++); mus.next += EIGHTH; } }, 120);
+  mus.timer = setInterval(() => { while (mus.next < a.currentTime + 0.6) { T.step(mus.next, mus.n++); mus.next += T.eighth; } }, 120);
 }
 export function stopMusic() {
   if (!mus.timer) return; clearInterval(mus.timer); mus.timer = 0;
   const g = mus.gain, a = ac; mus.gain = null; mus.inp = null;
   try { g.gain.cancelScheduledValues(a.currentTime); g.gain.setTargetAtTime(0.0001, a.currentTime, 0.2); setTimeout(() => { try { g.disconnect(); } catch (e) { /* gone */ } }, 1200); } catch (e) { /* no ctx */ }
 }
+export function setTrack(name) { if (!TRACKS[name]) return; prefs.track = name; if (mus.timer) { stopMusic(); startMusic(); } }
 export function setMusic(on) { prefs.music = on; if (on && gestured) startMusic(); else stopMusic(); }
 // duck the music while a puzzle is open so the narrator is easy to hear
-export function duckMusic(on) { mus.duck = on ? 0.35 : 1; if (mus.gain && ac) mus.gain.gain.setTargetAtTime(0.26 * mus.duck, ac.currentTime, 0.2); }
+export function duckMusic(on) { mus.duck = on ? 0.35 : 1; if (mus.gain && ac) mus.gain.gain.setTargetAtTime((mus.T ? mus.T.vol : 0.26) * mus.duck, ac.currentTime, 0.2); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (prefs.music && gestured) startMusic(); });
 
 // ---------- narration ----------

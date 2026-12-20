@@ -48,6 +48,21 @@
       <button class="ibtn tog" data-k="music" aria-label="Music"><span class="gl" data-ic="note"></span><b>Music</b><span class="badge"></span></button>
       <button class="ibtn tog" data-k="voice" aria-label="Voice"><span class="gl" data-ic="voice"></span><b>Voice</b><span class="badge"></span></button>
     </div>
+    <div class="setrow" id="moreRow">
+      <button class="ibtn tog2" id="nameBtn" aria-label="Change name"><span class="gl" data-ic="pencil"></span><b id="nameLbl">Name</b></button>
+      <button class="ibtn tog2 trk" data-t="lullaby" aria-label="Lullaby music"><span class="gl" data-ic="moon"></span><b>Lullaby</b><span class="badge"></span></button>
+      <button class="ibtn tog2 trk" data-t="waltz" aria-label="Music box waltz"><span class="gl" data-ic="bell"></span><b>Waltz</b><span class="badge"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- NAME -->
+<section id="name" class="screen" hidden>
+  <button class="corner left" id="nameBack" aria-label="Back" data-ic="back"></button>
+  <h2>What is your name?</h2>
+  <div class="namebox">
+    <input id="nameIn" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Type your name" aria-label="Your name" enterkeyhint="done">
+    <button class="big gold ibig play" id="nameGo" aria-label="Done" data-ic="check"></button>
   </div>
 </section>
 

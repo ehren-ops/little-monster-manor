@@ -50,3 +50,10 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - New background track: a slow gothic lullaby (16 bars in 3/4). A soft music-box melody floats over a warm pad and a deep organ-like root note, with a faint breath of wind and a gentle echo like a big stone hall. The first half is moody A minor, the second half lifts into C major so it stays calm.
 - Music and Sounds have separate on and off switches in Settings. The music fades in and out, and it quiets while a puzzle is open.
 - New sound effects: sparkle when you open a hotspot, bat squeak, whoosh when the bat floats away, and a door creak with chimes when the door opens.
+
+### Names, music choice and iPhone sound fix
+
+- Profiles now have names. A player who has no name yet is asked "What is your name?" the first time they press Play, and a new second profile asks right away. The pencil button in Settings changes the name. The narrator uses the name in the welcome.
+- Settings are not behind a parent gate (SPEC.md updated). Login, plans and delete will still use the gate in milestone 5.
+- Music has two tracks you can switch between in Settings: Lullaby (the new calm one, default) and Waltz (the original brighter music-box waltz). The choice is saved.
+- iPhone fix: a silent looping audio clip now plays after the first tap, so music and effects are not muted by the ringer switch.

@@ -46,7 +46,7 @@ export function startLevel(id, callbacks) {
   if (loop) loop.stop();
   loop = new Loop(update, render); loop.start();
   const fresh = !Object.keys(ls.hs).length && !ls.monster;
-  if (fresh && x0 === level.spawn) { toast('Tap the glowing things!', 5200); say(level.intro, { rate: 0.8 }); }
+  if (fresh && x0 === level.spawn) { toast(kid().name ? 'Hello, ' + kid().name + '! Tap the glowing things!' : 'Tap the glowing things!', 5200); say(kid().name ? level.intro.replace('little one', kid().name) : level.intro, { rate: 0.8 }); }
   updateAct();
 }
 export function stopLevel() { if (loop) loop.stop(); loop = null; stopSay(); persist(); G = null; }

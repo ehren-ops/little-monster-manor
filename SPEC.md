@@ -200,7 +200,7 @@ Parents sign in with their existing Sparkle email and password, and one Sparkle 
 - **Login and token:** reuse `rpc`, `tokenCall`, `verifyEnt` and `PUBKEY` unchanged against the same Supabase project. The `sparkle-token` function already allows any origin, so no server change is needed for login.
 - **Entitlement:** read the same `sparkle_status` result Sparkle uses. Paid or promo or trial = all 7 levels.
 - **Free tier:** proposed, Ehren to confirm: level 1 and level 2 free for everyone. Levels 3 to 7 show a friendly locked door that opens the parent gate, then Sparkle's existing plan screen.
-- **Parent gate:** reuse `gateAsk` (times-table question) before login, plans, settings and delete.
+- **Parent gate:** reuse `gateAsk` (times-table question) before login, plans and delete. Settings are not gated (Ehren's call after milestone 2).
 - **Saving:** local first in `localStorage` key `lmm-save`, per child profile: hero, difficulty, levels done, key pieces, hotspots done, play time.
 - **Cloud sync:** add one new SQL file, `supabase/manor_saves.sql`, in the Sparkle repo: a table `sparkle.manor_kids (player_id, kid_key, state jsonb, updated_at)` plus `public.manor_save` and `public.manor_load` RPCs that reuse `sparkle.check_player` and a grow-only merge like `sparkle.merge_kid`. Do not change Sparkle's existing tables.
 - **Legal:** link Sparkle's `terms.html` and `privacy.html`. Add one line to privacy naming Little Monster Manor as a second game under the same account.
@@ -233,7 +233,7 @@ A milestone is done only when every check that applies to it passes on a real iP
 - [ ] Holds 60 fps on an iPhone from 2020 or newer; no frame longer than 50 ms while walking.
 - [ ] Closing the tab mid-level and reopening restores hero, level and key pieces.
 - [ ] Works fully offline after the first visit (milestone 7 on).
-- [ ] Login, purchase and settings sit behind the parent gate (milestone 5 on).
+- [ ] Login, purchase and delete sit behind the parent gate (milestone 5 on). Settings are open to the child.
 - [ ] No em dashes and no monospace font anywhere in the UI.
 - [ ] Nothing in the game links to, mentions or unlocks adult content.
 - [ ] README changelog updated.

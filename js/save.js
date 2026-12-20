@@ -1,7 +1,7 @@
 // Local save in localStorage key "lmm-save", one record per child profile.
 const KEY = 'lmm-save';
 export const newKid = () => ({ name: '', hero: null, diff: 'easy', lvl: 1, x: null, levels: {}, seen: {}, ms: 0 });
-const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: true });
+const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: true, track: 'lullaby' });
 
 function load() {
   try {
