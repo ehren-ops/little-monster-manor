@@ -75,3 +75,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Level 7, Rooftop: five hotspots and Grandpa Dracula's three part sunglasses puzzle (spell SUN, count, odd one out). Then sunrise, and every hero and monster waves in the ending.
 - Hard mode extras: two digit add and subtract with ten frames, Dolch sight word spelling, ABC and growing patterns.
 - The Level complete card now unlocks Next through all seven rooms.
+
+### Milestone 7: Offline and install
+- Service worker (`sw.js`) caches all 31 game files on first visit, so the game plays with no internet. Updates download quietly in the background and appear on the next launch. Bump `VERSION` in `sw.js` to force a clean refresh.
+- Web app manifest and icons: on iPhone or iPad, open the link in Safari, tap Share, then Add to Home Screen. It opens full screen, sideways, like an app.
+- Progress is stored on the device, so it works offline too.

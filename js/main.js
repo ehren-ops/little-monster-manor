@@ -207,3 +207,5 @@ addEventListener('resize', () => { if (current === 'title') fitTitle(); if (curr
 buildSelBtns();
 show('title');
 window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState };
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
