@@ -296,10 +296,10 @@ svg{display:block}
 .herobtn{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;padding:0 clamp(14px,3.4vh,24px)}
 .herobtn canvas{height:clamp(44px,13vh,58px);width:auto;background:none;image-rendering:pixelated}
 .herobtn b{font-size:clamp(15px,4.2vh,24px);line-height:1.1;text-align:left;color:var(--gold2)}
-.sparklink{position:absolute;top:8px;right:max(8px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;height:clamp(40px,11vh,52px);padding:0 clamp(10px,2.4vh,16px);border-radius:99px;border:3px solid var(--gold);background:rgba(43,36,72,.92);color:var(--gold2);text-decoration:none;box-shadow:0 3px 0 #14102a}
+.setcard.slim{padding-top:clamp(2px,.8vh,5px);padding-bottom:clamp(2px,.8vh,5px)}
+.setcard.slim .srow{min-height:clamp(26px,7.6vh,38px)}
+.sparklink{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;height:clamp(28px,8vh,38px);margin-top:clamp(4px,1.2vh,8px);padding:0 8px;border-radius:12px;border:2px solid var(--gold);background:rgba(43,36,72,.95);color:var(--gold2);text-decoration:none;box-shadow:0 3px 0 #14102a}
 .sparklink:active{transform:translateY(3px);box-shadow:none}
 .sparklink .gl{display:block}
-.sparklink svg{display:block;width:clamp(18px,5vh,26px);height:clamp(18px,5vh,26px);fill:currentColor}
-.sparklink .tx{display:block;line-height:1.05;text-align:left}
-.sparklink small{display:block;font-size:clamp(9px,2.3vh,12px);color:#cdbf9c;font-weight:500}
-.sparklink b{display:block;font-size:clamp(11px,2.9vh,15px);color:var(--text)}
+.sparklink svg{display:block;width:clamp(16px,4.4vh,22px);height:clamp(16px,4.4vh,22px);fill:currentColor}
+.sparklink b{font-size:clamp(11px,2.9vh,15px);color:var(--text);white-space:nowrap}

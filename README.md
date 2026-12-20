@@ -126,4 +126,5 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Release routine: run `cd tools && node build-legacy.mjs` before every commit. It restamps `version.json` and `js/version.js`, refreshes the offline file list in `sw.js` and rebuilds `/legacy`.
 
 ### Update: link back to Sparkle Candy Kingdom
-- Settings has a "Back to Sparkle Candy Kingdom" button in the top right that opens https://ehren-ops.github.io/sparkle-candy-kingdom/.
+- Settings has a "Back to Sparkle Candy Kingdom" button at the bottom of the World card that opens https://ehren-ops.github.io/sparkle-candy-kingdom/.
+- The Player card is now a single slim row (name and "Change name") to make room for it.

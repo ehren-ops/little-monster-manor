@@ -4782,7 +4782,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "abbc0ec581";
+  var VERSION = "bf34adebd2";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
