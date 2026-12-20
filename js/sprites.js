@@ -11,31 +11,34 @@ export const CP = {
 export const HEROES = ['vp', 'wi', 'gh', 'co', 'fr', 'wa'];
 export const HERO_NAMES = { vp: 'Vampire Princess', wi: 'Little Witch', gh: 'Ghost Girl', co: 'Little Count', fr: 'Frankie', wa: 'Boy Warlock' };
 
-export function ghost(r, x, y, f) {
+export function ghost(r, x, y, f, pose = {}) {
   y += f % 2; const g = '#eef2ff', gs = '#c9d2f2';
   r(x + 5, y, 8, 1, g); r(x + 3, y + 1, 12, 1, g); r(x + 2, y + 2, 14, 4, g); r(x + 1, y + 6, 16, 16, g); r(x + 14, y + 5, 3, 17, gs);
   for (let i = 0; i < 16; i += 4) r(x + 1 + i, y + 22, 2, 2, i > 11 ? gs : g);
-  r(x - 1, y + 12, 2, 3, g); r(x + 17, y + 12, 2, 3, gs);
+  if (pose.up) { r(x - 1, y + 3, 2, 6, g); r(x + 17, y + 3, 2, 6, gs); r(x - 2, y + 9, 2, 2, g); r(x + 18, y + 9, 2, 2, gs); }
+  else { r(x - 1, y + 12, 2, 3, g); r(x + 17, y + 12, 2, 3, gs); }
   r(x + 4, y + 7, 3, 4, '#1a1028'); r(x + 11, y + 7, 3, 4, '#1a1028'); r(x + 4, y + 7, 1, 1, '#fff'); r(x + 11, y + 7, 1, 1, '#fff');
   r(x + 3, y + 11, 2, 1, '#f08aa8'); r(x + 13, y + 11, 2, 1, '#f08aa8'); r(x + 8, y + 12, 2, 2, '#4a2a5a');
   r(x + 3, y - 1, 4, 3, '#d04a8a'); r(x + 7, y, 2, 2, '#a02a6a'); r(x + 9, y - 1, 4, 3, '#d04a8a');
 }
 
-export function chibi(r, x, y, t, f = 0) {
-  if (t === 'gh') return ghost(r, x, y + 2, f);
+export function chibi(r, x, y, t, f = 0, pose = {}) {
+  if (t === 'gh') return ghost(r, x, y + 2, f, pose);
+  const ls = pose.ls || 0, rs = pose.rs || 0, ll = pose.ll || 0, rl = pose.rl || 0, al = pose.al || 0, ar = pose.ar || 0;
   const p = CP[t];
   if (t === 'co') { r(x - 2, y + 13, 22, 15, '#14101c'); r(x - 1, y + 14, 20, 12, '#8a0f24'); }
   if (t === 'vp') { r(x, y + 3, 2, 16, p.h); r(x + 16, y + 3, 2, 16, p.h); }
   if (t === 'wi') { r(x - 1, y + 8, 2, 10, p.h); r(x + 17, y + 8, 2, 10, p.h); r(x - 1, y + 18, 2, 1, '#8fd14f'); r(x + 17, y + 18, 2, 1, '#8fd14f'); }
-  for (let i = 0; i < 4; i++) { const c = t === 'wi' ? (i % 2 ? '#1a1424' : '#7a3fa0') : '#2a2238'; r(x + 6, y + 21 + i, 2, 1, c); r(x + 10, y + 21 + i, 2, 1, c); }
-  r(x + 5, y + 25, 4, 2, '#1a1220'); r(x + 10, y + 25, 4, 2, '#1a1220');
-  r(x + 5, y + 14, 8, 7, p.o); r(x + 11, y + 14, 2, 7, p.os); r(x + 3, y + 15, 2, 5, p.o); r(x + 13, y + 15, 2, 5, p.os); r(x + 3, y + 20, 2, 1, p.s); r(x + 13, y + 20, 2, 1, p.s);
+  for (let i = 0; i < 4; i++) { const c = t === 'wi' ? (i % 2 ? '#1a1424' : '#7a3fa0') : '#2a2238'; r(x + 6 + ls, y + 21 + i - ll, 2, 1, c); r(x + 10 + rs, y + 21 + i - rl, 2, 1, c); }
+  r(x + 5 + ls, y + 25 - ll, 4, 2, '#1a1220'); r(x + 10 + rs, y + 25 - rl, 4, 2, '#1a1220');
+  r(x + 5, y + 14, 8, 7, p.o); r(x + 11, y + 14, 2, 7, p.os); if (!pose.up) { r(x + 3, y + 15 + al, 2, 5, p.o); r(x + 13, y + 15 + ar, 2, 5, p.os); r(x + 3, y + 20 + al, 2, 1, p.s); r(x + 13, y + 20 + ar, 2, 1, p.s); }
   if (t === 'vp' || t === 'wi') { r(x + 3, y + 18, 12, 3, p.o); r(x + 2, y + 21, 14, 3, p.o); r(x + 12, y + 18, 3, 6, p.os); r(x + 2, y + 23, 14, 1, t === 'vp' ? '#e8c25a' : '#8fd14f'); }
   if (t === 'vp') { r(x + 2, y + 12, 3, 4, '#3a1d52'); r(x + 13, y + 12, 3, 4, '#3a1d52'); r(x + 7, y + 15, 4, 1, '#e8c25a'); }
   if (t === 'wi') { r(x + 5, y + 14, 8, 1, '#8fd14f'); r(x + 8, y + 16, 2, 2, '#e8c25a'); }
   if (t === 'co') { r(x + 5, y + 14, 2, 7, '#14101c'); r(x + 11, y + 14, 2, 7, '#14101c'); r(x + 8, y + 14, 2, 1, '#c8213a'); r(x + 8, y + 17, 2, 2, '#e8c25a'); r(x, y + 8, 3, 6, '#14101c'); r(x + 15, y + 8, 3, 6, '#14101c'); }
   if (t === 'fr') { r(x + 6, y + 16, 2, 2, '#4a7fc4'); r(x + 10, y + 15, 1, 4, '#2e2018'); }
   if (t === 'wa') { r(x + 4, y + 14, 10, 11, p.o); r(x + 11, y + 14, 3, 11, p.os); r(x + 8, y + 14, 2, 11, '#e8c25a'); r(x + 5, y + 18, 1, 1, '#ffe14a'); r(x + 12, y + 21, 1, 1, '#ffe14a'); r(x + 17, y + 4, 1, 23, '#6e4426'); r(x + 16, y + 1, 3, 3, '#7fe0ff'); r(x + 16, y + 1, 1, 1, '#fff'); }
+  if (pose.up) { r(x - 1, y + 14, 5, 2, p.o); r(x - 2, y + 5, 2, 11, p.o); r(x - 2, y + 3, 2, 2, p.s); r(x + 14, y + 14, 5, 2, p.os); r(x + 18, y + 5, 2, 11, p.os); r(x + 18, y + 3, 2, 2, p.s); }
   r(x + 4, y, 10, 1, p.s); r(x + 2, y + 1, 14, 1, p.s); r(x + 1, y + 2, 16, 10, p.s); r(x + 2, y + 12, 14, 1, p.s); r(x + 4, y + 13, 10, 1, p.ss); r(x + 15, y + 3, 2, 9, p.ss);
   r(x + 3, y - 1, 12, 1, p.h); r(x + 1, y, 16, 4, p.h); r(x + 4, y, 4, 1, p.hh); r(x + 9, y + 1, 3, 1, p.hh);
   if (t === 'co') { r(x + 1, y + 4, 2, 4, p.h); r(x + 15, y + 4, 2, 4, p.h); r(x + 8, y + 4, 2, 2, p.h); }
@@ -58,11 +61,20 @@ export function bat(r, x, y, f) {
   r(x + 6, y + 3, 1, 1, '#ffe14a'); r(x + 9, y + 3, 1, 1, '#ffe14a'); r(x + 7, y + 5, 2, 1, '#ff9ac0');
 }
 
+// Poses: idle (2 frames, slow breathing), walk (4), cheer (2, plays on a correct answer). Ghost Girl floats instead of walking.
+const WALK = [{}, { ls: -1, rs: 1, rl: 1, al: 1, ar: -1 }, { bob: -1 }, { ls: 1, rs: -1, ll: 1, al: -1, ar: 1 }];
+export function poseOf(kind, frame) {
+  if (kind === 'walk') return WALK[frame % 4];
+  if (kind === 'cheer') return frame % 2 ? { up: 1, bob: -4 } : { up: 1, bob: -1 };
+  return frame % 2 ? { bob: 1 } : {};
+}
 // Hero with outline. cx = center x, top = y of head top. flip faces left.
-export function drawHero(K, cx, top, t, f, flip) {
+export function drawHero(K, cx, top, t, kind, frame, flip) {
+  const pose = poseOf(kind, frame);
   K.save();
   if (flip) { K.translate(cx * 2, 0); K.scale(-1, 1); }
-  spr(K, rr => chibi(rr, cx - 9, top, t, f));
+  const gf = t === 'gh' ? Math.floor(frame / (kind === 'idle' ? 1 : 1)) : frame;
+  spr(K, rr => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose));
   K.restore();
 }
 // Big friendly bat monster (2x). wave = faster flap.

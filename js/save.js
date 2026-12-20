@@ -1,7 +1,7 @@
 // Local save in localStorage key "lmm-save", one record per child profile.
 const KEY = 'lmm-save';
 export const newKid = () => ({ name: '', hero: null, diff: 'easy', lvl: 1, x: null, levels: {}, seen: {}, ms: 0 });
-const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, voice: true });
+const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: true });
 
 function load() {
   try {
@@ -17,8 +17,12 @@ export function save() { try { localStorage.setItem(KEY, JSON.stringify(data)); 
 // Per level progress: hs = hotspots done, monster = path guard done, done = level finished.
 export function levelState(id) {
   const k = kid();
-  const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false });
+  const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false, plays: 0 });
   return s;
 }
 export const pieces = id => Object.keys(levelState(id).hs).length;
-export function resetLevel(id) { kid().levels[id] = { hs: {}, monster: false, done: false }; kid().x = null; save(); }
+// Replay keeps the play count so puzzles rotate, and keeps the seen list so new questions come first.
+export function resetLevel(id) { const plays = (kid().levels[id] && kid().levels[id].plays || 0) + 1; kid().levels[id] = { hs: {}, monster: false, done: false, plays }; kid().x = null; save(); }
+export const MAX_KIDS = 2;
+export function addKid() { if (data.kids.length >= MAX_KIDS) return false; data.kids.push(newKid()); data.cur = data.kids.length - 1; save(); return true; }
+export function switchKid(i) { if (data.kids[i]) { data.cur = i; save(); } }

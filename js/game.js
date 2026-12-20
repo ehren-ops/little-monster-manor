@@ -101,11 +101,16 @@ function onTap(e) {
 function goTo(g) { G.target = Math.min(g.x, maxX()); G.pending = g; }
 
 /* ---------- puzzles and rewards ---------- */
+// Each replay rotates which puzzle type sits at each hotspot, and Sparkle's seen list favors questions not asked yet.
+function gameFor(h) {
+  const L = G.level, games = L.hotspots.map(x => x.game), i = L.hotspots.indexOf(h);
+  return games[(i + (G.ls.plays || 0)) % games.length];
+}
 async function trigger(g) {
   if (G.busy) return;
   const L = G.level;
   if (g.kind === 'exit') return tryExit();
-  const game = g.kind === 'monster' ? L.monster.game : L.hotspots.find(h => h.id === g.id).game;
+  const game = g.kind === 'monster' ? L.monster.game : gameFor(L.hotspots.find(h => h.id === g.id));
   G.busy = true; loop.paused = true; G.target = null; G.pending = null; input.left = input.right = false;
   $('toast').hidden = true; stopSay();
   const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen });
@@ -156,6 +161,7 @@ function update() {
     else dx = Math.sign(d);
   }
   G.moving = dx !== 0;
+  if (G.moving && G.t % 14 === 0) sfx.step();
   if (dx) { G.dir = dx; G.x += dx * SPEED; }
   G.x = Math.max(10, Math.min(maxX(), G.x));
   // walking into the monster opens its puzzle
@@ -182,11 +188,13 @@ function drawMonster() {
   }
 }
 function drawHeroLayer() {
-  const bob = G.moving ? (Math.floor(G.t / 7) % 2) : 0;
-  let top = HERO_TOP - bob;
-  if (G.cheer > 0) top -= Math.abs(Math.sin(G.cheer / 70 * Math.PI * 4)) * 8;
+  let kind = 'idle', fr = Math.floor(G.t / 40);
+  if (G.cheer > 0) { kind = 'cheer'; fr = Math.floor(G.t / 9); }
+  else if (G.moving) { kind = 'walk'; fr = Math.floor(G.t / 7); }
+  const hero = kid().hero || 'vp';
+  let top = HERO_TOP; if (hero === 'gh') top += Math.round(Math.sin(G.t / 18) * 2) - 1;
   const r = R(K); r(Math.round(G.x) - 8, 110, 16, 2, 'rgba(0,0,0,0.3)');
-  drawHero(K, Math.round(G.x), Math.round(top), kid().hero || 'vp', Math.floor(G.t / (G.moving ? 8 : 30)), G.dir < 0);
+  drawHero(K, Math.round(G.x), top, hero, kind, fr, G.dir < 0);
 }
 function drawHud() {
   const r = R(K); r(4, 4, 52, 14, 'rgba(8,4,16,0.65)'); r(4, 4, 52, 1, '#c89a3a'); r(4, 17, 52, 1, '#c89a3a');

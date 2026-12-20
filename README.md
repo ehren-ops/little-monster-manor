@@ -34,3 +34,13 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - The action button is a star that pulses with a ring when something is ready to open.
 - When the door opens a gold arrow bounces over it and the narrator says to tap the door. The Level complete card says more rooms are coming.
 - The key piece is earned the moment the last answer is right, so closing the window early still gives the piece and plays the flying key animation. The reward screen is shorter.
+
+### Milestone 2: Feel and settings
+
+- Hero animation for all 6 heroes: idle (2 frames, slow breathing), walk (4 frames with leg and arm swing), cheer (2 frames, arms up and hop, plays after a key piece). Ghost Girl floats instead of walking.
+- Footstep sounds and one gothic music-box waltz in WebAudio. The music quiets while a puzzle is open so the narrator is easy to hear.
+- Settings screen (gear on the title): difficulty with 1, 2 or 3 stars, and Sounds, Music and Voice switches that show a green check or a red cross. Difficulty is saved per child.
+- Two child profiles ("who is playing" button top left on the title). Each has its own hero, difficulty, progress and question history. Profiles use hero pictures and numbers, so no reading or typing is needed.
+- Icon-only buttons on every screen: play triangle, back arrow, home, replay arrows, next arrow, star action button. Labels are small extras for grown-ups.
+- Level complete card: Home, Play again with new puzzles, and Next room (shows a padlock until the next level exists). Replaying rotates which puzzle type sits at each hotspot and favors questions the child has not seen yet.
+- Settings are not behind the parent gate yet. That comes with accounts in milestone 5.

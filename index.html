@@ -17,11 +17,36 @@
 <!-- TITLE -->
 <section id="title" class="screen" hidden>
   <div class="well" id="titleWell"><canvas id="titleCv" width="256" height="144"></canvas></div>
+  <button id="whoBtn" class="corner left" aria-label="Who is playing"><canvas id="whoCv" width="30" height="40"></canvas></button>
+  <button id="gearBtn" class="corner" aria-label="Settings" data-ic="gear"></button>
   <div class="titleui">
     <h1>Little Monster Manor</h1>
     <div class="row-actions">
-      <button class="big ghostbtn" id="heroBtn">Pick a hero</button>
-      <button class="big gold" id="playBtn">Play</button>
+      <button class="big ghostbtn ibig" id="heroBtn" aria-label="Pick a hero"><canvas id="heroIc" width="30" height="40"></canvas></button>
+      <button class="big gold ibig play" id="playBtn" aria-label="Play" data-ic="play"></button>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS PLAYING -->
+<section id="who" class="screen" hidden>
+  <button class="corner left" id="whoBack" aria-label="Back" data-ic="back"></button>
+  <div class="cards" id="whoCards"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen" hidden>
+  <button class="corner left" id="setBack" aria-label="Back" data-ic="back"></button>
+  <div class="setgrid">
+    <div class="setrow" id="diffRow">
+      <button class="ibtn diff" data-d="easy" aria-label="Easy"><span class="stars"><i data-ic="star"></i></span><b>Easy</b><small>Ages 3 to 5</small></button>
+      <button class="ibtn diff" data-d="medium" aria-label="Medium"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i></span><b>Medium</b><small>Ages 5 to 6</small></button>
+      <button class="ibtn diff" data-d="hard" aria-label="Hard"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i></span><b>Hard</b><small>Ages 6 to 8</small></button>
+    </div>
+    <div class="setrow" id="togRow">
+      <button class="ibtn tog" data-k="sound" aria-label="Sound effects"><span class="gl" data-ic="sound"></span><b>Sounds</b><span class="badge"></span></button>
+      <button class="ibtn tog" data-k="music" aria-label="Music"><span class="gl" data-ic="note"></span><b>Music</b><span class="badge"></span></button>
+      <button class="ibtn tog" data-k="voice" aria-label="Voice"><span class="gl" data-ic="voice"></span><b>Voice</b><span class="badge"></span></button>
     </div>
   </div>
 </section>
@@ -35,8 +60,8 @@
   </div>
   <div class="heroname" id="heroName">&nbsp;</div>
   <div class="row-actions">
-    <button class="big ghostbtn" id="selBack" aria-label="Back">Back</button>
-    <button class="big gold" id="selGo">Let us go!</button>
+    <button class="big ghostbtn ibig" id="selBack" aria-label="Back" data-ic="back"></button>
+    <button class="big gold ibig play" id="selGo" aria-label="Go" data-ic="play"></button>
   </div>
 </section>
 
@@ -71,11 +96,12 @@
 <!-- LEVEL COMPLETE -->
 <div id="done" class="card" hidden>
   <div class="cardbox">
-    <h2>Level complete!</h2>
+    <h2 data-ic="star" class="bigstar"></h2>
     <p id="doneTxt"></p>
     <div class="row-actions">
-      <button class="big ghostbtn" id="doneTitle">Title</button>
-      <button class="big gold" id="doneAgain">Play again</button>
+      <button class="ibtn" id="doneTitle" aria-label="Home" data-ic="home" data-label="Home"></button>
+      <button class="ibtn" id="doneAgain" aria-label="Play again with new puzzles" data-ic="replay" data-label="Again"></button>
+      <button class="ibtn go" id="doneNext" aria-label="Next room" data-ic="next" data-label="Next"></button>
     </div>
   </div>
 </div>

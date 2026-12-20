@@ -2,7 +2,7 @@
 // Wraps Sparkle's GAMES contract: GAMES[id].make(L, tok) draws one question into the stage.
 import { GAMES, setRunner, cur, S } from './sparkle.js';
 import { MANOR } from './manor.js';
-import { say, sfx, stopSay } from '../audio.js';
+import { say, sfx, stopSay, duckMusic } from '../audio.js';
 
 const $ = id => document.getElementById(id);
 const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('pips'), fxCv = $('puzfx');
@@ -81,7 +81,7 @@ export function runPuzzle({ game, diff, seen }) {
   closed = false; completed = false; S.seen = seen || S.seen; fxSize();
   const plan = PLAN[diff] || PLAN.easy; total = plan.length; cur.last = null;
   renderPips(0);
-  root.hidden = false; sfx.creak();
+  root.hidden = false; sfx.creak(); duckMusic(true);
   return new Promise(async resolve => {
     resolveAll = resolve;
     try {
@@ -106,7 +106,7 @@ function close(result) {
   if (closed) return;
   if (completed) result = 'done';
   closed = true; cur.tok++; resolveQ = null; stopSay();
-  root.hidden = true; stageEl.innerHTML = '';
+  root.hidden = true; stageEl.innerHTML = ''; duckMusic(false);
   const r = resolveAll; resolveAll = null; if (r) r(result);
 }
 $('puzX').onclick = () => { sfx.pop(); close('quit'); };
