@@ -68,7 +68,7 @@ const pattern = {
 };
 
 /* ---------- odd one out ---------- */
-const ODD = [['🦇', '🕷️'], ['🌙', '⭐'], ['🎃', '👻'], ['🍎', '🍌'], ['🐱', '🐶'], ['🔑', '🔔'], ['🕯️', '🪄'], ['🍄', '🌹']];
+const ODD = [['🦇', '🕷️'], ['🌙', '⭐'], ['🎃', '👻'], ['🍎', '🍌'], ['🐱', '🐶'], ['🔑', '🔔'], ['🕯️', '🔮'], ['🍄', '🌹']];
 function oddGame(L, pairs, prompt, spoken) {
   const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick(L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
   const idx = rnd(n), ch = el('div', 'choices odd');
@@ -122,13 +122,18 @@ function frames(n, color) {
   }
   return box;
 }
+const recentQ = [];
 function twoDigit(plus) {
   return {
     w: 'math', make(L, tok) {
-      let a, b, ans;
-      if (plus) { a = 10 + rnd(11); b = 1 + rnd(9); ans = a + b; }
-      else { a = 11 + rnd(15); b = 1 + rnd(9); if (Math.random() < 0.5 && a % 10 >= b) b = (a % 10) + 1 > 9 ? 9 : (a % 10) + 1; ans = a - b; }
-      cur.last = a + (plus ? '+' : '-') + b;
+      let a, b, ans, k;
+      for (let t = 0; t < 30; t++) {
+        if (plus) { a = 10 + rnd(11); b = 1 + rnd(9); ans = a + b; }
+        else { a = 11 + rnd(15); b = 1 + rnd(9); if (Math.random() < 0.5 && a % 10 >= b) b = (a % 10) + 1 > 9 ? 9 : (a % 10) + 1; ans = a - b; }
+        k = a + (plus ? '+' : '-') + b; if (!recentQ.includes(k)) break;
+      }
+      recentQ.push(k); if (recentQ.length > 6) recentQ.shift();
+      cur.last = k;
       const eq = el('div', 'small eqline', a + (plus ? ' + ' : ' \u2212 ') + b + ' = ?');
       const vis = el('div', 'tfrow'); vis.append(frames(a, '#ffd25a'), el('span', 'sym', plus ? '+' : '\u2212'), frames(b, plus ? '#7fe0ff' : '#ff9ac0'));
       const ch = el('div', 'choices far');
@@ -169,8 +174,11 @@ const bossSun = { w: 'reading', make(L, tok) { spellWord('sun', '<span class="bi
 /* ---------- Very hard: skip counting, big sums, tricky words ---------- */
 const near = (ans, lo, hi) => { const set = new Set([ans]); shuffle([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]).forEach(v => { if (set.size < 4 && v >= lo && v <= hi) set.add(v); }); return shuffle([...set]); };
 function numberQuiz(make, far) {
+  const recent = [];
   return { w: 'math', make() {
-    const q = make(), ch = el('div', far ? 'choices far' : 'choices');
+    let q = make(), tries = 0; while (cur.last != null && recent.includes(cur.last) && tries++ < 30) q = make();
+    recent.push(cur.last); if (recent.length > 6) recent.shift();
+    const ch = el('div', far ? 'choices far' : 'choices');
     near(q.ans, 0, 199).forEach(n => { const b = el('button', 'choice num', String(n)); if (n === q.ans) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (n === q.ans) win(b, q.say); else slip(b); }; ch.appendChild(b); });
     stage().append(el('div', 'small eqline', q.line), ch); setPrompt(q.prompt, q.spoken);
   } };

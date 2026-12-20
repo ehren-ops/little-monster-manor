@@ -163,7 +163,7 @@ wizard:{w:'reading',make(L,tok){
   setPrompt('Read the word. Which picture is it?','Tap the word to hear it. Which picture is it?');
 }},
 count:{w:'math',make(L,tok){
-  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
+  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n');cur.last=N;
   const em=pick(OBJL());let counted=0;
   const frame=el('div','frame'+(N>10?' dense':''));
   rowsOf(N,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const b=jig(el('button','obj',em));b.setAttribute('aria-label','Item');
@@ -179,7 +179,7 @@ count:{w:'math',make(L,tok){
   setPrompt('How many in all? Tap to count, or just pick.','How many are there? You can tap each one to count, or pick the number.');
 }},
 basket:{w:'math',make(L,tok){
-  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
+  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n');cur.last=N;
   const opts=numChoices(N,1,Math.min(20,max+2),L>=4?4:3);
   const em=pick(OBJL());
   const big=el('div','bignum',String(N));big.onclick=()=>say(NW[N]);
@@ -190,7 +190,7 @@ basket:{w:'math',make(L,tok){
   setPrompt('Find the group with this many.','Find the group with '+NW[N]+'.');
 }},
 give:{w:'math',make(L,tok){
-  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
+  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n');cur.last=N;
   const em=pick(OBJL());const total=Math.min(20,Math.max(5,N+3));
   const items=[];for(let i=0;i<total;i++)items.push({in:false});
   const big=el('div','bignum',String(N));big.onclick=()=>say('Give me '+NW[N]);
@@ -209,7 +209,7 @@ give:{w:'math',make(L,tok){
 add:{w:'math',make(L,tok){
   const max=MAXN[L],cap=L<=3?5:(L===4?9:10);let a,b,key;
   const prs=[];for(let x=1;x<=Math.min(cap,max-1);x++)for(let y=1;y<=Math.min(cap,max-x);y++)prs.push([x,y]);
-  const pr=fresh(prs,q=>q[0]+'+'+q[1],'add'+L);a=pr[0];b=pr[1];key=a+'+'+b;cur.last=key;
+  const pr=fresh(prs,q=>Math.min(q[0],q[1])+'+'+Math.max(q[0],q[1]),'add');a=pr[0];b=pr[1];if(Math.random()<.5){const tmp=a;a=b;b=tmp;}key=a+'+'+b;cur.last=key;
   const sum=a+b;const o=shuffle(OBJL());const e1=o[0],e2=o[1];
   const mk=(n,em,cls)=>{const g=el('div','bub '+cls+(n>6?' dense':''));chunk(n,n>6?5:3).forEach(c=>{const r=el('div','row');for(let i=0;i<c;i++)r.appendChild(el('button','obj',em));g.appendChild(r);});return g;};
   const A=mk(a,e1,'a'),B=mk(b,e2,'b');
@@ -230,7 +230,7 @@ add:{w:'math',make(L,tok){
 minus:{w:'math',make(L,tok){
   const max=MAXN[L];let a,b,key;
   const prs=[];for(let x=2;x<=max;x++)for(let y=1;y<=Math.min(x-1,10);y++)prs.push([x,y]);
-  const pr=fresh(prs,q=>q[0]+'-'+q[1],'minus'+L);a=pr[0];b=pr[1];key=a+'-'+b;cur.last=key;
+  const pr=fresh(prs,q=>q[0]+'-'+q[1],'minus');a=pr[0];b=pr[1];key=a+'-'+b;cur.last=key;
   const rem=a-b;let taken=0;const em=pick(OBJL());
   const frame=el('div','frame'+(a>10?' dense':''));
   const holder=el('div','choices');

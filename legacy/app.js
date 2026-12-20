@@ -3103,7 +3103,7 @@
     } },
     count: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n" + L);
+      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const em = pick(OBJL());
       let counted = 0;
@@ -3145,7 +3145,7 @@
     } },
     basket: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n" + L);
+      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const opts = numChoices(N, 1, Math.min(20, max + 2), L >= 4 ? 4 : 3);
       const em = pick(OBJL());
@@ -3173,7 +3173,7 @@
     } },
     give: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n" + L);
+      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const em = pick(OBJL());
       const total2 = Math.min(20, Math.max(5, N + 3));
@@ -3235,9 +3235,14 @@
       let a, b, key;
       const prs = [];
       for (let x = 1; x <= Math.min(cap, max - 1); x++) for (let y = 1; y <= Math.min(cap, max - x); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q2) => q2[0] + "+" + q2[1], "add" + L);
+      const pr = fresh(prs, (q2) => Math.min(q2[0], q2[1]) + "+" + Math.max(q2[0], q2[1]), "add");
       a = pr[0];
       b = pr[1];
+      if (Math.random() < 0.5) {
+        const tmp = a;
+        a = b;
+        b = tmp;
+      }
       key = a + "+" + b;
       cur.last = key;
       const sum = a + b;
@@ -3297,7 +3302,7 @@
       let a, b, key;
       const prs = [];
       for (let x = 2; x <= max; x++) for (let y = 1; y <= Math.min(x - 1, 10); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q2) => q2[0] + "-" + q2[1], "minus" + L);
+      const pr = fresh(prs, (q2) => q2[0] + "-" + q2[1], "minus");
       a = pr[0];
       b = pr[1];
       key = a + "-" + b;
@@ -3531,7 +3536,7 @@
       setPrompt2(prompt, "Look at the pattern. What comes next?");
     }
   };
-  var ODD = [["\u{1F987}", "\u{1F577}\uFE0F"], ["\u{1F319}", "\u2B50"], ["\u{1F383}", "\u{1F47B}"], ["\u{1F34E}", "\u{1F34C}"], ["\u{1F431}", "\u{1F436}"], ["\u{1F511}", "\u{1F514}"], ["\u{1F56F}\uFE0F", "\u{1FA84}"], ["\u{1F344}", "\u{1F339}"]];
+  var ODD = [["\u{1F987}", "\u{1F577}\uFE0F"], ["\u{1F319}", "\u2B50"], ["\u{1F383}", "\u{1F47B}"], ["\u{1F34E}", "\u{1F34C}"], ["\u{1F431}", "\u{1F436}"], ["\u{1F511}", "\u{1F514}"], ["\u{1F56F}\uFE0F", "\u{1F52E}"], ["\u{1F344}", "\u{1F339}"]];
   function oddGame(L, pairs, prompt, spoken) {
     const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick2(L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
     const idx = rnd3(n), ch = el2("div", "choices odd");
@@ -3608,22 +3613,29 @@
     }
     return box;
   }
+  var recentQ = [];
   function twoDigit(plus) {
     return {
       w: "math",
       make(L, tok) {
-        let a, b, ans;
-        if (plus) {
-          a = 10 + rnd3(11);
-          b = 1 + rnd3(9);
-          ans = a + b;
-        } else {
-          a = 11 + rnd3(15);
-          b = 1 + rnd3(9);
-          if (Math.random() < 0.5 && a % 10 >= b) b = a % 10 + 1 > 9 ? 9 : a % 10 + 1;
-          ans = a - b;
+        let a, b, ans, k;
+        for (let t = 0; t < 30; t++) {
+          if (plus) {
+            a = 10 + rnd3(11);
+            b = 1 + rnd3(9);
+            ans = a + b;
+          } else {
+            a = 11 + rnd3(15);
+            b = 1 + rnd3(9);
+            if (Math.random() < 0.5 && a % 10 >= b) b = a % 10 + 1 > 9 ? 9 : a % 10 + 1;
+            ans = a - b;
+          }
+          k = a + (plus ? "+" : "-") + b;
+          if (!recentQ.includes(k)) break;
         }
-        cur.last = a + (plus ? "+" : "-") + b;
+        recentQ.push(k);
+        if (recentQ.length > 6) recentQ.shift();
+        cur.last = k;
         const eq = el2("div", "small eqline", a + (plus ? " + " : " \u2212 ") + b + " = ?");
         const vis = el2("div", "tfrow");
         vis.append(frames(a, "#ffd25a"), el2("span", "sym", plus ? "+" : "\u2212"), frames(b, plus ? "#7fe0ff" : "#ff9ac0"));
@@ -3712,8 +3724,13 @@
     return shuffle2([...set]);
   };
   function numberQuiz(make, far) {
+    const recent = [];
     return { w: "math", make() {
-      const q2 = make(), ch = el2("div", far ? "choices far" : "choices");
+      let q2 = make(), tries = 0;
+      while (cur.last != null && recent.includes(cur.last) && tries++ < 30) q2 = make();
+      recent.push(cur.last);
+      if (recent.length > 6) recent.shift();
+      const ch = el2("div", far ? "choices far" : "choices");
       near(q2.ans, 0, 199).forEach((n) => {
         const b = el2("button", "choice num", String(n));
         if (n === q2.ans) b.dataset.ok = "1";
@@ -4805,7 +4822,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "134c5ffe61";
+  var VERSION = "279a0990e1";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
