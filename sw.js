@@ -1,6 +1,6 @@
 // Offline support: every file the game needs is cached on first load.
 // Bump VERSION when you want installed copies to drop the old cache right away.
-const VERSION = 'lmm-v1';
+const VERSION = 'lmm-v2';
 const FILES = [
   "./",
   "./css/game.css",
@@ -36,12 +36,16 @@ const FILES = [
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-// Cache first so play is instant and works with no signal. A fresh copy is fetched in the background for next time.
+// Network first when there is signal, so players always get the newest version. With no signal, the cached copy is used.
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async c => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(r => { if (r && r.ok) c.put(req, r.clone()); return r; }).catch(() => null);
-    return hit || (await net) || (req.mode === 'navigate' ? c.match('./index.html') : Response.error());
+    try {
+      const r = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 4000))]);
+      if (r && r.ok) c.put(req, r.clone());
+      return r;
+    } catch (err) {
+      return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? c.match('./index.html') : Response.error());
+    }
   }));
 });
