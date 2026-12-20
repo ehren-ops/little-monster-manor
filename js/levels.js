@@ -22,7 +22,7 @@ export const LEVELS = [
       { id: 'candles', games: ['count', 'order'], p: 'a', hit: [228, 52, 34, 50], cx: 244, glow: [244, 70, 20] },
       { id: 'armor', games: ['order', 'count'], p: 'a', hit: [352, 48, 28, 54], cx: 366, glow: [366, 76, 22] }
     ],
-    monster: { type: 'bat', games: ['basket', 'add'], p: 'a', x: 416, y: 62, blockX: 394, dir: 'right', size: 2 },
+    monster: { type: 'bat', games: ['basket', 'add'], p: 'a', x: 416, y: 62, blockX: 394, dir: 'right', size: 2, patrol: [270, 470] },
     exit: { kind: 'door', p: 'a', cx: 455, hit: [436, 36, 38, 66], x: 440 }
   },
   {
@@ -42,7 +42,7 @@ export const LEVELS = [
       { id: 'fire', games: ['count', 'add'], p: 'f', hit: [444, 72, 64, 38], cx: 476, glow: [476, 94, 22] },
       { id: 'ink', games: ['spell', 'wizard'], p: 'l', hit: [496, 34, 46, 28], cx: 520, glow: [520, 50, 16] }
     ],
-    monster: { type: 'worm', games: ['stars', 'wizard'], p: 'f', x: 586, y: 96, blockX: 566, dir: 'right' },
+    monster: { type: 'worm', games: ['stars', 'wizard'], p: 'f', x: 586, y: 96, blockX: 566, dir: 'right', patrol: [340, 600] },
     exit: { kind: 'door', p: 'f', cx: 616, hit: [600, 54, 34, 56], x: 604 }
   },
   {
@@ -65,7 +65,7 @@ export const LEVELS = [
       { id: 'tapestry', games: ['wizard', 'stars'], p: 'f2', hit: [552, 112, 50, 70], cx: 578, glow: [578, 146, 22] },
       { id: 'mirror', games: ['oddOneOut', 'order'], p: 'f3', hit: [276, 32, 46, 70], cx: 300, glow: [300, 66, 26] }
     ],
-    monster: { type: 'knight', games: ['give', 'minus'], p: 'f3', x: 146, y: 82, blockX: 172, dir: 'left' },
+    monster: { type: 'knight', games: ['give', 'minus'], p: 'f3', x: 146, y: 82, blockX: 172, dir: 'left', patrol: [90, 300] },
     exit: { kind: 'door', p: 'f3', cx: 40, hit: [18, 36, 44, 74], x: 24, style: 'landing' }
   },
   {
@@ -86,7 +86,7 @@ export const LEVELS = [
       { id: 'vane', games: ['stars', 'wizard'], p: 'p3', hit: [452, 28, 38, 82], cx: 470, glow: [470, 56, 18] },
       { id: 'nest', games: ['count', 'order'], p: 'p4', hit: [582, 16, 50, 84], cx: 606, glow: [606, 40, 20] }
     ],
-    monster: { type: 'gargoyle', games: ['spell', 'stars'], p: 'p4', x: 650, y: 72, blockX: 640, dir: 'right' },
+    monster: { type: 'gargoyle', games: ['spell', 'stars'], p: 'p4', x: 650, y: 72, blockX: 640, dir: 'right', patrol: [578, 676] },
     exit: { kind: 'glide', p: 'p4', cx: 684, hit: [664, 40, 40, 60], x: 672 }
   },
   {
@@ -106,7 +106,7 @@ export const LEVELS = [
       { id: 'rope', games: ['minus', 'count'], p: 'b', hit: [398, 104, 26, 78], cx: 410, glow: [410, 150, 14] },
       { id: 'gearbox', games: ['pattern', 'oddOneOut'], p: 'c', hit: [548, 70, 44, 40], cx: 570, glow: [570, 92, 18] }
     ],
-    monster: { type: 'owl', games: ['wizard', 'stars'], p: 'c', x: 628, y: 78, blockX: 610, dir: 'right' },
+    monster: { type: 'owl', games: ['wizard', 'stars'], p: 'c', x: 628, y: 78, blockX: 610, dir: 'right', patrol: [536, 646] },
     exit: { kind: 'lift', p: 'c', cx: 646, hit: [630, 60, 34, 50], x: 636 }
   },
   {
@@ -126,7 +126,7 @@ export const LEVELS = [
       { id: 'skulls', games: ['count', 'order'], p: 'd', hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
       { id: 'map', games: ['give', 'add'], p: 'd', hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
     ],
-    monster: { type: 'skeleton', games: ['add', 'minus'], p: 'd', x: 624, y: 222, blockX: 604, dir: 'right' },
+    monster: { type: 'skeleton', games: ['add', 'minus'], p: 'd', x: 624, y: 222, blockX: 604, dir: 'right', patrol: [330, 632] },
     exit: { kind: 'vine', p: 'd', cx: 650, hit: [630, 110, 40, 144], x: 650, link: 'vine' }
   },
   {
@@ -147,7 +147,7 @@ export const LEVELS = [
       { id: 'scope', games: ['oddOneOut', 'pattern'], p: 'r3', hit: [426, 50, 46, 60], cx: 450, glow: [450, 80, 20] },
       { id: 'choir', games: ['spell', 'wizard'], p: 'r3', hit: [496, 26, 60, 84], cx: 526, glow: [526, 56, 26] }
     ],
-    monster: { type: 'dracula', games: [['bossSun', 'count', 'glasses']], p: 'r3', x: 606, y: 70, blockX: 584, dir: 'right', boss: true },
+    monster: { type: 'dracula', games: [['bossSun', 'count', 'glasses']], p: 'r3', x: 606, y: 70, blockX: 584, dir: 'right', boss: true, patrol: [432, 628] },
     exit: { kind: 'ending', p: 'r3', cx: 630, hit: [600, 40, 50, 70], x: 620 }
   }
 ];

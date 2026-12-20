@@ -293,3 +293,6 @@ svg{display:block}
 .navbtn b{font-size:clamp(22px,6vh,32px);font-weight:700}
 .navbtn .gl{display:block}
 .navbtn svg{display:block;width:clamp(26px,7vh,38px);height:clamp(26px,7vh,38px);fill:currentColor}
+.herobtn{display:flex;align-items:center;justify-content:center;gap:12px;min-width:0;padding:0 clamp(14px,3.4vh,24px)}
+.herobtn canvas{height:clamp(44px,13vh,58px);width:auto;background:none;image-rendering:pixelated}
+.herobtn b{font-size:clamp(15px,4.2vh,24px);line-height:1.1;text-align:left;color:var(--gold2)}

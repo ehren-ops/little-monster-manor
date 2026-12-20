@@ -111,3 +111,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Hero picker buttons now say Back (arrow left) and Next (arrow right), and the hint reads "Tap a friend to hear them. Then press Next."
 - Each hero makes its own sound when tapped: Vampire Princess (bat squeaks and a bell), Little Witch (cackle), Ghost Girl (a wobbly woooo), Little Count (one, two, three and a dramatic chord), Frankie (zap and grumble), Boy Warlock (spell and thump). They follow the Sounds switch.
 - Legacy build: buttons that centred their icon with grid are now built as centred flex columns, and round buttons also centre the icon by position, so icons and pictures sit in the middle on old Safari.
+
+### Update: roaming guardians and a clearer hero button
+- Each level's guardian (bat, bookworm, suit of armor, gargoyle, owl, skeleton and Grandpa Dracula) now wanders back and forth along a stretch of floor in the back half of its level, pausing now and then, and faces the way it walks. Walk into it, tap it or press the star button near it to play. Flyers move a little faster than walkers and the boss is the slowest.
+- It no longer blocks the way. The exit still stays shut until the guardian has been played, and after a puzzle is closed without finishing it, the guardian pauses and turns away so the player has room to leave.
+- The title screen hero button now reads "Choose your hero" beside the two hero faces.

@@ -1477,7 +1477,7 @@
         { id: "candles", games: ["count", "order"], p: "a", hit: [228, 52, 34, 50], cx: 244, glow: [244, 70, 20] },
         { id: "armor", games: ["order", "count"], p: "a", hit: [352, 48, 28, 54], cx: 366, glow: [366, 76, 22] }
       ],
-      monster: { type: "bat", games: ["basket", "add"], p: "a", x: 416, y: 62, blockX: 394, dir: "right", size: 2 },
+      monster: { type: "bat", games: ["basket", "add"], p: "a", x: 416, y: 62, blockX: 394, dir: "right", size: 2, patrol: [270, 470] },
       exit: { kind: "door", p: "a", cx: 455, hit: [436, 36, 38, 66], x: 440 }
     },
     {
@@ -1510,7 +1510,7 @@
         { id: "fire", games: ["count", "add"], p: "f", hit: [444, 72, 64, 38], cx: 476, glow: [476, 94, 22] },
         { id: "ink", games: ["spell", "wizard"], p: "l", hit: [496, 34, 46, 28], cx: 520, glow: [520, 50, 16] }
       ],
-      monster: { type: "worm", games: ["stars", "wizard"], p: "f", x: 586, y: 96, blockX: 566, dir: "right" },
+      monster: { type: "worm", games: ["stars", "wizard"], p: "f", x: 586, y: 96, blockX: 566, dir: "right", patrol: [340, 600] },
       exit: { kind: "door", p: "f", cx: 616, hit: [600, 54, 34, 56], x: 604 }
     },
     {
@@ -1548,7 +1548,7 @@
         { id: "tapestry", games: ["wizard", "stars"], p: "f2", hit: [552, 112, 50, 70], cx: 578, glow: [578, 146, 22] },
         { id: "mirror", games: ["oddOneOut", "order"], p: "f3", hit: [276, 32, 46, 70], cx: 300, glow: [300, 66, 26] }
       ],
-      monster: { type: "knight", games: ["give", "minus"], p: "f3", x: 146, y: 82, blockX: 172, dir: "left" },
+      monster: { type: "knight", games: ["give", "minus"], p: "f3", x: 146, y: 82, blockX: 172, dir: "left", patrol: [90, 300] },
       exit: { kind: "door", p: "f3", cx: 40, hit: [18, 36, 44, 74], x: 24, style: "landing" }
     },
     {
@@ -1575,7 +1575,7 @@
         { id: "vane", games: ["stars", "wizard"], p: "p3", hit: [452, 28, 38, 82], cx: 470, glow: [470, 56, 18] },
         { id: "nest", games: ["count", "order"], p: "p4", hit: [582, 16, 50, 84], cx: 606, glow: [606, 40, 20] }
       ],
-      monster: { type: "gargoyle", games: ["spell", "stars"], p: "p4", x: 650, y: 72, blockX: 640, dir: "right" },
+      monster: { type: "gargoyle", games: ["spell", "stars"], p: "p4", x: 650, y: 72, blockX: 640, dir: "right", patrol: [578, 676] },
       exit: { kind: "glide", p: "p4", cx: 684, hit: [664, 40, 40, 60], x: 672 }
     },
     {
@@ -1601,7 +1601,7 @@
         { id: "rope", games: ["minus", "count"], p: "b", hit: [398, 104, 26, 78], cx: 410, glow: [410, 150, 14] },
         { id: "gearbox", games: ["pattern", "oddOneOut"], p: "c", hit: [548, 70, 44, 40], cx: 570, glow: [570, 92, 18] }
       ],
-      monster: { type: "owl", games: ["wizard", "stars"], p: "c", x: 628, y: 78, blockX: 610, dir: "right" },
+      monster: { type: "owl", games: ["wizard", "stars"], p: "c", x: 628, y: 78, blockX: 610, dir: "right", patrol: [536, 646] },
       exit: { kind: "lift", p: "c", cx: 646, hit: [630, 60, 34, 50], x: 636 }
     },
     {
@@ -1627,7 +1627,7 @@
         { id: "skulls", games: ["count", "order"], p: "d", hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
         { id: "map", games: ["give", "add"], p: "d", hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
       ],
-      monster: { type: "skeleton", games: ["add", "minus"], p: "d", x: 624, y: 222, blockX: 604, dir: "right" },
+      monster: { type: "skeleton", games: ["add", "minus"], p: "d", x: 624, y: 222, blockX: 604, dir: "right", patrol: [330, 632] },
       exit: { kind: "vine", p: "d", cx: 650, hit: [630, 110, 40, 144], x: 650, link: "vine" }
     },
     {
@@ -1654,7 +1654,7 @@
         { id: "scope", games: ["oddOneOut", "pattern"], p: "r3", hit: [426, 50, 46, 60], cx: 450, glow: [450, 80, 20] },
         { id: "choir", games: ["spell", "wizard"], p: "r3", hit: [496, 26, 60, 84], cx: 526, glow: [526, 56, 26] }
       ],
-      monster: { type: "dracula", games: [["bossSun", "count", "glasses"]], p: "r3", x: 606, y: 70, blockX: 584, dir: "right", boss: true },
+      monster: { type: "dracula", games: [["bossSun", "count", "glasses"]], p: "r3", x: 606, y: 70, blockX: 584, dir: "right", boss: true, patrol: [432, 628] },
       exit: { kind: "ending", p: "r3", cx: 630, hit: [600, 40, 50, 70], x: 620 }
     }
   ];
@@ -4130,7 +4130,7 @@
     cb = callbacks || {};
     const level = LEVELS.find((l) => l.id === id), ls = levelState(id), k = kid();
     bg = buildRoom(level);
-    G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle" }, ended: false, vine: 0 };
+    G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0 };
     const sv = k.x != null && !ls.done && k.p && level.platforms.find((p) => p.id === k.p);
     if (sv) {
       G.p = k.p;
@@ -4199,11 +4199,6 @@
   function bounds() {
     const p = plat(G.p);
     let lo = p.x1, hi = p.x2;
-    const m = G.level.monster;
-    if (monsterActive() && m.p === G.p) {
-      if (m.dir === "left") lo = m.blockX;
-      else hi = m.blockX;
-    }
     return [lo, hi];
   }
   var usable = (lk) => !lk.locked;
@@ -4236,7 +4231,7 @@
     if (!G.ls.quick) L.hotspots.forEach((h) => {
       if (!G.ls.hs[h.id]) c.push({ kind: "hs", id: h.id, x: h.cx, p: h.p });
     });
-    if (monsterActive() && (pieces(L.id) >= slots() || c.length === 0)) c.push({ kind: "monster", x: L.monster.blockX, p: L.monster.p });
+    if (monsterActive() && (pieces(L.id) >= slots() || c.length === 0)) c.push({ kind: "monster", x: G.mon.x, p: L.monster.p });
     if (doorOpen()) c.push({ kind: "exit", x: L.exit.cx, p: L.exit.p });
     return c;
   }
@@ -4265,7 +4260,7 @@
     const L = G.level;
     for (const h of L.hotspots) if (!G.ls.hs[h.id] && h.p === G.p && Math.abs(G.x - h.cx) <= REACH) return { kind: "hs", id: h.id, x: h.cx, p: h.p };
     if (eggOpen() && L.egg.p === G.p && Math.abs(G.x - L.egg.cx) <= 16) return { kind: "egg", x: L.egg.cx, p: G.p };
-    if (monsterActive() && L.monster.p === G.p && Math.abs(G.x - L.monster.blockX) <= 30) return { kind: "monster", x: L.monster.blockX, p: G.p };
+    if (monsterActive() && L.monster.p === G.p && Math.abs(G.x - G.mon.x) <= 30) return { kind: "monster", x: G.mon.x, p: G.p };
     if (L.exit.p === G.p && Math.abs(G.x - L.exit.cx) <= 26) return { kind: "exit", x: L.exit.cx, p: G.p };
     return nearLink();
   }
@@ -4307,8 +4302,8 @@
     }
     if (monsterActive()) {
       const m = L.monster;
-      if (inR([m.x - 24, m.y - 12, 48, 44])) {
-        setGoal({ kind: "monster", x: m.blockX, p: m.p });
+      if (inR([G.mon.x - 24, m.y - 12, 48, 44])) {
+        setGoal({ kind: "monster", x: G.mon.x, p: m.p });
         return;
       }
     }
@@ -4424,9 +4419,11 @@
       award(g);
     } else {
       if (g.kind === "monster") {
-        const back = m.dir === "left" ? 26 : -26;
-        G.x = Math.max(plat(G.p).x1, Math.min(plat(G.p).x2, m.blockX + back));
+        const side = G.x <= G.mon.x ? -1 : 1;
+        G.x = Math.max(plat(G.p).x1, Math.min(plat(G.p).x2, G.mon.x + side * 34));
         G.cool = 90;
+        G.mon.wait = 150;
+        G.mon.d = -side;
       }
       updateAct();
       save();
@@ -4573,6 +4570,7 @@
           return;
         }
       } else {
+        if (G.goal.kind === "monster" && monsterActive()) G.goal.x = G.mon.x;
         tx = Math.max(lo, Math.min(hi, G.goal.x));
         if (Math.abs(tx - G.x) <= SPEED) {
           G.x = tx;
@@ -4600,7 +4598,7 @@
       }
     }
     const m = L.monster;
-    if (monsterActive() && m.p === G.p && G.cool === 0 && !G.busy && Math.abs(G.x - m.blockX) <= 0.6) trigger({ kind: "monster", x: m.blockX, p: m.p });
+    if (monsterActive() && m.p === G.p && G.cool === 0 && !G.busy && G.linkCool === 0 && !G.trav && !G.ended && Math.abs(G.x - G.mon.x) <= 14) trigger({ kind: "monster", x: G.mon.x, p: m.p });
     camUpdate();
     fly();
     monUpdate();
@@ -4624,28 +4622,46 @@
     landed.forEach(pieceLanded);
   }
   function monUpdate() {
-    if (G.mon.state === "leaving") {
-      G.mon.t++;
-      if (G.mon.t > 130) G.mon.state = "gone";
+    const M = G.mon, m = G.level.monster;
+    if (M.state === "leaving") {
+      M.t++;
+      if (M.t > 130) M.state = "gone";
+      return;
     }
+    if (M.state !== "idle" || !m.patrol || G.busy || G.ended) return;
+    if (M.wait > 0) {
+      M.wait--;
+      return;
+    }
+    const flyer = m.type === "bat" || m.type === "gargoyle" || m.type === "owl", sp = flyer ? 0.4 : m.boss ? 0.22 : 0.27;
+    M.x += M.d * sp;
+    if (M.x <= m.patrol[0]) {
+      M.x = m.patrol[0];
+      M.d = 1;
+      M.wait = 70;
+    } else if (M.x >= m.patrol[1]) {
+      M.x = m.patrol[1];
+      M.d = -1;
+      M.wait = 70;
+    } else if (G.t % 150 === 0 && Math.random() < 0.35) M.wait = 45;
   }
   function drawMonster() {
     const m = G.level.monster;
     if (!m || G.mon.state === "gone") return;
     const t = G.t, flyer = m.type === "bat" || m.type === "gargoyle";
-    let x = m.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
+    let x = G.mon.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
     const away = m.dir === "left" ? -1 : 1;
     if (G.mon.state === "leaving") {
       const p = G.mon.t / 130;
       f = Math.floor(t / 4);
-      x = m.x + away * p * (flyer ? 150 : 110);
+      x = G.mon.x + away * p * (flyer ? 150 : 110);
       y = flyer ? m.y - p * 70 + Math.sin(t / 6) * 3 : m.y - Math.abs(Math.sin(p * 16)) * 10;
     } else {
       const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
       glow(K, x, y + 8, 22 + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
     }
     const shades = m.type === "dracula" && G.mon.state === "leaving";
-    drawMon(K, m.type, x, y, f, { flip: m.dir === "left", shades });
+    drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
     if (G.mon.state === "leaving" && G.mon.t < 70) {
       const r = R(K);
       const hy = y - 8 - G.mon.t % 30 / 3;

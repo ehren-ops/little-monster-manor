@@ -280,6 +280,9 @@ svg{display:block}
 .navbtn b{font-size:max(22px,min(6vh,32px));font-weight:700}
 .navbtn .gl{display:block}
 .navbtn svg{display:block;width:max(26px,min(7vh,38px));height:max(26px,min(7vh,38px));fill:currentColor}
+.herobtn{display:flex;align-items:center;justify-content:center;min-width:0;padding:0 max(14px,min(3.4vh,24px))}.herobtn>:not([hidden])~:not([hidden]){margin-left:12px}
+.herobtn canvas{height:max(44px,min(13vh,58px));width:auto;background:none;image-rendering:pixelated}
+.herobtn b{font-size:max(15px,min(4.2vh,24px));line-height:1.1;text-align:left;color:var(--gold2)}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}
