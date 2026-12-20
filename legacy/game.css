@@ -301,6 +301,8 @@ svg{display:block}
 .choice{position:relative}
 .choice .cap{position:absolute;left:2px;right:2px;bottom:4px;font-family:var(--read);font-weight:700;font-size:calc(var(--cw)*.15);line-height:1;color:#5a4320;text-align:center;pointer-events:none}
 .pzhint{display:block;margin:0 auto;padding:6px 16px;border-radius:16px;background:#2b2140;border:3px solid var(--gold);color:#fff3d6;font-family:var(--read);font-weight:700;font-size:max(15px,min(4.2vh,24px));line-height:1.15;text-align:center;max-width:94%}
+#fit>.choices.below{flex-basis:100%}
+.choices.below:empty{min-height:max(76px,min(25vh,124px))}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

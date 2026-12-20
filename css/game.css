@@ -316,3 +316,5 @@ svg{display:block}
 .choice{position:relative}
 .choice .cap{position:absolute;left:2px;right:2px;bottom:4px;font-family:var(--read);font-weight:700;font-size:calc(var(--cw)*.15);line-height:1;color:#5a4320;text-align:center;pointer-events:none}
 .pzhint{display:block;margin:0 auto;padding:6px 16px;border-radius:16px;background:#2b2140;border:3px solid var(--gold);color:#fff3d6;font-family:var(--read);font-weight:700;font-size:clamp(15px,4.2vh,24px);line-height:1.15;text-align:center;max-width:94%}
+#fit>.choices.below{flex-basis:100%}
+.choices.below:empty{min-height:clamp(76px,25vh,124px)}

@@ -3126,7 +3126,7 @@
         }
         frame.appendChild(r);
       });
-      const holder = el("div", "choices");
+      const holder = el("div", "choices below");
       function showChoices() {
         numChoices(N, 1, Math.min(20, max + 2), L >= 4 ? 4 : 3).forEach((n) => {
           const b = el("button", "choice num", String(n));
@@ -3151,7 +3151,7 @@
       const em = pick(OBJL());
       const big = el("div", "bignum", String(N));
       big.onclick = () => say2(NW[N]);
-      const ch = el("div", "choices");
+      const ch = el("div", "choices below");
       opts.forEach((n) => {
         const g = el("button", "group" + (n > 10 ? " dense" : ""));
         if (n === N) g.dataset.ok = "1";
@@ -4822,7 +4822,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "279a0990e1";
+  var VERSION = "b637fb8919";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

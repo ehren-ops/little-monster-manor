@@ -171,7 +171,7 @@ count:{w:'math',make(L,tok){
       const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[counted],{rate:.8,max:1500});
       };
     r.appendChild(b);}frame.appendChild(r);});
-  const holder=el('div','choices');
+  const holder=el('div','choices below');
   function showChoices(){
     numChoices(N,1,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const b=el('button','choice num',String(n));if(n===N)b.dataset.ok='1';b.onclick=()=>{if(cur.locked)return;if(n===N)win(b,NW[N]);else slip(b);};holder.appendChild(b);});
   }
@@ -183,7 +183,7 @@ basket:{w:'math',make(L,tok){
   const opts=numChoices(N,1,Math.min(20,max+2),L>=4?4:3);
   const em=pick(OBJL());
   const big=el('div','bignum',String(N));big.onclick=()=>say(NW[N]);
-  const ch=el('div','choices');
+  const ch=el('div','choices below');
   opts.forEach(n=>{const g=el('button','group'+(n>10?' dense':''));if(n===N)g.dataset.ok='1';g.setAttribute('aria-label','Group');rowsOf(n,5).forEach(c=>{const r=el('div','row');for(let i=0;i<c;i++)r.appendChild(jig(el('span','obj',em)));g.appendChild(r);});
     g.onclick=()=>{if(cur.locked)return;if(n===N)win(g,NW[N]);else slip(g);};ch.appendChild(g);});
   stage().append(big,ch);
