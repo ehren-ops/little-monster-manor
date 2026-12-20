@@ -139,3 +139,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Fixed a missing drawing on older iPads: the "which one is different" puzzle used a newer wand emoji that iOS 12 cannot draw, so it showed an empty box. It is now a crystal ball.
 - "How many are there" (and "find the group") now always put the objects, or the big number, on the first row and the answer buttons on their own row below.
 - Fixed the "Which glasses are different?" puzzle, which was showing moons and other pictures instead of glasses. It now shows sunglasses and regular glasses, with one different, in a grid of six.
+- The ending is now interactive. After the sunrise, a hint says "Tap your friends to play with them!". Tapping any hero, monster or Grandpa Dracula makes them hop, play their own sound and say something in a speech bubble (read aloud when Voice is on). Each character has two lines and they take turns.

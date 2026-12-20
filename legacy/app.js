@@ -2243,6 +2243,44 @@
     }
     // spell and a thump
   };
+  var MON_SND = {
+    bat() {
+      sfx.squeak();
+      setTimeout(() => sfx.squeak(), 260);
+    },
+    worm() {
+      glide(0, 0.3, [[0, 200], [0.5, 520], [1, 240]], "sine", 0.13);
+      glide(0.32, 0.25, [[0, 260], [1, 480]], "sine", 0.1);
+    },
+    knight() {
+      noise(0, 0.12, 0.12, "bandpass", 3e3);
+      tone(180, 0, 0.15, "square", 0.05);
+      noise(0.18, 0.12, 0.1, "bandpass", 2500);
+      tone(140, 0.18, 0.15, "square", 0.05);
+    },
+    gargoyle() {
+      glide(0, 0.8, [[0, 120], [0.5, 85], [1, 60]], "sawtooth", 0.1, 420, [8, 5]);
+    },
+    owl() {
+      glide(0, 0.3, [[0, 430], [1, 370]], "sine", 0.14);
+      glide(0.42, 0.5, [[0, 430], [1, 330]], "sine", 0.14);
+    },
+    skeleton() {
+      for (let i = 0; i < 7; i++) {
+        noise(i * 0.06, 0.05, 0.08, "bandpass", 3500 + i % 3 * 600);
+        tone(900 + i % 3 * 200, i * 0.06, 0.04, "square", 0.02);
+      }
+    },
+    dracula() {
+      for (let i = 0; i < 3; i++) glide(i * 0.27, 0.22, [[0, 260 - i * 30], [1, 190 - i * 25]], "sawtooth", 0.07, 900, [9, 6]);
+    }
+  };
+  sfx.mon = (t) => {
+    try {
+      if (MON_SND[t]) MON_SND[t]();
+    } catch (e) {
+    }
+  };
   var TRACKS = {
     lullaby: {
       eighth: 0.44,
@@ -4822,7 +4860,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "11495ff72a";
+  var VERSION = "1edd9d84a8";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -5265,12 +5303,66 @@
     play();
   };
   var endRaf = 0;
+  var endT = 0;
+  var endOn = false;
+  var endHops = {};
+  var END_LINES = {
+    vp: ["Squeak! I love my bat friends!", "Eek! We did it!"],
+    wi: ["Hee hee hee! Abracadabra!", "Look, I can cackle!"],
+    gh: ["Woooo! Boo! Just kidding!", "I can float right through walls!"],
+    co: ["One! Two! Three! I love counting!", "Bleh! Hello, friend!"],
+    fr: ["Zap! Hello, friend!", "Frankie is happy!"],
+    wa: ["Poof! Magic time!", "Hocus pocus, we did it!"],
+    bat: ["Flap flap! Squeak!", "Wheee! I can fly!"],
+    worm: ["Wiggle wiggle! Boing!", "Hello from the bookshelf!"],
+    knight: ["Clank clank! At your service!", "A brave knight says hooray!"],
+    gargoyle: ["Rooar! I am a friendly rock!", "Hee hee, I can wiggle my wings!"],
+    owl: ["Hoo hoo! Who is that? You!", "Hoo! What a good night!"],
+    skeleton: ["Rattle rattle! I am so bony!", "I have a funny bone!"],
+    dracula: ["Ha ha ha! My glasses look great!", "Thank you for finding my sunglasses!"]
+  };
+  var endTap = (ev) => {
+    if (!endOn) return;
+    const cv2 = $4("endCv"), rc = cv2.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
+    const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
+    const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
+    const boxes = [["dracula", "d", 108, 8, 40, 46], ...["bat", "worm", "knight", "gargoyle", "owl", "skeleton"].map((m, i) => [m, "m" + i, 44 + i * 40 - 15, 40 + (m === "bat" || m === "gargoyle" ? -16 : 0), 30, 44]), ...HEROES.map((h, i) => [h, "h" + i, 24 + i * 40 - 11, 66, 22, 38])];
+    const hit = boxes.find((b) => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
+    if (!hit) return;
+    const [id, key, bx, by, bw] = hit;
+    endHops[key] = endT;
+    if (HEROES.includes(id)) sfx.hero(id);
+    else sfx.mon(id);
+    const n = endHops[key + "n"] = (endHops[key + "n"] || 0) + 1, lines = END_LINES[id], line = lines[(n - 1) % lines.length];
+    const bub = $4("endBubble");
+    bub.textContent = line;
+    const below = key === "d";
+    bub.style.left = Math.max(rc.width * 0.22, Math.min(rc.width * 0.78, ox + (bx + bw / 2) * sc)) + "px";
+    bub.style.top = oy + (below ? by + 50 : by) * sc + "px";
+    bub.style.transform = below ? "translate(-50%,0)" : "";
+    bub.classList.remove("show");
+    void bub.offsetWidth;
+    bub.classList.add("show");
+    clearTimeout(endTap.h);
+    endTap.h = setTimeout(() => bub.classList.remove("show"), 2600);
+    say(line, { rate: 0.85 });
+  };
+  $4("endCv").addEventListener("click", endTap);
+  var hopOf = (key) => {
+    const s = endHops[key];
+    if (s == null) return 0;
+    const d = endT - s;
+    return d > 28 ? 0 : -Math.round(Math.abs(Math.sin(d / 28 * Math.PI * 2)) * 9);
+  };
   function onEnding(level) {
     const stars = levelState(level.id).stars || 1;
     const cv2 = $4("endCv"), E2 = cv2.getContext("2d");
     E2.imageSmoothingEnabled = false;
     $4("ending").hidden = false;
     $4("endText").classList.remove("show");
+    $4("endHint").classList.remove("show");
+    $4("endBubble").classList.remove("show");
+    Object.keys(endHops).forEach((k) => delete endHops[k]);
     const all = Object.keys(kid().eggs || {}).length >= 7, nm = kid().name || "little one";
     if (all) kid().golden = true;
     save();
@@ -5278,11 +5370,13 @@
     $4("endSub").textContent = all ? "You found every secret, " + nm + "! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor." : "Thank you for playing, " + nm + "! Grandpa Dracula has his sunglasses. (Secrets found: " + Object.keys(kid().eggs || {}).length + " of 7. Can you find them all?)";
     say(all ? "You found every secret, " + nm + "! You are the Guardian of the Manor!" : "The sun is up! Thank you for playing, " + nm + ". Grandpa Dracula has his sunglasses!", { rate: 0.8 });
     let t = 0;
+    endOn = true;
     sfx.fanfare();
     const r = R(E2), mons = ["bat", "worm", "knight", "gargoyle", "owl", "skeleton"];
     cancelAnimationFrame(endRaf);
     const draw = () => {
       t++;
+      endT = t;
       const p = Math.min(1, t / 420);
       const g = E2.createLinearGradient(0, 0, 0, 144);
       const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
@@ -5300,9 +5394,9 @@
       r(0, 100, 256, 44, "#241a3c");
       r(0, 100, 256, 2, "#46345a");
       for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, "#2e2248");
-      HEROES.forEach((h, i) => drawHero(E2, 24 + i * 40, 68, h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
-      mons.forEach((m, i) => drawMon(E2, m, 44 + i * 40, 56 - (m === "bat" || m === "gargoyle" ? 16 : 0) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
-      drawMon(E2, "dracula", 128, 16 + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+      HEROES.forEach((h, i) => drawHero(E2, 24 + i * 40, 68 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
+      mons.forEach((m, i) => drawMon(E2, m, 44 + i * 40, 56 - (m === "bat" || m === "gargoyle" ? 16 : 0) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+      drawMon(E2, "dracula", 128, 16 + hopOf("d") + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
       if (all) {
         for (let i = 0; i < 26; i++) {
           const cx = (i * 47 + t * (1 + i % 3)) % 256, cy = (i * 31 + t * (1 + i % 2) * 1.5) % 144;
@@ -5315,18 +5409,23 @@
         r(129, 23, 5, 2, "#ffd25a");
       }
       if (t === 360) $4("endText").classList.add("show");
+      if (t === 200) {
+        $4("endHint").classList.add("show");
+      }
       endRaf = requestAnimationFrame(draw);
     };
     draw();
     $4("endHome").onclick = () => {
       sfx.pop();
       cancelAnimationFrame(endRaf);
+      endOn = false;
       $4("ending").hidden = true;
       show("title");
     };
     $4("endAgain").onclick = () => {
       sfx.pop();
       cancelAnimationFrame(endRaf);
+      endOn = false;
       $4("ending").hidden = true;
       resetLevel(lvlId);
       play();
@@ -5349,7 +5448,10 @@
     if (!kid().hero) kid().hero = "vp";
     save();
     play();
-  }, state: debugState };
+  }, state: debugState, ending: () => {
+    kid().name = kid().name || "Tester";
+    onEnding({ id: 7 });
+  } };
   if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => {
     navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {
     });

@@ -98,6 +98,16 @@ const HERO_SND = {
   fr() { noise(0, .25, .08, 'bandpass', 2500); glide(0, .3, [[0, 1400], [1, 90]], 'sawtooth', .06, 2000); glide(.35, .5, [[0, 120], [.5, 95], [1, 70]], 'sawtooth', .1, 350, [7, 6]); }, // zap and a grumble
   wa() { [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * .07, .35, 'triangle', .08)); bell(1976, .4, .6, .04); tone(110, .36, .3, 'sine', .12); } // spell and a thump
 };
+const MON_SND = {
+  bat() { sfx.squeak(); setTimeout(() => sfx.squeak(), 260); },
+  worm() { glide(0, .3, [[0, 200], [.5, 520], [1, 240]], 'sine', .13); glide(.32, .25, [[0, 260], [1, 480]], 'sine', .1); },
+  knight() { noise(0, .12, .12, 'bandpass', 3000); tone(180, 0, .15, 'square', .05); noise(.18, .12, .1, 'bandpass', 2500); tone(140, .18, .15, 'square', .05); },
+  gargoyle() { glide(0, .8, [[0, 120], [.5, 85], [1, 60]], 'sawtooth', .1, 420, [8, 5]); },
+  owl() { glide(0, .3, [[0, 430], [1, 370]], 'sine', .14); glide(.42, .5, [[0, 430], [1, 330]], 'sine', .14); },
+  skeleton() { for (let i = 0; i < 7; i++) { noise(i * .06, .05, .08, 'bandpass', 3500 + (i % 3) * 600); tone(900 + (i % 3) * 200, i * .06, .04, 'square', .02); } },
+  dracula() { for (let i = 0; i < 3; i++) glide(i * .27, .22, [[0, 260 - i * 30], [1, 190 - i * 25]], 'sawtooth', .07, 900, [9, 6]); }
+};
+sfx.mon = t => { try { if (MON_SND[t]) MON_SND[t](); } catch (e) { /* sound is optional */ } };
 const TRACKS = {
   lullaby: {
     eighth: 0.44, bars: 16, vol: 0.26, lp: 2200, echo: [0.52, 0.34, 0.32],

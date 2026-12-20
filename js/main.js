@@ -193,21 +193,48 @@ $('doneNext').onclick = () => {
   $('done').hidden = true; kid().lvl = nx.id; save(); play();
 };
 /* ---------- the ending: sunrise, then everyone waves ---------- */
-let endRaf = 0;
+let endRaf = 0, endT = 0, endOn = false;
+const endHops = {};
+const END_LINES = {
+  vp: ['Squeak! I love my bat friends!', 'Eek! We did it!'], wi: ['Hee hee hee! Abracadabra!', 'Look, I can cackle!'], gh: ['Woooo! Boo! Just kidding!', 'I can float right through walls!'],
+  co: ['One! Two! Three! I love counting!', 'Bleh! Hello, friend!'], fr: ['Zap! Hello, friend!', 'Frankie is happy!'], wa: ['Poof! Magic time!', 'Hocus pocus, we did it!'],
+  bat: ['Flap flap! Squeak!', 'Wheee! I can fly!'], worm: ['Wiggle wiggle! Boing!', 'Hello from the bookshelf!'], knight: ['Clank clank! At your service!', 'A brave knight says hooray!'],
+  gargoyle: ['Rooar! I am a friendly rock!', 'Hee hee, I can wiggle my wings!'], owl: ['Hoo hoo! Who is that? You!', 'Hoo! What a good night!'], skeleton: ['Rattle rattle! I am so bony!', 'I have a funny bone!'],
+  dracula: ['Ha ha ha! My glasses look great!', 'Thank you for finding my sunglasses!']
+};
+const endTap = ev => {
+  if (!endOn) return;
+  const cv = $('endCv'), rc = cv.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
+  const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
+  const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
+  const boxes = [['dracula', 'd', 108, 8, 40, 46], ...['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'].map((m, i) => [m, 'm' + i, 44 + i * 40 - 15, 40 + (m === 'bat' || m === 'gargoyle' ? -16 : 0), 30, 44]), ...HEROES.map((h, i) => [h, 'h' + i, 24 + i * 40 - 11, 66, 22, 38])];
+  const hit = boxes.find(b => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
+  if (!hit) return;
+  const [id, key, bx, by, bw] = hit;
+  endHops[key] = endT;
+  if (HEROES.includes(id)) sfx.hero(id); else sfx.mon(id);
+  const n = (endHops[key + 'n'] = ((endHops[key + 'n'] || 0) + 1)), lines = END_LINES[id], line = lines[(n - 1) % lines.length];
+  const bub = $('endBubble'); bub.textContent = line; const below = key === 'd'; bub.style.left = Math.max(rc.width * 0.22, Math.min(rc.width * 0.78, ox + (bx + bw / 2) * sc)) + 'px'; bub.style.top = (oy + (below ? by + 50 : by) * sc) + 'px'; bub.style.transform = below ? 'translate(-50%,0)' : '';
+  bub.classList.remove('show'); void bub.offsetWidth; bub.classList.add('show');
+  clearTimeout(endTap.h); endTap.h = setTimeout(() => bub.classList.remove('show'), 2600);
+  say(line, { rate: 0.85 });
+};
+$('endCv').addEventListener('click', endTap);
+const hopOf = key => { const s = endHops[key]; if (s == null) return 0; const d = endT - s; return d > 28 ? 0 : -Math.round(Math.abs(Math.sin(d / 28 * Math.PI * 2)) * 9); };
 function onEnding(level) {
   const stars = levelState(level.id).stars || 1;
   const cv = $('endCv'), E = cv.getContext('2d'); E.imageSmoothingEnabled = false;
-  $('ending').hidden = false; $('endText').classList.remove('show');
+  $('ending').hidden = false; $('endText').classList.remove('show'); $('endHint').classList.remove('show'); $('endBubble').classList.remove('show'); Object.keys(endHops).forEach(k => delete endHops[k]);
   const all = Object.keys(kid().eggs || {}).length >= 7, nm = kid().name || 'little one';
   if (all) kid().golden = true; save();
   $('endTitle').textContent = all ? 'The Secret Ending!' : 'The sun is up!';
   $('endSub').textContent = all ? 'You found every secret, ' + nm + '! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor.' : 'Thank you for playing, ' + nm + '! Grandpa Dracula has his sunglasses. (Secrets found: ' + Object.keys(kid().eggs || {}).length + ' of 7. Can you find them all?)';
   say(all ? 'You found every secret, ' + nm + '! You are the Guardian of the Manor!' : 'The sun is up! Thank you for playing, ' + nm + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
-  let t = 0; sfx.fanfare();
+  let t = 0; endOn = true; sfx.fanfare();
   const r = R(E), mons = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
   cancelAnimationFrame(endRaf);
   const draw = () => {
-    t++; const p = Math.min(1, t / 420);
+    t++; endT = t; const p = Math.min(1, t / 420);
     const g = E.createLinearGradient(0, 0, 0, 144);
     const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
     g.addColorStop(0, 'rgb(' + mix([14, 12, 36], [90, 150, 220]).join(',') + ')'); g.addColorStop(1, 'rgb(' + mix([42, 36, 80], [255, 190, 120]).join(',') + ')');
@@ -215,23 +242,24 @@ function onEnding(level) {
     const sy = 112 - p * 62; glow(E, 128, sy, 40, 'rgba(255,220,140,' + (0.2 + p * 0.2).toFixed(2) + ')'); E.fillStyle = '#ffd25a'; E.beginPath(); E.arc(128, sy, 16, 0, 7); E.fill();
     for (let i = 0; i < 40; i++) r((i * 61) % 256, (i * 37) % 80, 1, 1, 'rgba(255,255,255,' + (0.8 * (1 - p)).toFixed(2) + ')');
     r(0, 100, 256, 44, '#241a3c'); r(0, 100, 256, 2, '#46345a'); for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, '#2e2248');
-    HEROES.forEach((h, i) => drawHero(E, 24 + i * 40, 68, h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
-    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
-    drawMon(E, 'dracula', 128, 16 + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    HEROES.forEach((h, i) => drawHero(E, 24 + i * 40, 68 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
+    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+    drawMon(E, 'dracula', 128, 16 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
     if (all) { for (let i = 0; i < 26; i++) { const cx = (i * 47 + t * (1 + i % 3)) % 256, cy = (i * 31 + t * (1 + i % 2) * 1.5) % 144; r(cx, cy, 2, 2, ['#ffd25a', '#ff9ac0', '#7fe0ff', '#b992ff'][i % 4]); } glow(E, 128, 30, 26 + Math.sin(t / 10) * 3, 'rgba(255,210,90,0.35)'); r(118, 26, 20, 4, '#ffd25a'); r(120, 22, 16, 4, '#14101c'); r(122, 23, 5, 2, '#ffd25a'); r(129, 23, 5, 2, '#ffd25a'); }
     if (t === 360) $('endText').classList.add('show');
+    if (t === 200) { $('endHint').classList.add('show'); }
     endRaf = requestAnimationFrame(draw);
   };
   draw();
-  $('endHome').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); $('ending').hidden = true; show('title'); };
-  $('endAgain').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); $('ending').hidden = true; resetLevel(lvlId); play(); };
+  $('endHome').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); endOn = false; $('ending').hidden = true; show('title'); };
+  $('endAgain').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); endOn = false; $('ending').hidden = true; resetLevel(lvlId); play(); };
 }
 $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title'); };
 
 addEventListener('resize', () => { if (current === 'title') fitTitle(); if (current === 'select') fitSelect(); });
 buildSelBtns();
 show('title');
-window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState };
+window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState, ending: () => { kid().name = kid().name || 'Tester'; onEnding({ id: 7 }); } };
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });
 if (location.protocol !== 'file:') watchForUpdates();

@@ -318,3 +318,11 @@ svg{display:block}
 .pzhint{display:block;margin:0 auto;padding:6px 16px;border-radius:16px;background:#2b2140;border:3px solid var(--gold);color:#fff3d6;font-family:var(--read);font-weight:700;font-size:clamp(15px,4.2vh,24px);line-height:1.15;text-align:center;max-width:94%}
 #fit>.choices.below{flex-basis:100%}
 .choices.below:empty{min-height:clamp(76px,25vh,124px)}
+
+/* Ending: tap the characters */
+.endtext{pointer-events:none}
+.endtext .row-actions,.endtext .ibtn{pointer-events:auto}
+.endhint{position:absolute;top:clamp(8px,3vh,18px);left:50%;transform:translateX(-50%);z-index:3;padding:6px 16px;border-radius:18px;background:rgba(20,10,40,.7);border:3px solid var(--gold);color:#fff3d6;font-weight:700;font-size:clamp(14px,4vh,24px);white-space:nowrap;opacity:0;transition:opacity .6s;pointer-events:none}
+.endhint.show{opacity:1}
+.endbubble{position:absolute;z-index:4;transform:translate(-50%,-100%);max-width:60%;padding:8px 14px;border-radius:16px;background:#fff7e0;color:#2a1a3a;border:3px solid var(--gold);font-weight:700;font-size:clamp(15px,4.2vh,26px);line-height:1.15;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.endbubble.show{opacity:1}
