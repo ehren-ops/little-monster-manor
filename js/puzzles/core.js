@@ -16,6 +16,8 @@ const ALL = Object.assign({}, GAMES, MANOR);
 const PLAN = { easy: [1, 2], medium: [3, 4, 3], hard: [5, 5, 5] };
 
 let resolveQ = null, resolveAll = null, total = 0, closed = true, completed = false;
+let runStats = { q: 0, ft: 0 };
+export const getRunStats = () => runStats; // questions answered and how many were right on the first try, for the star rating
 
 /* ---------- sparkle sparkle ---------- */
 let parts = [], fxRaf = 0, fxCx = null, dpr = 1;
@@ -54,6 +56,7 @@ const runner = {
     const tok = cur.tok;
     sfx.chime(); const [x, y] = centerOf(node); burst(x, y, 22, 0.7);
     renderPips(cur.idx + 1);
+    runStats.q++; if (!cur.q.wrong) runStats.ft++;
     if (cur.idx === total - 1) { // last answer: the piece is earned now, even if the child closes the window
       completed = true; say(pick(PRAISE));
       if (resolveQ) { const r = resolveQ; resolveQ = null; r(); }
@@ -78,7 +81,7 @@ function ask(game, i, L) {
 
 export function runPuzzle({ game, diff, seen }) {
   if (!closed) return Promise.resolve('quit');
-  closed = false; completed = false; S.seen = seen || S.seen; fxSize();
+  closed = false; completed = false; runStats = { q: 0, ft: 0 }; S.seen = seen || S.seen; fxSize();
   const plan = PLAN[diff] || PLAN.easy; total = plan.length; cur.last = null;
   renderPips(0);
   root.hidden = false; sfx.creak(); duckMusic(true);

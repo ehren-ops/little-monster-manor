@@ -3,7 +3,7 @@ import { R, W, H, glow, fog, spr } from './render.js';
 import { drawHero, drawBatBig } from './sprites.js';
 import { buildRoom, drawDynamic } from './rooms.js';
 import { Loop, input, camFollow, fitCanvas, bindKeys, holdButton } from './engine.js';
-import { runPuzzle } from './puzzles/core.js';
+import { runPuzzle, getRunStats } from './puzzles/core.js';
 import { say, sfx, stopSay } from './audio.js';
 import { kid, levelState, pieces, save } from './save.js';
 import { LEVELS } from './levels.js';
@@ -117,7 +117,7 @@ async function trigger(g) {
   const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen });
   G.busy = false; loop.paused = false; loop.last = 0;
   if (!G || G.ended) return;
-  if (res === 'done') award(g);
+  if (res === 'done') { const st = getRunStats(); G.ls.q = (G.ls.q || 0) + st.q; G.ls.ft = (G.ls.ft || 0) + st.ft; award(g); }
   else { if (g.kind === 'monster') { G.x = Math.max(10, L.monster.blockX - 26); G.cool = 90; } updateAct(); save(); }
 }
 function award(g) {
@@ -146,7 +146,8 @@ async function tryExit() {
     const t = pieces(L.id) < SLOTS ? 'The door is locked. Find the glowing things to make the ' + L.item + '.' : 'Ask the bat to let you pass first.';
     toast(t, 4500); say(t, { rate: 0.8 }); G.target = null; return;
   }
-  G.ended = true; sfx.creak(); G.target = null; input.left = input.right = false;
+  G.ended = true; sfx.creak();
+  { const q = G.ls.q || 0, r = q ? (G.ls.ft || 0) / q : 1; G.ls.stars = r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1; G.ls.best = Math.max(G.ls.best || 0, G.ls.stars); } G.target = null; input.left = input.right = false;
   setTimeout(() => { sfx.fanfare(); G.ls.done = true; save(); stopLevel(); cb.onComplete && cb.onComplete(L); }, 700);
 }
 

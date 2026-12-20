@@ -57,3 +57,7 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Settings are not behind a parent gate (SPEC.md updated). Login, plans and delete will still use the gate in milestone 5.
 - Music has two tracks you can switch between in Settings: Lullaby (the new calm one, default) and Waltz (the original brighter music-box waltz). The choice is saved.
 - iPhone fix: a silent looping audio clip now plays after the first tap, so music and effects are not muted by the ringer switch.
+
+### Star rating
+
+- The Level complete card shows 1 to 3 gold stars. Everyone gets at least one. Stars count first-try answers only (3 stars at 85 percent or more, 2 at 60 percent or more), so nothing is ever taken away. Each replay can earn a new rating and the best one is kept in the save as `best`. A moon rating is a possible alternative to revisit.

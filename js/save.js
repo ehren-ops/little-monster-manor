@@ -22,7 +22,7 @@ export function levelState(id) {
 }
 export const pieces = id => Object.keys(levelState(id).hs).length;
 // Replay keeps the play count so puzzles rotate, and keeps the seen list so new questions come first.
-export function resetLevel(id) { const plays = (kid().levels[id] && kid().levels[id].plays || 0) + 1; kid().levels[id] = { hs: {}, monster: false, done: false, plays }; kid().x = null; save(); }
+export function resetLevel(id) { const old = kid().levels[id] || {}, plays = (old.plays || 0) + 1; kid().levels[id] = { hs: {}, monster: false, done: false, plays, best: old.best || 0 }; kid().x = null; save(); }
 export const MAX_KIDS = 2;
 export function addKid() { if (data.kids.length >= MAX_KIDS) return false; data.kids.push(newKid()); data.cur = data.kids.length - 1; save(); return true; }
 export function switchKid(i) { if (data.kids[i]) { data.cur = i; save(); } }
