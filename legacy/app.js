@@ -3358,6 +3358,7 @@
         };
         ch.appendChild(b);
       });
+      ch.className = "choices far";
       stage().append(row, ch);
       setPrompt("Which number is missing?", "Count along the path. Which number is missing?");
     } }
@@ -4782,7 +4783,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "3aa1be44fd";
+  var VERSION = "f2f9dd0fb5";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

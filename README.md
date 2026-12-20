@@ -129,3 +129,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Settings has a "Back to Sparkle Candy Kingdom" button at the bottom of the World card that opens https://ehren-ops.github.io/sparkle-candy-kingdom/.
 - The Player card is now a single slim row (name and "Change name") to make room for it.
 - Sunshine music is about a third slower and a touch softer.
+- "Which number is missing?" puzzles now leave a much wider gap between the number row and the answer buttons (about 4 times the old gap). The puzzle still shrinks to fit on small screens.

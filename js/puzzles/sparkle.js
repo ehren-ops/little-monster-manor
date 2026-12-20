@@ -256,7 +256,7 @@ order:{w:'math',make(L,tok){
   let cand=[];for(let k=1;k<=Math.min(20,max+2);k++)if(!seq.includes(k)&&Math.abs(k-miss)<=3)cand.push(k);
   const opts=shuffle([miss,...shuffle(cand).slice(0,L>=4?3:2)]);
   opts.forEach(n=>{const b=el('button','choice num',String(n));if(n===miss)b.dataset.ok='1';b.onclick=()=>{if(cur.locked)return;if(n===miss){ansBox.textContent=miss;win(b,seq.map(x=>NW[x]).join(', '));}else slip(b);};ch.appendChild(b);});
-  stage().append(row,ch);
+  ch.className='choices far';stage().append(row,ch);
   setPrompt('Which number is missing?','Count along the path. Which number is missing?');
 }},
 };
