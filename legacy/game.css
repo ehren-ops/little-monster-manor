@@ -292,6 +292,9 @@ svg{display:block}
 .sparklink b{font-size:max(11px,min(2.9vh,15px));color:var(--text);white-space:nowrap}
 #fit>.choices.far{margin-top:max(28px,min(13vh,96px));flex-basis:100%}
 .choices.far:empty{min-height:max(76px,min(25vh,124px))}
+.giverow{flex-basis:100%;display:flex;align-items:center;justify-content:center}.giverow>:not([hidden])~:not([hidden]){margin-left:max(12px,min(3vh,24px))}
+.giverow .plate{width:min(62%,380px);flex:0 1 auto}
+.giverow .shelf:empty{min-height:max(44px,min(12vh,60px))}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

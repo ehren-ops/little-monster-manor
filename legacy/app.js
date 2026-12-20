@@ -3207,7 +3207,11 @@
           cur.locked = false;
         }
       };
-      stage().append(big, plate, shelf, go);
+      const rowA = el("div", "giverow"), rowB = el("div", "giverow"), rowC = el("div", "giverow");
+      rowA.append(shelf);
+      rowB.append(plate, big);
+      rowC.append(go);
+      stage().append(rowA, rowB, rowC);
       setPrompt("Put this many on the plate.", "Please give me " + NW[N] + " on the plate.");
     } },
     add: { w: "math", make(L, tok) {
@@ -4785,7 +4789,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "1b9d358536";
+  var VERSION = "e77cfb1b6d";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

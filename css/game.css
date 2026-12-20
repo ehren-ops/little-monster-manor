@@ -305,3 +305,7 @@ svg{display:block}
 .sparklink b{font-size:clamp(11px,2.9vh,15px);color:var(--text);white-space:nowrap}
 #fit>.choices.far{margin-top:clamp(28px,13vh,96px);flex-basis:100%}
 .choices.far:empty{min-height:clamp(76px,25vh,124px)}
+/* plate game: icons on top, plate and number below, check button last */
+.giverow{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vh,24px)}
+.giverow .plate{width:min(62%,380px);flex:0 1 auto}
+.giverow .shelf:empty{min-height:clamp(44px,12vh,60px)}

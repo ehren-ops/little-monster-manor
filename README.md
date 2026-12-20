@@ -133,3 +133,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - The addition puzzles (counting sums, two digit sums and very hard sums) get the same wide gap between the sum and the answer buttons, and the answers always sit on their own line below it.
 - Subtraction puzzles (popping objects, two digit and very hard) get the same wide gap. In the object puzzles the answer row keeps its space reserved from the start, so nothing jumps or runs off the screen when the answers appear.
 - For addition and subtraction with pictures, the layout is now: the sum on the first row, the picture on the second row and the answers on the third row.
+- Plate game ("Put this many on the plate"): the pictures sit in a row on top, the plate and the number share the row below, and the green check button is on the third row.
