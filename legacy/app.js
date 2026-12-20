@@ -4782,7 +4782,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "017627c7ff";
+  var VERSION = "abbc0ec581";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -5065,6 +5065,7 @@
     sfx.pop();
     show("settings");
   };
+  $4("sparkLink").addEventListener("click", () => sfx.pop());
   $4("setBack").onclick = () => {
     sfx.pop();
     show("title");

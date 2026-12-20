@@ -111,6 +111,7 @@ $('worldDark').onclick = () => chooseWorld('dark');
 $('worldSunny').onclick = () => chooseWorld('sunny'); // the button is switched off until the Sunny Kingdom is built
 $('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
+$('sparkLink').addEventListener('click', () => sfx.pop());
 $('setBack').onclick = () => { sfx.pop(); show('title'); };
 
 /* ---------- title ---------- */

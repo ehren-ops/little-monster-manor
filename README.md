@@ -124,3 +124,6 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - With no internet it does nothing and the saved copy keeps working offline. A loop guard stops repeat reloads if the server is slow to publish.
 - The offline worker registers with `updateViaCache: none` and is asked to update on every load.
 - Release routine: run `cd tools && node build-legacy.mjs` before every commit. It restamps `version.json` and `js/version.js`, refreshes the offline file list in `sw.js` and rebuilds `/legacy`.
+
+### Update: link back to Sparkle Candy Kingdom
+- Settings has a "Back to Sparkle Candy Kingdom" button in the top right that opens https://ehren-ops.github.io/sparkle-candy-kingdom/.
