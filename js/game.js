@@ -111,6 +111,7 @@ async function trigger(g) {
   const L = G.level;
   if (g.kind === 'exit') return tryExit();
   const game = g.kind === 'monster' ? L.monster.game : gameFor(L.hotspots.find(h => h.id === g.id));
+  sfx.sparkle(); if (g.kind === 'monster') sfx.squeak();
   G.busy = true; loop.paused = true; G.target = null; G.pending = null; input.left = input.right = false;
   $('toast').hidden = true; stopSay();
   const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen });
@@ -126,7 +127,7 @@ function award(g) {
     G.ls.hs[g.id] = 1; const h = L.hotspots.find(x => x.id === g.id);
     G.fly.push({ x0: h.glow[0] - G.cam.x, y0: h.glow[1], slot: pieces(L.id) - 1, t: 0 });
   } else {
-    G.ls.monster = true; G.mon.state = 'leaving'; G.mon.t = 0;
+    G.ls.monster = true; G.mon.state = 'leaving'; G.mon.t = 0; sfx.whoosh();
     if (G.hud >= SLOTS && pieces(L.id) >= SLOTS) setTimeout(() => { if (G && !G.ended && !G.busy) announceDoor(); }, 1800);
   }
   save(); persist(); updateAct();
@@ -138,7 +139,7 @@ function pieceLanded() {
     else announceDoor();
   }
 }
-function announceDoor() { const t = 'The door is open! Tap the door, or press the star button, to go inside.'; toast(t, 7000); say(t, { rate: 0.8 }); }
+function announceDoor() { sfx.doorOpen(); const t = 'The door is open! Tap the door, or press the star button, to go inside.'; toast(t, 7000); say(t, { rate: 0.8 }); }
 async function tryExit() {
   const L = G.level;
   if (!doorOpen()) {

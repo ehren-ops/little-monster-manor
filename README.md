@@ -44,3 +44,9 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Icon-only buttons on every screen: play triangle, back arrow, home, replay arrows, next arrow, star action button. Labels are small extras for grown-ups.
 - Level complete card: Home, Play again with new puzzles, and Next room (shows a padlock until the next level exists). Replaying rotates which puzzle type sits at each hotspot and favors questions the child has not seen yet.
 - Settings are not behind the parent gate yet. That comes with accounts in milestone 5.
+
+### Music and sound effects update
+
+- New background track: a slow gothic lullaby (16 bars in 3/4). A soft music-box melody floats over a warm pad and a deep organ-like root note, with a faint breath of wind and a gentle echo like a big stone hall. The first half is moody A minor, the second half lifts into C major so it stays calm.
+- Music and Sounds have separate on and off switches in Settings. The music fades in and out, and it quiets while a puzzle is open.
+- New sound effects: sparkle when you open a hotspot, bat squeak, whoosh when the bat floats away, and a door creak with chimes when the door opens.
