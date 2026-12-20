@@ -2318,9 +2318,9 @@
       }
     },
     sunshine: {
-      eighth: 0.2,
+      eighth: 0.31,
       bars: 8,
-      vol: 0.28,
+      vol: 0.27,
       lp: 9e3,
       echo: [0.3, 0.22, 0.2],
       CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
@@ -2329,11 +2329,11 @@
         const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C2 = this.CH[bar];
         if (s === 0) mnote(hz(C2[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
         if (s === 3) mnote(hz(C2[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
-        if (s === 2 || s === 4 || s === 5) C2.forEach((m2) => mnote(hz(m2), t, E2 * 1.4, "triangle", 0.026, 0.01));
+        if (s === 2 || s === 4 || s === 5) C2.forEach((m2) => mnote(hz(m2), t, E2 * 1.5, "triangle", 0.022, 0.015));
         const m = this.MEL[bar][s];
         if (m) {
-          mnote(hz(m), t, 0.9, "sine", 0.085, 5e-3);
-          mnote(hz(m) * 2, t, 0.3, "sine", 0.03, 3e-3);
+          mnote(hz(m), t, 1.2, "sine", 0.085, 5e-3);
+          mnote(hz(m) * 2, t, 0.4, "sine", 0.03, 3e-3);
           mnote(hz(m) * 3.01, t, 0.12, "sine", 0.01, 2e-3);
         }
         if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, "sine", 0.02, 2e-3);
@@ -4782,7 +4782,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "bf34adebd2";
+  var VERSION = "3aa1be44fd";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

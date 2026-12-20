@@ -142,16 +142,16 @@ const TRACKS = {
     }
   },
   sunshine: {
-    eighth: 0.2, bars: 8, vol: 0.28, lp: 9000, echo: [0.3, 0.22, 0.2],
+    eighth: 0.31, bars: 8, vol: 0.27, lp: 9000, echo: [0.3, 0.22, 0.2],
     CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
     MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
     step(t, n) {
       const bar = Math.floor(n / 6) % 8, s = n % 6, E = this.eighth, C = this.CH[bar];
       if (s === 0) mnote(hz(C[0] - 24), t, E * 2.6, 'sine', 0.12, 0.01);
       if (s === 3) mnote(hz(C[2] - 24), t, E * 2.2, 'sine', 0.08, 0.01);
-      if (s === 2 || s === 4 || s === 5) C.forEach(m => mnote(hz(m), t, E * 1.4, 'triangle', 0.026, 0.01)); // light bouncing chords
+      if (s === 2 || s === 4 || s === 5) C.forEach(m => mnote(hz(m), t, E * 1.5, 'triangle', 0.022, 0.015)); // light bouncing chords
       const m = this.MEL[bar][s];
-      if (m) { mnote(hz(m), t, 0.9, 'sine', 0.085, 0.005); mnote(hz(m) * 2, t, 0.3, 'sine', 0.03, 0.003); mnote(hz(m) * 3.01, t, 0.12, 'sine', 0.01, 0.002); }
+      if (m) { mnote(hz(m), t, 1.2, 'sine', 0.085, 0.005); mnote(hz(m) * 2, t, 0.4, 'sine', 0.03, 0.003); mnote(hz(m) * 3.01, t, 0.12, 'sine', 0.01, 0.002); }
       if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, 'sine', 0.02, 0.002); // a little sparkle
     }
   }

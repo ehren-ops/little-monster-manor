@@ -128,3 +128,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 ### Update: link back to Sparkle Candy Kingdom
 - Settings has a "Back to Sparkle Candy Kingdom" button at the bottom of the World card that opens https://ehren-ops.github.io/sparkle-candy-kingdom/.
 - The Player card is now a single slim row (name and "Change name") to make room for it.
+- Sunshine music is about a third slower and a touch softer.
