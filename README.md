@@ -138,3 +138,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Counting, matching-group and plate puzzles no longer repeat the previous amount, even across different puzzle types in the same round. Addition and subtraction puzzles (including two digit, very hard sums and skip counting) no longer repeat a recent equation, and 2 + 3 counts as the same sum as 3 + 2.
 - Fixed a missing drawing on older iPads: the "which one is different" puzzle used a newer wand emoji that iOS 12 cannot draw, so it showed an empty box. It is now a crystal ball.
 - "How many are there" (and "find the group") now always put the objects, or the big number, on the first row and the answer buttons on their own row below.
+- Fixed the "Which glasses are different?" puzzle, which was showing moons and other pictures instead of glasses. It now shows sunglasses and regular glasses, with one different, in a grid of six.

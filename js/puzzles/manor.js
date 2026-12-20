@@ -82,7 +82,7 @@ function oddGame(L, pairs, prompt, spoken) {
 }
 const SIMILAR = [['\u{1F339}', '\u{1F337}'], ['\u{1F34E}', '\u{1F345}'], ['\u{1F319}', '\u{1F31B}'], ['\u{1F514}', '\u{1F6CE}\uFE0F'], ['\u{1F987}', '\u{1F989}'], ['\u2B50', '\u{1F31F}'], ['\u{1F383}', '\u{1F34A}']];
 const oddOneOut = { w: 'math', make(L) { oddGame(L, ODD, 'Which one is different?'); } };
-const glasses = { w: 'math', make(L) { oddGame(L >= 6 ? 6 : 6, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?'); } };
+const glasses = { w: 'math', make(L) { oddGame(5, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?'); } };
 
 /* ---------- clock ---------- */
 function clockSvg(h, m) {

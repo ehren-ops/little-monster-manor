@@ -3558,7 +3558,7 @@
     oddGame(L, ODD, "Which one is different?");
   } };
   var glasses = { w: "math", make(L) {
-    oddGame(L >= 6 ? 6 : 6, [["\u{1F576}\uFE0F", "\u{1F453}"], ["\u{1F453}", "\u{1F576}\uFE0F"]], "Which glasses are different?");
+    oddGame(5, [["\u{1F576}\uFE0F", "\u{1F453}"], ["\u{1F453}", "\u{1F576}\uFE0F"]], "Which glasses are different?");
   } };
   function clockSvg(h, m) {
     const ha = (h % 12 + m / 60) * 30, ma = m * 6, num = [];
@@ -4822,7 +4822,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "b637fb8919";
+  var VERSION = "11495ff72a";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
