@@ -304,3 +304,4 @@ svg{display:block}
 .sparklink svg{display:block;width:clamp(16px,4.4vh,22px);height:clamp(16px,4.4vh,22px);fill:currentColor}
 .sparklink b{font-size:clamp(11px,2.9vh,15px);color:var(--text);white-space:nowrap}
 #fit>.choices.far{margin-top:clamp(28px,13vh,96px);flex-basis:100%}
+.choices.far:empty{min-height:clamp(76px,25vh,124px)}

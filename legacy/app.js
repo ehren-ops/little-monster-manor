@@ -3323,6 +3323,7 @@
       });
       const line = el("div", "small", a + " - " + b + " = ?");
       line.className = "eqline";
+      holder.className = "choices far";
       stage().append(line, frame, holder);
       setPrompt("Pop " + b + " away. Tap them.", "Take away " + NW[b] + ". Tap them to pop them away.");
     } },
@@ -3606,7 +3607,7 @@
         const eq = el2("div", "small eqline", a + (plus ? " + " : " \u2212 ") + b + " = ?");
         const vis = el2("div", "tfrow");
         vis.append(frames(a, "#ffd25a"), el2("span", "sym", plus ? "+" : "\u2212"), frames(b, plus ? "#7fe0ff" : "#ff9ac0"));
-        const ch = el2("div", plus ? "choices far" : "choices");
+        const ch = el2("div", "choices far");
         numChoices2(ans, 1, 40, 4).forEach((n) => {
           const bt = el2("button", "choice num", String(n));
           if (n === ans) bt.dataset.ok = "1";
@@ -3721,7 +3722,7 @@
     const a = 40 + rnd3(60), b = 11 + rnd3(a - 20);
     cur.last = a + "-" + b;
     return { ans: a - b, line: a + " \u2212 " + b + " = ?", prompt: "What is the difference?", spoken: numWord(a) + " minus " + numWord(b) + ". What is the answer?", say: numWord(a) + " minus " + numWord(b) + " is " + numWord(a - b) };
-  });
+  }, true);
   var TRICKY = ["because", "friend", "people", "enough", "thought", "through", "laugh", "whole", "mother", "father", "sister", "brother", "castle", "tonight", "together", "different", "favorite", "beautiful", "monster", "shadow"];
   var sight2 = { w: "reading", make(L, tok) {
     const w = fresh2(TRICKY, (x) => x, "tricky");
@@ -4784,7 +4785,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "de21dfb5a3";
+  var VERSION = "1b9d358536";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

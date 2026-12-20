@@ -125,6 +125,8 @@ legacyCss += `
 .corner>svg,.corner>canvas,.pad>svg{position:absolute;left:50%;top:50%;margin:0;-webkit-transform:translate(-50%,-50%);transform:translate(-50%,-50%)}
 .ibtn>svg,.ibtn>.gl,.diff>svg,.world>.gl{margin-left:auto;margin-right:auto}
 .srow{display:flex;align-items:center}.srow b{flex:1;min-width:0}.srow .sw{margin-left:10px}
+/* answer rows carry margins instead of gap here, so reserve a little more height before the answers appear */
+.choices.far:empty{min-height:calc(max(76px,min(25vh,124px)) + max(10px,min(3vh,20px)))}
 `;
 legacyCss += '\n/* #fit turns into a grid on slot puzzles, where the margin stand-in for gap must not apply */\n#fit.hs{margin:0}#fit.hs>*{margin:0}\n';
 fs.writeFileSync(path.join(out, 'game.css'), legacyCss);

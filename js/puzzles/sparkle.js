@@ -241,7 +241,7 @@ minus:{w:'math',make(L,tok){
     r.appendChild(o);}frame.appendChild(r);});
   const line=el('div','small',a+' - '+b+' = ?');
   line.className='eqline';
-  stage().append(line,frame,holder);
+  holder.className='choices far';stage().append(line,frame,holder);
   setPrompt('Pop '+b+' away. Tap them.','Take away '+NW[b]+'. Tap them to pop them away.');
 }},
 order:{w:'math',make(L,tok){
