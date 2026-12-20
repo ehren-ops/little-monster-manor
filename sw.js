@@ -1,6 +1,6 @@
 // Offline support: every file the game needs is cached on first load.
 // Bump VERSION when you want installed copies to drop the old cache right away.
-const VERSION = 'lmm-v3';
+const VERSION = 'lmm-v4';
 const FILES = [
   "./",
   "./css/game.css",
@@ -35,7 +35,7 @@ const FILES = [
   "./manifest.webmanifest",
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('lmm-v') === 0 && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // Network first when there is signal, so players always get the newest version. With no signal, the cached copy is used.
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;

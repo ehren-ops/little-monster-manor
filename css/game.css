@@ -275,3 +275,4 @@ svg{display:block}
 #diffRow{flex-wrap:wrap}
 .ibtn.diff{width:clamp(110px,24vh,150px)}
 #story{z-index:55}.cardbox .tip{font-size:clamp(13px,3.4vh,19px);color:#cdbf9c;margin-bottom:10px}
+.ibtn.diff .stars svg{width:clamp(18px,5.6vh,28px);height:clamp(18px,5.6vh,28px)}

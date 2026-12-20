@@ -90,3 +90,13 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Puzzles shrink to fit any screen. Counting now shows the number choices right away.
 - Voice is off by default, never holds up play, keeps talking when a window closes, and says each letter once using the letter name. (True letter sounds will come with the recorded narrator.)
 - Fixed the hero stepping back after stairs, hops, gears and the well when walking to a far goal.
+
+### Update: older iPads and Safari (iOS 12)
+- The game now checks the browser when it opens. Safari older than 14.5, including iOS 12.5.8, is sent to `/legacy/` automatically. Every other browser keeps the modern game.
+- `/legacy/` is a built copy of the same game. The modern files in `js/` and `css/` stay the source of truth and are never edited for it.
+- What the build changes: JavaScript is bundled and lowered for Safari 12, `clamp()`, `inset`, `:has()` and flex `gap` are rewritten in the CSS, and a small shim adds touch-based pointer events, blocks page scrolling and zoom, and supplies `replaceChildren`.
+- If something breaks on the old browser, a red box at the top of the screen shows the error. Tap it to close.
+- Offline play works there too, with its own cache (`lmm-legacy-v1`).
+- Test links: add `?legacy` to the address to force the old-browser copy on any device, or `?modern` to skip the check.
+- After changing anything in `index.html`, `css/` or `js/`, rebuild with `cd tools && npm install && npm run build:legacy`, then commit the `legacy/` folder.
+- Very hard stars no longer spill outside their button.

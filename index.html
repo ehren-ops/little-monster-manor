@@ -2,6 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Old browsers (iOS 12 and other Safari before 14.5) get the legacy build in /legacy. Everything else stays here.
+   Add ?legacy to force the legacy copy or ?modern to skip this check. Plain ES5 on purpose. */
+(function () {
+  try {
+    var q = location.search;
+    if (/[?&]modern\b/.test(q)) return;
+    var old = /[?&]legacy\b/.test(q);
+    if (!old) {
+      var css = window.CSS && CSS.supports;
+      old = !window.PointerEvent || !css || !CSS.supports('width', 'max(1px,min(2px,3px))') || !CSS.supports('width', 'clamp(1px,2px,3px)')
+        || !CSS.supports('inset', '0') || !CSS.supports('selector(:has(a))') || !('noModule' in document.createElement('script'));
+      if (!old) { /* flex gap check (Safari 14.5+) */
+        var d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';
+        d.appendChild(document.createElement('div')); d.appendChild(document.createElement('div'));
+        document.documentElement.appendChild(d); old = d.scrollHeight !== 1; document.documentElement.removeChild(d);
+      }
+    }
+    if (old) { location.replace('legacy/' + q.replace(/[?&](legacy|modern)\b/g, '').replace(/^&/, '?') + location.hash); }
+  } catch (e) { /* if the check itself fails, stay on this page */ }
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Little Monster Manor</title>
 <meta name="theme-color" content="#0c0712">

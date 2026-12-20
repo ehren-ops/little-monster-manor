@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>
+(function(){
+  var box;
+  function show(m){
+    try{
+      if(!box){box=document.createElement('div');box.setAttribute('style','position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#7a1020;color:#fff;font:14px/1.35 -apple-system,Helvetica,Arial,sans-serif;padding:10px 12px;border-radius:10px;max-height:60%;overflow:auto;word-break:break-word');box.onclick=function(){box.style.display='none'};(document.body||document.documentElement).appendChild(box);}
+      box.style.display='block';box.appendChild(document.createTextNode(m+'  '));box.appendChild(document.createElement('br'));
+    }catch(e){}
+  }
+  window.onerror=function(msg,src,line,col){show('Error: '+msg+' ('+String(src||'').split('/').pop()+':'+line+':'+col+') Tap to close.');};
+  window.addEventListener('unhandledrejection',function(e){show('Promise error: '+(e.reason&&e.reason.message||e.reason));});
+})();
+</script>
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Little Monster Manor</title>
+<meta name="theme-color" content="#0c0712">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Monster Manor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+
+<!-- TITLE -->
+<section id="title" class="screen" hidden>
+  <div class="well" id="titleWell"><canvas id="titleCv" width="256" height="144"></canvas></div>
+  <button id="whoBtn" class="corner left" aria-label="Who is playing"><canvas id="whoCv" width="30" height="40"></canvas></button>
+  <button id="gearBtn" class="corner" aria-label="Settings" data-ic="gear"></button>
+  <div class="titleui">
+    <div class="titletop"><h1>Little Monster Manor</h1>
+    <p class="mission">Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.</p></div>
+    <div class="row-actions">
+      <button class="big ghostbtn ibig" id="heroBtn" aria-label="Pick a hero"><canvas id="heroIc" width="30" height="40"></canvas></button>
+      <button class="big gold ibig play" id="playBtn" aria-label="Play" data-ic="play"></button>
+    </div>
+  </div>
+</section>
+
+<!-- WHO IS PLAYING -->
+<section id="who" class="screen" hidden>
+  <button class="corner left" id="whoBack" aria-label="Back" data-ic="back"></button>
+  <div class="cards" id="whoCards"></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen" hidden>
+  <button class="corner left" id="setBack" aria-label="Back" data-ic="back"></button>
+  <div class="setgrid">
+    <div class="setrow" id="diffRow">
+      <button class="ibtn diff" data-d="easy" aria-label="Easy"><span class="stars"><i data-ic="star"></i></span><b>Easy</b><small>Ages 3 to 5</small></button>
+      <button class="ibtn diff" data-d="medium" aria-label="Medium"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i></span><b>Medium</b><small>Ages 5 to 6</small></button>
+      <button class="ibtn diff" data-d="hard" aria-label="Hard"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i></span><b>Hard</b><small>Ages 6 to 8</small></button>
+      <button class="ibtn diff" data-d="expert" aria-label="Very hard, for grown ups"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i></span><b>Very hard</b><small>Grown ups</small></button>
+    </div>
+    <div class="setrow" id="togRow">
+      <button class="ibtn tog" data-k="sound" aria-label="Sound effects"><span class="gl" data-ic="sound"></span><b>Sounds</b><span class="badge"></span></button>
+      <button class="ibtn tog" data-k="music" aria-label="Music"><span class="gl" data-ic="note"></span><b>Music</b><span class="badge"></span></button>
+      <button class="ibtn tog" data-k="voice" aria-label="Voice"><span class="gl" data-ic="voice"></span><b>Voice</b><span class="badge"></span></button>
+    </div>
+    <div class="setrow" id="moreRow">
+      <button class="ibtn tog2" id="nameBtn" aria-label="Change name"><span class="gl" data-ic="pencil"></span><b id="nameLbl">Name</b></button>
+      <button class="ibtn tog2" id="trkBtn" aria-label="Switch music"><span class="gl" id="trkGl"></span><b id="trkLbl">Lullaby</b></button>
+    </div>
+  </div>
+</section>
+
+<!-- NAME -->
+<section id="name" class="screen" hidden>
+  <button class="corner left" id="nameBack" aria-label="Back" data-ic="back"></button>
+  <h2>What is your name?</h2>
+  <div class="namebox">
+    <input id="nameIn" type="text" maxlength="12" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Type your name" aria-label="Your name" enterkeyhint="done">
+    <button class="big gold ibig play" id="nameGo" aria-label="Done" data-ic="check"></button>
+  </div>
+</section>
+
+<!-- HERO SELECT -->
+<section id="select" class="screen" hidden>
+  <h2>Choose your hero!</h2>
+  <p class="selhint">Tap a friend, then press the big play button.</p>
+  <div class="well" id="selWell">
+    <canvas id="selCv" width="256" height="64"></canvas>
+    <div id="selBtns"></div>
+  </div>
+  <div class="heroname" id="heroName">&nbsp;</div>
+  <div class="row-actions">
+    <button class="big ghostbtn ibig" id="selBack" aria-label="Back" data-ic="back"></button>
+    <button class="big gold ibig play" id="selGo" aria-label="Go" data-ic="play"></button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen" hidden>
+  <div class="well" id="gameWell"><canvas id="gameCv" width="256" height="144"></canvas></div>
+  <div id="pad">
+    <div id="dpad">
+      <button id="bLeft" class="pad" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8z"/></svg></button>
+      <button id="bRight" class="pad" aria-label="Walk right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8z"/></svg></button>
+    </div>
+    <button id="bAct" class="pad act" aria-label="Go and open"><svg viewBox="0 0 24 24"><path d="M12 1l2.6 7.2L22 9l-5.8 4.7L18 21l-6-4.2L6 21l1.8-7.3L2 9l7.4-.8z"/></svg></button>
+  </div>
+  <button id="homeBtn" class="corner" aria-label="Back to title"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>
+  <div id="toast" hidden></div>
+</section>
+
+<!-- PUZZLE OVERLAY -->
+<div id="puz" hidden>
+  <div class="pframe">
+    <header>
+      <button id="puzSay" class="round" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8a5 5 0 010 8M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 9v6h4l5 4V5L7 9z"/></svg></button>
+      <div id="prompt"></div>
+      <button id="puzX" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
+    </header>
+    <div id="fit"></div>
+    <div id="pips"></div>
+  </div>
+  <canvas id="puzfx"></canvas>
+</div>
+
+<!-- LEVEL COMPLETE -->
+<div id="done" class="card" hidden>
+  <div class="cardbox">
+    <div id="rating" class="rating" aria-label="Your stars"></div>
+    <p id="doneTxt"></p>
+    <div class="row-actions">
+      <button class="ibtn" id="doneTitle" aria-label="Home" data-ic="home" data-label="Home"></button>
+      <button class="ibtn" id="doneAgain" aria-label="Play again with new puzzles" data-ic="replay" data-label="Again"></button>
+      <button class="ibtn go" id="doneNext" aria-label="Next room" data-ic="next" data-label="Next"></button>
+    </div>
+  </div>
+</div>
+
+<!-- STORY CARD -->
+<div id="story" class="card" hidden>
+  <div class="cardbox">
+    <h2 id="storyTitle"></h2>
+    <p id="storyTxt"></p>
+    <p class="tip" id="storyTip"></p>
+    <div class="row-actions"><button class="ibtn go" id="storyGo" aria-label="Start" data-ic="play" data-label="Start"></button></div>
+  </div>
+</div>
+
+<!-- THE END -->
+<div id="ending" class="card" hidden>
+  <canvas id="endCv" width="256" height="144"></canvas>
+  <div id="endText" class="endtext"><div><h2 id="endTitle">The sun is up!</h2><p id="endSub"></p></div>
+    <div class="row-actions">
+      <button class="ibtn" id="endHome" aria-label="Home" data-ic="home" data-label="Home"></button>
+      <button class="ibtn" id="endAgain" aria-label="Play this room again" data-ic="replay" data-label="Again"></button>
+    </div>
+  </div>
+</div>
+
+<!-- PORTRAIT CARD -->
+<div id="turn"><div class="cardbox"><div class="phone"></div><h2>Turn your phone sideways</h2></div></div>
+
+<script src="art-extra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

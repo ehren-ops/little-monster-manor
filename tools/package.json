@@ -1,0 +1,7 @@
+{
+  "name": "lmm-tools",
+  "private": true,
+  "description": "Build step for the legacy (iOS 12) copy of Little Monster Manor",
+  "scripts": { "build:legacy": "node build-legacy.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "acorn": "^8.14.0" }
+}
