@@ -61,3 +61,17 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 ### Star rating
 
 - The Level complete card shows 1 to 3 gold stars. Everyone gets at least one. Stars count first-try answers only (3 stars at 85 percent or more, 2 at 60 percent or more), so nothing is ever taken away. Each replay can earn a new rating and the best one is kept in the save as `best`. A moon rating is a possible alternative to revisit.
+
+### Milestone 3: Library, Grand Stairwell and Ramparts
+- Levels are now data driven: platforms plus links (ladder, stairs, hop, gear ride, well, vine) and an optional vertical camera. Routes are planned across floors, so the star button and taps on a far hotspot walk, climb and hop on their own.
+- Level 2, Library: a ladder up to the loft desk, a fireplace, a globe, a bookshelf. Bookworm guards the secret shelf door.
+- Level 3, Grand Stairwell: three floors joined by stairs. Suit of Armor guards the top landing.
+- Level 4, Ramparts: small hops across the castle wall under the moon. Gargoyle guards the glide spot.
+- Ported four more Sparkle puzzles: wizard (word match), give, add and minus. New Manor puzzles: pattern and odd one out for all three difficulties.
+
+### Milestone 4: Clock Tower, Dungeon and Rooftop
+- Level 5, Clock Tower: ride the gears up the tower. Telling time puzzle (o'clock on Easy, half past on Medium, quarter hours on Hard). Cuckoo Owl guards the lift.
+- Level 6, Dungeon: down the well, then the Moon Potion grows a vine to climb out. Skeleton guards the vine.
+- Level 7, Rooftop: five hotspots and Grandpa Dracula's three part sunglasses puzzle (spell SUN, count, odd one out). Then sunrise, and every hero and monster waves in the ending.
+- Hard mode extras: two digit add and subtract with ten frames, Dolch sight word spelling, ABC and growing patterns.
+- The Level complete card now unlocks Next through all seven rooms.

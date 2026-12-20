@@ -12,7 +12,7 @@ const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=nu
 /* ---------- shim: the runner (js/puzzles/core.js) fills this in ---------- */
 let RUN=null;
 export function setRunner(r){RUN=r;}
-export const cur={tok:0,key:null,idx:0,miss:0,locked:false,last:null,q:{wrong:0},say:''};
+export const cur={tok:0,key:null,idx:0,miss:0,locked:false,restarting:false,last:null,q:{wrong:0},say:''};
 export const S={seen:{}};
 const $=s=>RUN.root.querySelector(s);
 const stage=()=>RUN.stage;
@@ -29,6 +29,9 @@ const WANDI=()=>ART.wand;
 const drawn=()=>true;
 const hasArt=p=>p.startsWith('svg:')||!!E2A[nz(p)];
 const P=p=>{if(p.startsWith('svg:'))return ART[p.slice(4)];if(E2A[nz(p)])return ART[E2A[nz(p)]];return p;};
+const IC=n=>ART[n]||'';
+const tokHTML=t=>t.map(x=>'<b class="'+tokCls(x)+'">'+x+'</b>').join('');
+const chunk=(n,k)=>{const r=[];while(n>0){r.push(Math.min(k,n));n-=k;}return r;};
 const words=()=>WORDS.filter(w=>hasArt(w.pic));
 const pics=()=>PICS.filter(p=>hasArt(p[1]));
 const SND={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
@@ -139,6 +142,26 @@ spell:{w:'reading',make(L,tok){
   stage().append(pic,slots,tray);
   setPrompt('Build the word. Tap the sounds in order.','Let us build the word. Tap the first sound.');
 }},
+wizard:{w:'reading',make(L,tok){
+  const w=fresh(wordPool(L),x=>x.word,'wizard');cur.last=w.word;
+  const nOth=L>=4?3:2;
+  const cand=words().filter(x=>x.L<=L&&x.word!==w.word&&x.pic!==w.pic);
+  const sim=shuffle(cand.filter(x=>x.t[0]===w.t[0]||x.t[x.t.length-1]===w.t[w.t.length-1]));
+  const others=[];if(L>=3&&sim.length)others.push(sim[0]);
+  shuffle(cand).forEach(x=>{if(others.length<nOth&&!others.includes(x)&&!others.some(o=>o.pic===x.pic))others.push(x);});
+  const opts=shuffle([w,...others]);
+  if(L>=2&&Math.random()<.4){
+    const pc=el('div','pic',P(w.pic)),wc=el('div','wcards');
+    opts.forEach(o=>{const b=el('button','wcard'+(o.word.length>=4?' long':''),tokHTML(o.t));b.setAttribute('aria-label',o.word);if(o===w)b.dataset.ok='1';b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,w.word);else slip(b);};wc.appendChild(b);});
+    stage().append(pc,wc);setPrompt('Which word matches the picture?','Which word matches the picture?');return;
+  }
+  const card=el('button','wordcard'+(w.word.length>=4?' long':''),w.t.map(t=>'<b class="'+tokCls(t)+'">'+t+'</b>').join(''));card.setAttribute('aria-label','Hear the word sounded out');
+  card.onclick=async()=>{const bs=[...card.querySelectorAll('b')];for(let i=0;i<bs.length;i++){bs[i].classList.remove('lit');void bs[i].offsetWidth;bs[i].classList.add('lit');await say(SND[w.t[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}await say(w.word,{rate:.8,cancel:false});};
+  const ch=el('div','choices');
+  opts.forEach(o=>{const b=el('button','choice',P(o.pic));if(o===w)b.dataset.ok='1';b.setAttribute('aria-label',o.word);b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,w.word);else slip(b);};ch.appendChild(b);});
+  stage().append(card,ch);
+  setPrompt('Read the word. Which picture is it?','Tap the word to hear it. Which picture is it?');
+}},
 count:{w:'math',make(L,tok){
   const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
   const em=pick(OBJL());let counted=0;
@@ -167,6 +190,61 @@ basket:{w:'math',make(L,tok){
   stage().append(big,ch);
   setPrompt('Find the group with this many.','Find the group with '+NW[N]+'.');
 }},
+give:{w:'math',make(L,tok){
+  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;
+  const em=pick(OBJL());const total=Math.min(20,Math.max(5,N+3));
+  const items=[];for(let i=0;i<total;i++)items.push({in:false});
+  const big=el('div','bignum',String(N));big.onclick=()=>say('Give me '+NW[N]);
+  const dn=total>10?' dense':'';
+  const plate=el('div','plate'+dn),shelf=el('div','shelf'+dn);
+  const go=el('button','go',IC('check'));go.setAttribute('aria-label','All done');
+  const draw=()=>{plate.innerHTML='';shelf.innerHTML='';items.forEach(it=>{const b=el('button','obj',em);b.onclick=()=>{if(cur.locked)return;it.in=!it.in;draw();const n=items.filter(x=>x.in).length;sfx.ping(n);if(it.in)say(NW[n],{rate:.8,max:1500});};(it.in?plate:shelf).appendChild(b);});};
+  draw();
+  go.onclick=async()=>{if(cur.locked)return;const n=items.filter(x=>x.in).length;
+    if(n===N){win(plate,'You gave me '+NW[N]);}
+    else{slip(plate);if(cur.restarting)return;cur.locked=true;await sleep(500);const bs=[...plate.children];for(let i=0;i<bs.length;i++){bs[i].classList.add('flash');await say(NW[i+1],{rate:.8,cancel:i===0,max:1500});if(tok!==cur.tok)return;}await say('I need '+NW[N]+'.',{cancel:false});if(tok!==cur.tok)return;cur.locked=false;}
+  };
+  stage().append(big,plate,shelf,go);
+  setPrompt('Put this many on the plate.','Please give me '+NW[N]+' on the plate.');
+}},
+add:{w:'math',make(L,tok){
+  const max=MAXN[L],cap=L<=3?5:(L===4?9:10);let a,b,key;
+  const prs=[];for(let x=1;x<=Math.min(cap,max-1);x++)for(let y=1;y<=Math.min(cap,max-x);y++)prs.push([x,y]);
+  const pr=fresh(prs,q=>q[0]+'+'+q[1],'add'+L);a=pr[0];b=pr[1];key=a+'+'+b;cur.last=key;
+  const sum=a+b;const o=shuffle(OBJL());const e1=o[0],e2=o[1];
+  const mk=(n,em,cls)=>{const g=el('div','bub '+cls+(n>6?' dense':''));chunk(n,n>6?5:3).forEach(c=>{const r=el('div','row');for(let i=0;i<c;i++)r.appendChild(el('button','obj',em));g.appendChild(r);});return g;};
+  const A=mk(a,e1,'a'),B=mk(b,e2,'b');
+  const eq=el('div','eq');const ans=el('div','ans','?');
+  const tail=el('div','eqtail');tail.append(el('span','sym','='),ans);
+  eq.append(A,el('span','sym','+'),B,tail);
+  const line=el('div','small',a+' + '+b+' = ?');
+  const cnt=el('button','count','Count them');
+  cnt.onclick=async()=>{if(cur.locked)return;const os=[...eq.querySelectorAll('.obj')];os.forEach(x=>x.classList.remove('flash'));for(let i=0;i<os.length;i++){os[i].classList.add('flash');sfx.ping(i+1);await say(NW[i+1],{rate:.8,cancel:i===0,max:1500});if(tok!==cur.tok)return;}};
+  const ch=el('div','choices');
+  numChoices(sum,2,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const bt=el('button','choice num',String(n));if(n===sum)bt.dataset.ok='1';bt.onclick=()=>{if(cur.locked)return;
+    if(n===sum){ans.textContent=sum;ans.classList.add('ok');A.style.transform='translateX(10px)';B.style.transform='translateX(-10px)';win(bt,NW[a]+' and '+NW[b]+' makes '+NW[sum]);}
+    else slip(bt);};ch.appendChild(bt);});
+  line.className='eqline';
+  stage().append(line,eq,cnt,ch);
+  setPrompt('How many altogether?',NW[a]+' and '+NW[b]+'. How many altogether?');
+}},
+minus:{w:'math',make(L,tok){
+  const max=MAXN[L];let a,b,key;
+  const prs=[];for(let x=2;x<=max;x++)for(let y=1;y<=Math.min(x-1,10);y++)prs.push([x,y]);
+  const pr=fresh(prs,q=>q[0]+'-'+q[1],'minus'+L);a=pr[0];b=pr[1];key=a+'-'+b;cur.last=key;
+  const rem=a-b;let taken=0;const em=pick(OBJL());
+  const frame=el('div','frame'+(a>10?' dense':''));
+  const holder=el('div','choices');
+  rowsOf(a,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const o=jig(el('button','obj',em));o.setAttribute('aria-label','Item');
+    o.onclick=()=>{if(taken>=b||o.classList.contains('gone')||cur.locked)return;o.classList.add('gone');taken++;sfx.ping(taken);const rc=o.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[taken],{rate:.8,max:1500});
+      if(taken===b)setTimeout(()=>{if(tok!==cur.tok)return;$('#prompt').textContent='How many are left?';cur.say='How many are left?';say(cur.say);
+        numChoices(rem,1,Math.min(20,max),L>=4?4:3).forEach(n2=>{const bt=el('button','choice num',String(n2));if(n2===rem)bt.dataset.ok='1';bt.onclick=()=>{if(cur.locked)return;if(n2===rem)win(bt,NW[a]+' take away '+NW[b]+' leaves '+NW[rem]);else slip(bt);};holder.appendChild(bt);});},600);};
+    r.appendChild(o);}frame.appendChild(r);});
+  const line=el('div','small',a+' - '+b+' = ?');
+  line.className='eqline';
+  stage().append(line,frame,holder);
+  setPrompt('Pop '+b+' away. Tap them.','Take away '+NW[b]+'. Tap them to pop them away.');
+}},
 order:{w:'math',make(L,tok){
   const max=MAXN[L],len=L===1?3:(L===2?4:5);
   let start,mi,key;const prs=[];for(let x=1;x<=max-len+1;x++)for(let y=(L===1?1:0);y<(L===1?2:len);y++)prs.push([x,y]);
@@ -183,3 +261,5 @@ order:{w:'math',make(L,tok){
   setPrompt('Which number is missing?','Count along the path. Which number is missing?');
 }},
 };
+
+export const HX={el,rnd,pick,shuffle,sleep,setPrompt,slip,win,stage,say,sfx,burst,fresh,NW,numChoices,IC,tokCls,SND,P,ART,jig,rowsOf,SIGHT,WORDS,words,tokHTML};

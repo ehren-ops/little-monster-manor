@@ -14,6 +14,14 @@ const OOPS = ['Hmm, try again!', 'Almost! Try again.', 'Look again, little one.'
 const ALL = Object.assign({}, GAMES, MANOR);
 // questions per hotspot and the Sparkle level L used for each (spec: 3 in a row, 2 on Easy)
 const PLAN = { easy: [1, 2], medium: [3, 4, 3], hard: [5, 5, 5] };
+// Hard mode swaps in the bigger sets: two-digit math with ten frames, and sight-word spelling.
+function variant(game, diff) {
+  if (diff !== 'hard') return game;
+  if (game === 'add') return 'add2';
+  if (game === 'minus') return 'minus2';
+  if (game === 'spell' && Math.random() < 0.4) return 'sight';
+  return game;
+}
 
 let resolveQ = null, resolveAll = null, total = 0, closed = true, completed = false;
 let runStats = { q: 0, ft: 0 };
@@ -74,6 +82,7 @@ const runner = {
 setRunner(runner);
 
 function ask(game, i, L) {
+  if (Array.isArray(game)) game = game[i];
   cur.tok++; cur.key = game; cur.idx = i; cur.locked = false; cur.q = { wrong: 0 }; cur.miss = 0; cur.say = '';
   stageEl.innerHTML = ''; promptEl.textContent = '';
   return new Promise(res => { resolveQ = res; ALL[game].make(L, cur.tok); });
@@ -82,7 +91,9 @@ function ask(game, i, L) {
 export function runPuzzle({ game, diff, seen }) {
   if (!closed) return Promise.resolve('quit');
   closed = false; completed = false; runStats = { q: 0, ft: 0 }; S.seen = seen || S.seen; fxSize();
-  const plan = PLAN[diff] || PLAN.easy; total = plan.length; cur.last = null;
+  const boss = Array.isArray(game);
+  const plan = boss ? game.map((_, i) => { const pl = PLAN[diff] || PLAN.easy; return pl[i % pl.length]; }) : (PLAN[diff] || PLAN.easy); total = plan.length;
+  if (!boss) game = variant(game, diff); else game = game.map(g => variant(g, diff)); cur.last = null;
   renderPips(0);
   root.hidden = false; sfx.creak(); duckMusic(true);
   return new Promise(async resolve => {

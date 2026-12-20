@@ -65,6 +65,7 @@ export function bat(r, x, y, f) {
 const WALK = [{}, { ls: -1, rs: 1, rl: 1, al: 1, ar: -1 }, { bob: -1 }, { ls: 1, rs: -1, ll: 1, al: -1, ar: 1 }];
 export function poseOf(kind, frame) {
   if (kind === 'walk') return WALK[frame % 4];
+  if (kind === 'climb') return frame % 2 ? { up: 1, bob: -1, ll: 2 } : { up: 1, bob: 0, rl: 2 };
   if (kind === 'cheer') return frame % 2 ? { up: 1, bob: -4 } : { up: 1, bob: -1 };
   return frame % 2 ? { bob: 1 } : {};
 }
@@ -81,6 +82,58 @@ export function drawHero(K, cx, top, t, kind, frame, flip) {
 export function drawBatBig(K, cx, y, f) {
   K.save(); K.translate(cx - 16, y); K.scale(2, 2);
   spr(K, rr => bat(rr, 0, 0, f), '#0c0712', 2);
+  K.restore();
+}
+
+// More castle monsters. Each is a 16 wide sprite drawn at 2x with an outline. f = animation frame.
+const MON = {
+  worm(r, x, y, f) { // Bookworm with round glasses
+    const g = '#6ac04a', gs = '#4a9a34', b = f % 2 ? 1 : 0;
+    r(x + 2, y + 14, 12, 3, g); r(x + 1, y + 11, 4, 4, g); r(x + 11, y + 11, 4, 4, g); r(x + 11, y + 6 + b, 4, 6, g); r(x + 8, y + 3 + b, 7, 6, g); r(x + 7, y + 1 + b, 7, 3, g);
+    r(x + 2, y + 16, 12, 1, gs); r(x + 12, y + 8 + b, 2, 4, gs);
+    r(x + 8, y + 4 + b, 3, 3, '#fff'); r(x + 12, y + 4 + b, 3, 3, '#fff'); r(x + 9, y + 5 + b, 1, 1, '#1a1028'); r(x + 13, y + 5 + b, 1, 1, '#1a1028'); r(x + 7, y + 3 + b, 9, 1, '#c89a3a'); r(x + 11, y + 5 + b, 1, 1, '#c89a3a');
+    r(x + 10, y + 8 + b, 3, 1, '#a02a4a'); r(x + 3, y + 12, 1, 1, gs); r(x + 7, y + 12, 1, 1, gs);
+  },
+  knight(r, x, y, f) { // Suit of Armor
+    const b = f % 2;
+    r(x + 5, y + 1, 6, 2, '#c8213a'); r(x + 4, y + 3, 8, 6, '#b8bed8'); r(x + 10, y + 3, 2, 6, '#989ebc'); r(x + 5, y + 5, 6, 2, '#1a1a24'); r(x + 7, y + 5, 1, 2, '#ffe14a'); r(x + 10, y + 5, 1, 1, '#ffe14a');
+    r(x + 3, y + 9, 10, 7, '#a8aec8'); r(x + 10, y + 9, 3, 7, '#8a90ac'); r(x + 7, y + 10, 2, 4, '#c89a3a'); r(x + 1, y + 10 + b, 3, 5, '#8a8fa8'); r(x + 13, y + 10 - b, 3, 5, '#8a8fa8');
+    r(x + 4, y + 16, 3, 4, '#8a8fa8'); r(x + 9, y + 16, 3, 4, '#6a6f88'); r(x + 15, y + 5 - b, 1, 14, '#6e4426'); r(x + 14, y + 3 - b, 3, 3, '#c0c6dc');
+  },
+  gargoyle(r, x, y, f) {
+    const g = '#8a8fa0', gs = '#666b80', w = f % 2 ? 0 : 2;
+    r(x + 5, y + 7, 7, 8, g); r(x + 10, y + 7, 2, 8, gs); r(x + 4, y + 2, 9, 6, g); r(x + 11, y + 2, 2, 6, gs); r(x + 4, y, 2, 3, gs); r(x + 11, y, 2, 3, gs);
+    r(x + 5, y + 4, 2, 2, '#ffe14a'); r(x + 10, y + 4, 2, 2, '#ffe14a'); r(x + 7, y + 6, 3, 2, '#4a4a5a'); r(x + 7, y + 7, 1, 1, '#fff'); r(x + 9, y + 7, 1, 1, '#fff');
+    r(x, y + 5 + w, 5, 6, '#6a6f88'); r(x + 12, y + 5 + w, 5, 6, '#6a6f88'); r(x + 1, y + 11 + w, 3, 2, '#6a6f88'); r(x + 13, y + 11 + w, 3, 2, '#6a6f88');
+    r(x + 4, y + 15, 4, 3, g); r(x + 9, y + 15, 4, 3, gs); r(x + 12, y + 12, 4, 1, g); r(x + 15, y + 11, 1, 2, g);
+  },
+  owl(r, x, y, f) { // Cuckoo Owl
+    const b = '#8a5a34', bs = '#6a4222', e = f % 4 === 3;
+    r(x + 4, y + 1, 8, 2, b); r(x + 3, y + 3, 10, 12, b); r(x + 11, y + 3, 2, 12, bs); r(x + 4, y, 2, 2, bs); r(x + 10, y, 2, 2, bs);
+    r(x + 4, y + 4, 4, 4, '#fff3b0'); r(x + 9, y + 4, 4, 4, '#fff3b0'); if (!e) { r(x + 5, y + 5, 2, 2, '#1a1028'); r(x + 10, y + 5, 2, 2, '#1a1028'); } else { r(x + 4, y + 6, 4, 1, '#1a1028'); r(x + 9, y + 6, 4, 1, '#1a1028'); }
+    r(x + 7, y + 7, 3, 2, '#ffb347'); r(x + 5, y + 10, 7, 4, '#d8b890'); r(x + 7, y + 11, 3, 1, '#c89a3a');
+    r(x + 1, y + 6 + (f % 2), 3, 7, bs); r(x + 13, y + 6 + (f % 2), 3, 7, bs); r(x + 4, y + 15, 3, 2, '#ffb347'); r(x + 9, y + 15, 3, 2, '#ffb347');
+  },
+  skeleton(r, x, y, f) {
+    const w = '#ece8dc', ws = '#bdb8a8', b = f % 2;
+    r(x + 4, y, 8, 7, w); r(x + 10, y + 1, 2, 6, ws); r(x + 5, y + 3, 2, 2, '#1a1028'); r(x + 9, y + 3, 2, 2, '#1a1028'); r(x + 7, y + 5, 2, 1, '#1a1028'); r(x + 5, y + 6, 6, 1, ws);
+    r(x + 6, y + 7, 4, 1, w); r(x + 4, y + 8, 8, 1, w); r(x + 4, y + 10, 8, 1, w); r(x + 4, y + 12, 8, 1, w); r(x + 7, y + 8, 2, 6, ws);
+    r(x + 2, y + 8 + b, 2, 6, w); r(x + 12, y + 8 - b, 2, 6, w); r(x + 5, y + 14, 2, 5, w); r(x + 9, y + 14, 2, 5, ws); r(x + 4, y + 19, 4, 1, w); r(x + 8, y + 19, 4, 1, ws);
+  },
+  dracula(r, x, y, f, shades) { // Grandpa Dracula
+    const b = f % 2;
+    r(x + 1, y + 9, 18, 13, '#2a1638'); r(x + 0, y + 14, 2, 8, '#2a1638'); r(x + 18, y + 14, 2, 8, '#2a1638'); r(x + 3, y + 9, 14, 13, '#5a1430'); r(x + 7, y + 9, 6, 3, '#f4f0ff'); r(x + 9, y + 13, 2, 2, '#c89a3a');
+    r(x + 5, y + 1, 10, 9, '#d8d4e4'); r(x + 13, y + 2, 2, 7, '#b0acc4'); r(x + 4, y, 12, 3, '#d8d8e8'); r(x + 8, y + 2, 4, 1, '#d8d8e8'); r(x + 5, y + 1, 3, 3, '#e8e8f4');
+    if (shades) { r(x + 5, y + 5, 10, 3, '#14101c'); r(x + 4, y + 5, 1, 1, '#14101c'); r(x + 5, y + 5, 3, 1, '#4a4a6a'); } else { r(x + 6, y + 5, 3, 2, '#fff'); r(x + 11, y + 5, 3, 2, '#fff'); r(x + 7, y + 5, 1, 2, '#c8213a'); r(x + 12, y + 5, 1, 2, '#c8213a'); r(x + 6, y + 4, 3, 1, '#8a8aa0'); r(x + 11, y + 4, 3, 1, '#8a8aa0'); }
+    r(x + 8, y + 8, 4, 1, '#f4f0ff'); r(x + 8, y + 9, 1, 1, '#fff'); r(x + 11, y + 9, 1, 1, '#fff'); r(x + 3, y + 22 + b, 5, 2, '#14101c'); r(x + 12, y + 22 + b, 5, 2, '#14101c');
+  }
+};
+export function drawMon(K, type, cx, y, f, opt = {}) {
+  if (type === 'bat') return drawBatBig(K, cx, y, f);
+  const fn = MON[type]; if (!fn) return;
+  const wide = type === 'dracula' ? 20 : 16;
+  K.save(); K.translate(cx - wide, y); if (opt.flip) { K.translate(wide * 2, 0); K.scale(-1, 1); } K.scale(2, 2);
+  spr(K, rr => fn(rr, 0, 0, f, opt.shades), '#0c0712', 2);
   K.restore();
 }
 export { R };

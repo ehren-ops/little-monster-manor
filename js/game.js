@@ -1,8 +1,8 @@
-// Level play: walking, hotspots, the path-guard monster, key pieces, the exit door.
-import { R, W, H, glow, fog, spr } from './render.js';
-import { drawHero, drawBatBig } from './sprites.js';
+// Level play: walking, platforms and links (ladders, stairs, hops, gears, the well), hotspots, the path-guard monster, key pieces, the exit.
+import { R, W, H, glow, fog } from './render.js';
+import { drawHero, drawMon } from './sprites.js';
 import { buildRoom, drawDynamic } from './rooms.js';
-import { Loop, input, camFollow, fitCanvas, bindKeys, holdButton } from './engine.js';
+import { Loop, input, fitCanvas, bindKeys, holdButton } from './engine.js';
 import { runPuzzle, getRunStats } from './puzzles/core.js';
 import { say, sfx, stopSay } from './audio.js';
 import { kid, levelState, pieces, save } from './save.js';
@@ -10,7 +10,8 @@ import { LEVELS } from './levels.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
-const SPEED = 1.15, HERO_TOP = 82, REACH = 22, SLOTS = 4;
+const SPEED = 1.15, HERO_TOP = 82, REACH = 22, FEET = 110;
+const slots = () => G.level.hotspots.length;
 let VW = W, G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
 
 function setup() {
@@ -25,7 +26,7 @@ function setup() {
   setInterval(() => { if (G && !G.busy) persist(); }, 3000);
   K.imageSmoothingEnabled = false;
 }
-// Fill the whole screen: scale by height, then widen the logical view so wide phones show more of the hall.
+// Fill the whole screen: scale by height, then widen the logical view so wide phones show more of the room.
 function fit() {
   const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
   scale = Math.max(1, Math.min(bh / H, bw / W));
@@ -35,173 +36,281 @@ function fit() {
   if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
 }
 
+const plat = id => G.level.platforms.find(p => p.id === id);
+const lh = () => G.level.h || H;
+const camTargetY = y => Math.max(0, Math.min(lh() - H, Math.round(y - FEET)));
+
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   const level = LEVELS.find(l => l.id === id), ls = levelState(id), k = kid();
   bg = buildRoom(level);
-  const x0 = k.x != null && !ls.done ? Math.min(Math.max(k.x, 10), level.w - 10) : level.spawn;
-  G = { level, ls, x: x0, dir: 1, moving: false, cam: { x: 0 }, t: 0, target: null, pending: null, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, y: 0, state: ls.monster ? 'gone' : 'idle' }, ended: false };
+  G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle' }, ended: false, vine: 0 };
+  const sv = k.x != null && !ls.done && k.p && level.platforms.find(p => p.id === k.p);
+  if (sv) { G.p = k.p; G.x = Math.min(Math.max(k.x, plat(k.p).x1), plat(k.p).x2); }
+  G.y = plat(G.p).y;
   fit();
-  G.cam.x = Math.max(0, Math.min(level.w - VW, Math.round(x0 - VW / 2)));
+  G.cam.x = Math.max(0, Math.min(level.w - VW, Math.round(G.x - VW / 2))); G.cam.y = camTargetY(G.y);
   if (loop) loop.stop();
   loop = new Loop(update, render); loop.start();
   const fresh = !Object.keys(ls.hs).length && !ls.monster;
-  if (fresh && x0 === level.spawn) { toast(kid().name ? 'Hello, ' + kid().name + '! Tap the glowing things!' : 'Tap the glowing things!', 5200); say(kid().name ? level.intro.replace('little one', kid().name) : level.intro, { rate: 0.8 }); }
+  if (fresh && !sv) { toast(kid().name ? 'Hello, ' + kid().name + '! Tap the glowing things!' : 'Tap the glowing things!', 5200); say(kid().name ? level.intro.replace('little one', kid().name) : level.intro, { rate: 0.8 }); }
   updateAct();
 }
 export function stopLevel() { if (loop) loop.stop(); loop = null; stopSay(); persist(); G = null; }
 function leave() { stopLevel(); }
-function persist() { if (!G) return; kid().x = Math.round(G.x); save(); }
+function persist() { if (!G || G.trav) return; kid().x = Math.round(G.x); kid().p = G.p; save(); }
 export const stats = () => loop ? { maxFrame: loop.maxFrame, slow: loop.slow } : null;
 export const debugState = () => G;
 
 /* ---------- helpers ---------- */
+const MON_NAME = { bat: 'bat', worm: 'bookworm', knight: 'suit of armor', gargoyle: 'gargoyle', owl: 'cuckoo owl', skeleton: 'skeleton', dracula: 'Grandpa Dracula' };
 const monsterActive = () => G.level.monster && G.mon.state === 'idle';
-const allPieces = () => pieces(G.level.id) >= SLOTS;
+const allPieces = () => pieces(G.level.id) >= slots();
 const doorOpen = () => allPieces() && !monsterActive();
 function toast(t, ms) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => { e.hidden = true; }, ms || 3200); }
-function maxX() { return monsterActive() ? G.level.monster.blockX : G.level.w - 10; }
-function nextGoal() { // nearest thing that still needs doing, so A never leaves a child stuck
+function bounds() {
+  const p = plat(G.p); let lo = p.x1, hi = p.x2; const m = G.level.monster;
+  if (monsterActive() && m.p === G.p) { if (m.dir === 'left') lo = m.blockX; else hi = m.blockX; }
+  return [lo, hi];
+}
+const linkEnds = lk => [lk.a, lk.b];
+const usable = lk => !lk.locked;
+// Route over links: returns the list of {link, dir} to take to reach platform `to`, or null.
+function route(from, to) {
+  if (from === to) return [];
+  const q = [[from, []]], seen = new Set([from]);
+  while (q.length) {
+    const [p, path] = q.shift();
+    for (const lk of G.level.links) {
+      if (!usable(lk)) continue;
+      let dir = 0, nx = null;
+      if (lk.a.p === p) { dir = 1; nx = lk.b.p; } else if (lk.b.p === p) { dir = -1; nx = lk.a.p; } else continue;
+      if (seen.has(nx)) continue; seen.add(nx);
+      const np = path.concat([{ link: lk, dir }]); if (nx === to) return np; q.push([nx, np]);
+    }
+  }
+  return null;
+}
+function goalList() {
   const L = G.level, c = [];
-  L.hotspots.forEach(h => { if (!G.ls.hs[h.id]) c.push({ kind: 'hs', id: h.id, x: h.cx }); });
-  if (monsterActive() && pieces(L.id) >= SLOTS) c.push({ kind: 'monster', x: L.monster.blockX });
-  else if (monsterActive() && c.length === 0) c.push({ kind: 'monster', x: L.monster.blockX });
-  if (doorOpen()) c.push({ kind: 'exit', x: L.exit.cx });
-  c.sort((a, b) => Math.abs(a.x - G.x) - Math.abs(b.x - G.x));
-  return c[0] || null;
+  L.hotspots.forEach(h => { if (!G.ls.hs[h.id]) c.push({ kind: 'hs', id: h.id, x: h.cx, p: h.p }); });
+  if (monsterActive() && (pieces(L.id) >= slots() || c.length === 0)) c.push({ kind: 'monster', x: L.monster.blockX, p: L.monster.p });
+  if (doorOpen()) c.push({ kind: 'exit', x: L.exit.cx, p: L.exit.p });
+  return c;
+}
+function cost(g) { const r = route(G.p, g.p); if (!r) return 1e9; return r.length * 1000 + Math.abs(g.x - G.x); }
+function nextGoal() { const c = goalList().filter(g => cost(g) < 1e9); c.sort((a, b) => cost(a) - cost(b)); return c[0] || null; }
+function nearLink() {
+  for (const lk of G.level.links) {
+    if (lk.auto || !usable(lk)) continue;
+    for (const [e, dir] of [[lk.a, 1], [lk.b, -1]]) if (e.p === G.p && Math.abs(G.x - e.x) <= 16) return { kind: 'climb', link: lk, dir };
+  }
+  return null;
 }
 function nearGoal() {
   const L = G.level;
-  for (const h of L.hotspots) if (!G.ls.hs[h.id] && Math.abs(G.x - h.cx) <= REACH) return { kind: 'hs', id: h.id, x: h.cx };
-  if (monsterActive() && G.x >= L.monster.blockX - 30) return { kind: 'monster', x: L.monster.blockX };
-  if (Math.abs(G.x - L.exit.cx) <= 26) return { kind: 'exit', x: L.exit.cx };
-  return null;
+  for (const h of L.hotspots) if (!G.ls.hs[h.id] && h.p === G.p && Math.abs(G.x - h.cx) <= REACH) return { kind: 'hs', id: h.id, x: h.cx, p: h.p };
+  if (monsterActive() && L.monster.p === G.p && Math.abs(G.x - L.monster.blockX) <= 30) return { kind: 'monster', x: L.monster.blockX, p: G.p };
+  if (L.exit.p === G.p && Math.abs(G.x - L.exit.cx) <= 26) return { kind: 'exit', x: L.exit.cx, p: G.p };
+  return nearLink();
 }
-function updateAct() { const b = $('bAct'); const ready = G && !G.busy && !!nearGoal(); b.classList.toggle('ready', ready); }
+function updateAct() { const b = $('bAct'); const ready = G && !G.busy && !G.trav && !!nearGoal(); b.classList.toggle('ready', ready); }
 
 /* ---------- input ---------- */
 function act() {
-  if (!G || G.busy || G.ended) return;
+  if (!G || G.busy || G.ended || G.trav) return;
   const n = nearGoal();
-  if (n) { trigger(n); return; }
+  if (n) { if (n.kind === 'climb') startTravel(n.link, n.dir); else trigger(n); return; }
   const g = nextGoal();
-  if (g) { G.target = Math.min(g.x, maxX()); G.pending = g; }
+  if (g) setGoal(g);
+}
+function setGoal(g) {
+  const r = route(G.p, g.p); if (!r) return;
+  G.goal = g; G.steps = r;
 }
 function onTap(e) {
-  if (!G || G.busy || G.ended) return;
+  if (!G || G.busy || G.ended || G.trav) return;
   e.preventDefault();
-  const r = cv.getBoundingClientRect();
-  const lx = (e.clientX - r.left) / r.width * VW + Math.round(G.cam.x), ly = (e.clientY - r.top) / r.height * H;
+  const rc = cv.getBoundingClientRect();
+  const lx = (e.clientX - rc.left) / rc.width * VW + Math.round(G.cam.x), ly = (e.clientY - rc.top) / rc.height * H + Math.round(G.cam.y);
   const L = G.level, inR = ([x, y, w, h]) => lx >= x && lx <= x + w && ly >= y && ly <= y + h;
-  for (const h of L.hotspots) if (!G.ls.hs[h.id] && inR(h.hit)) { goTo({ kind: 'hs', id: h.id, x: h.cx }); return; }
-  if (monsterActive()) { const m = L.monster; if (inR([m.x - 22, m.y - 8, 44, 34])) { goTo({ kind: 'monster', x: m.blockX }); return; } }
-  if (inR(L.exit.hit)) { goTo({ kind: 'exit', x: L.exit.cx }); return; }
-  G.target = Math.max(10, Math.min(maxX(), lx)); G.pending = null;
+  for (const h of L.hotspots) if (!G.ls.hs[h.id] && inR(h.hit)) { setGoal({ kind: 'hs', id: h.id, x: h.cx, p: h.p }); return; }
+  if (monsterActive()) { const m = L.monster; if (inR([m.x - 24, m.y - 12, 48, 44])) { setGoal({ kind: 'monster', x: m.blockX, p: m.p }); return; } }
+  if (inR(L.exit.hit)) { setGoal({ kind: 'exit', x: L.exit.cx, p: L.exit.p }); return; }
+  for (const lk of L.links) { // tap a ladder or stairs to use it
+    if (!usable(lk)) continue;
+    const ax = lk.a.x, bx = lk.b.x, ay = plat(lk.a.p).y, by = plat(lk.b.p).y;
+    if (lx >= Math.min(ax, bx) - 14 && lx <= Math.max(ax, bx) + 14 && ly >= Math.min(ay, by) - 20 && ly <= Math.max(ay, by) + 6 && lk.type !== 'hop' && lk.type !== 'ride') {
+      const from = plat(lk.a.p) && G.p === lk.a.p ? 1 : G.p === lk.b.p ? -1 : 0;
+      if (from) { G.goal = { kind: 'climb', x: (from > 0 ? lk.a : lk.b).x, p: G.p }; G.steps = [{ link: lk, dir: from }]; return; }
+    }
+  }
+  // tapping the floor walks there (on the platform whose floor is nearest the tap)
+  let best = null, bd = 1e9;
+  for (const p of L.platforms) { const d = Math.abs(ly - p.y + 20); if (lx >= p.x1 - 10 && lx <= p.x2 + 10 && d < bd && d < 70) { bd = d; best = p; } }
+  if (best) { const g = { kind: 'walk', x: Math.max(best.x1, Math.min(best.x2, lx)), p: best.id }; setGoal(g); }
 }
-function goTo(g) { G.target = Math.min(g.x, maxX()); G.pending = g; }
+
+/* ---------- links ---------- */
+function startTravel(lk, dir) {
+  if (G.trav) return;
+  const from = dir > 0 ? lk.a : lk.b, to = dir > 0 ? lk.b : lk.a, fy = plat(from.p).y, ty = plat(to.p).y;
+  const dist = Math.hypot(to.x - from.x, ty - fy);
+  const dur = lk.type === 'hop' ? 26 : lk.type === 'ride' ? 80 : lk.type === 'well' ? 54 : Math.max(30, Math.round(dist / 1.15));
+  G.trav = { lk, from, to, fy, ty, t: 0, dur, dir };
+  G.moving = false; input.left = input.right = false; G.target = null;
+  if (lk.type === 'hop') sfx.whoosh(); else if (lk.type === 'ride') sfx.creak(); else if (lk.type === 'well') sfx.whoosh();
+  G.dir = to.x >= from.x ? 1 : -1; if (to.x === from.x) G.dir = 1;
+  updateAct();
+}
+function travelStep() {
+  const T = G.trav; T.t++;
+  const p = Math.min(1, T.t / T.dur), e = T.lk.type === 'well' ? p * p : p * p * (3 - 2 * p);
+  G.x = T.from.x + (T.to.x - T.from.x) * (T.lk.type === 'ladder' || T.lk.type === 'vine' ? p : e);
+  G.y = T.fy + (T.ty - T.fy) * (T.lk.type === 'hop' ? p : e);
+  if (T.lk.type === 'hop') G.y -= Math.sin(p * Math.PI) * 22;
+  if ((T.lk.type === 'ladder' || T.lk.type === 'vine' || T.lk.type === 'stairs') && T.t % 12 === 0) sfx.step();
+  if (p >= 1) {
+    const to = T.to, pl2 = plat(to.p), end = G.trav; G.trav = null; G.p = to.p; G.y = pl2.y;
+    if (T.lk.auto) { const inward = (pl2.x1 + pl2.x2) / 2 > to.x ? 1 : -1; G.x = to.x + inward * 16; G.dir = inward; G.linkCool = 45; }
+    else G.x = to.x;
+    if (T.lk.type === 'hop') sfx.step();
+    if (end.exit) finishExit();
+    persist();
+  }
+}
 
 /* ---------- puzzles and rewards ---------- */
 // Each replay rotates which puzzle type sits at each hotspot, and Sparkle's seen list favors questions not asked yet.
-function gameFor(h) {
-  const L = G.level, games = L.hotspots.map(x => x.game), i = L.hotspots.indexOf(h);
-  return games[(i + (G.ls.plays || 0)) % games.length];
-}
+function gameFor(h) { const g = h.games; return g[(G.ls.plays || 0) % g.length]; }
 async function trigger(g) {
   if (G.busy) return;
   const L = G.level;
   if (g.kind === 'exit') return tryExit();
-  const game = g.kind === 'monster' ? L.monster.game : gameFor(L.hotspots.find(h => h.id === g.id));
+  if (g.kind === 'walk' || g.kind === 'climb') return;
+  const m = L.monster;
+  const game = g.kind === 'monster' ? m.games[(G.ls.plays || 0) % m.games.length] : gameFor(L.hotspots.find(h => h.id === g.id));
   sfx.sparkle(); if (g.kind === 'monster') sfx.squeak();
-  G.busy = true; loop.paused = true; G.target = null; G.pending = null; input.left = input.right = false;
+  G.busy = true; loop.paused = true; G.goal = null; G.steps = []; input.left = input.right = false;
   $('toast').hidden = true; stopSay();
   const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen });
   G.busy = false; loop.paused = false; loop.last = 0;
   if (!G || G.ended) return;
   if (res === 'done') { const st = getRunStats(); G.ls.q = (G.ls.q || 0) + st.q; G.ls.ft = (G.ls.ft || 0) + st.ft; award(g); }
-  else { if (g.kind === 'monster') { G.x = Math.max(10, L.monster.blockX - 26); G.cool = 90; } updateAct(); save(); }
+  else { if (g.kind === 'monster') { const back = m.dir === 'left' ? 26 : -26; G.x = Math.max(plat(G.p).x1, Math.min(plat(G.p).x2, m.blockX + back)); G.cool = 90; } updateAct(); save(); }
 }
 function award(g) {
   const L = G.level;
   G.cheer = 70; sfx.piece();
   if (g.kind === 'hs') {
     G.ls.hs[g.id] = 1; const h = L.hotspots.find(x => x.id === g.id);
-    G.fly.push({ x0: h.glow[0] - G.cam.x, y0: h.glow[1], slot: pieces(L.id) - 1, t: 0 });
+    G.fly.push({ x0: h.glow[0] - G.cam.x, y0: h.glow[1] - G.cam.y, slot: pieces(L.id) - 1, t: 0 });
   } else {
     G.ls.monster = true; G.mon.state = 'leaving'; G.mon.t = 0; sfx.whoosh();
-    if (G.hud >= SLOTS && pieces(L.id) >= SLOTS) setTimeout(() => { if (G && !G.ended && !G.busy) announceDoor(); }, 1800);
+    if (G.hud >= slots() && pieces(L.id) >= slots()) setTimeout(() => { if (G && !G.ended && !G.busy) announceDoor(); }, 1800);
   }
   save(); persist(); updateAct();
 }
 function pieceLanded() {
-  G.hud = Math.min(SLOTS, G.hud + 1); sfx.chime();
-  if (G.hud >= SLOTS) {
-    if (monsterActive()) { const t = 'You made the ' + G.level.item + '! Now ask the bat to let you pass.'; toast(t, 6000); say(t, { rate: 0.8 }); }
+  G.hud = Math.min(slots(), G.hud + 1); sfx.chime();
+  if (G.hud >= slots()) {
+    if (monsterActive()) { const nm = MON_NAME[G.level.monster.type] || 'guard'; const t = 'You made the ' + G.level.item + '! Now say hello to the ' + nm + '.'; toast(t, 6000); say(t, { rate: 0.8 }); }
     else announceDoor();
   }
 }
-function announceDoor() { sfx.doorOpen(); const t = 'The door is open! Tap the door, or press the star button, to go inside.'; toast(t, 7000); say(t, { rate: 0.8 }); }
+const OUT = { door: 'Tap the door, or press the star button, to go inside.', glide: 'Tap the glowing spot, or press the star button, to glide to the next place.', lift: 'Tap the lift, or press the star button, to ride up.', vine: 'The vine grew! Tap it, or press the star button, to climb.', ending: 'The sun is coming! Tap the glowing spot, or press the star button.' };
+function announceDoor() { sfx.doorOpen(); const t = (G.level.exit.kind === 'door' ? 'The door is open! ' : 'The way is open! ') + (OUT[G.level.exit.kind] || OUT.door); toast(t, 7000); say(t, { rate: 0.8 }); if (G.level.exit.kind === 'vine') G.vineGrow = true; }
 async function tryExit() {
-  const L = G.level;
+  const L = G.level, ex = L.exit;
   if (!doorOpen()) {
-    const t = pieces(L.id) < SLOTS ? 'The door is locked. Find the glowing things to make the ' + L.item + '.' : 'Ask the bat to let you pass first.';
-    toast(t, 4500); say(t, { rate: 0.8 }); G.target = null; return;
+    const nm = L.monster ? MON_NAME[L.monster.type] : 'guard';
+    const t = pieces(L.id) < slots() ? 'The way is closed. Find the glowing things to make the ' + L.item + '.' : 'Say hello to the ' + nm + ' first.';
+    toast(t, 4500); say(t, { rate: 0.8 }); G.goal = null; G.steps = []; return;
   }
+  G.goal = null; G.steps = []; input.left = input.right = false;
+  const stars = () => { const q = G.ls.q || 0, r = q ? (G.ls.ft || 0) / q : 1; G.ls.stars = r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1; G.ls.best = Math.max(G.ls.best || 0, G.ls.stars); };
+  stars();
+  if (ex.link) { const lk = L.links.find(l => l.id === ex.link); lk.locked = false; G.ended = true; sfx.creak(); startTravel(lk, 1); G.trav.exit = true; return; }
   G.ended = true; sfx.creak();
-  { const q = G.ls.q || 0, r = q ? (G.ls.ft || 0) / q : 1; G.ls.stars = r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1; G.ls.best = Math.max(G.ls.best || 0, G.ls.stars); } G.target = null; input.left = input.right = false;
-  setTimeout(() => { sfx.fanfare(); G.ls.done = true; save(); stopLevel(); cb.onComplete && cb.onComplete(L); }, 700);
+  if (ex.kind === 'glide' || ex.kind === 'lift') { G.exitAnim = { kind: ex.kind, t: 0 }; sfx.whoosh(); }
+  setTimeout(finishExit, ex.kind === 'glide' || ex.kind === 'lift' ? 1300 : 700);
+}
+function finishExit() {
+  if (!G || G.done) return; G.done = true;
+  const L = G.level;
+  setTimeout(() => { sfx.fanfare(); G.ls.done = true; save(); stopLevel(); if (L.exit.kind === 'ending' && cb.onEnding) cb.onEnding(L); else cb.onComplete && cb.onComplete(L); }, L.exit.link ? 500 : 0);
 }
 
 /* ---------- update ---------- */
 function update() {
   const L = G.level; G.t++;
-  if (G.cool > 0) G.cool--;
+  if (G.cool > 0) G.cool--; if (G.linkCool > 0) G.linkCool--;
+  if (G.vineGrow || (G.level.exit.link && doorOpen())) G.vine = Math.min(1, G.vine + 0.02);
+  if (G.trav) { travelStep(); camUpdate(); fly(); monUpdate(); return; }
+  if (G.exitAnim) G.exitAnim.t++;
+  const p = plat(G.p), [lo, hi] = bounds();
   let dx = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-  if (dx) { G.target = null; G.pending = null; }
-  else if (G.target != null) {
-    const d = G.target - G.x;
-    if (Math.abs(d) <= SPEED) { G.x = G.target; G.target = null; const p = G.pending; G.pending = null; if (p) { trigger(p); } }
-    else dx = Math.sign(d);
+  if (dx) { G.goal = null; G.steps = []; }
+  else if (G.goal && !G.ended) {
+    let tx;
+    if (G.steps.length) { const s = G.steps[0], end = s.dir > 0 ? s.link.a : s.link.b; tx = end.x; if (Math.abs(tx - G.x) <= SPEED) { G.x = tx; const st = G.steps.shift(); if (!G.steps.length && G.goal.kind === 'climb') G.goal = null; startTravel(st.link, st.dir); camUpdate(); return; } }
+    else { tx = Math.max(lo, Math.min(hi, G.goal.x)); if (Math.abs(tx - G.x) <= SPEED) { G.x = tx; const g = G.goal; G.goal = null; if (g.kind !== 'walk') trigger(g); } }
+    if (G.goal && Math.abs(tx - G.x) > SPEED) dx = Math.sign(tx - G.x);
   }
   G.moving = dx !== 0;
   if (G.moving && G.t % 14 === 0) sfx.step();
   if (dx) { G.dir = dx; G.x += dx * SPEED; }
-  G.x = Math.max(10, Math.min(maxX(), G.x));
+  G.x = Math.max(lo, Math.min(hi, G.x));
+  // walking into the end of a platform that has an automatic link (stairs, hops, gears) takes it
+  if (!G.ended && G.linkCool === 0 && !G.busy && dx) {
+    for (const lk of L.links) {
+      if (!lk.auto || !usable(lk)) continue;
+      for (const [e, dir] of [[lk.a, 1], [lk.b, -1]]) if (e.p === G.p && Math.abs(G.x - e.x) <= 1.2 && dx === (e.x <= (p.x1 + p.x2) / 2 ? -1 : 1)) { startTravel(lk, dir); return; }
+    }
+  }
   // walking into the monster opens its puzzle
-  if (monsterActive() && G.cool === 0 && G.x >= L.monster.blockX - 0.5 && !G.busy) trigger({ kind: 'monster', x: L.monster.blockX });
-  camFollow(G.cam, G.x, L.w, VW);
+  const m = L.monster;
+  if (monsterActive() && m.p === G.p && G.cool === 0 && !G.busy && Math.abs(G.x - m.blockX) <= 0.6) trigger({ kind: 'monster', x: m.blockX, p: m.p });
+  camUpdate(); fly(); monUpdate();
   if (G.cheer > 0) G.cheer--;
-  G.fly.forEach(f => { f.t++; }); const landed = G.fly.filter(f => f.t >= 40); G.fly = G.fly.filter(f => f.t < 40); landed.forEach(pieceLanded);
-  if (G.mon.state === 'leaving') { G.mon.t++; if (G.mon.t > 130) G.mon.state = 'gone'; }
   if (G.t % 6 === 0) updateAct();
 }
+function camUpdate() {
+  const tx = Math.max(0, Math.min(G.level.w - VW, Math.round(G.x - VW / 2)));
+  G.cam.x += (tx - G.cam.x) * 0.15; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx;
+  const ty = camTargetY(G.y); G.cam.y += (ty - G.cam.y) * 0.12; if (Math.abs(ty - G.cam.y) < 0.5) G.cam.y = ty;
+}
+function fly() { G.fly.forEach(f => { f.t++; }); const landed = G.fly.filter(f => f.t >= 40); G.fly = G.fly.filter(f => f.t < 40); landed.forEach(pieceLanded); }
+function monUpdate() { if (G.mon.state === 'leaving') { G.mon.t++; if (G.mon.t > 130) G.mon.state = 'gone'; } }
 
 /* ---------- render ---------- */
 function drawMonster() {
   const m = G.level.monster; if (!m || G.mon.state === 'gone') return;
-  const t = G.t; let x = m.x, y = m.y + Math.sin(t / 20) * 3, f = Math.floor(t / 10);
-  if (G.mon.state === 'leaving') { const p = G.mon.t / 130; f = Math.floor(t / 4); x = m.x + p * 150; y = m.y - p * 70 + Math.sin(t / 6) * 3; }
-  else {
-    const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
-    glow(K, x, y + 8, 22 + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')');
-  }
-  drawBatBig(K, x, y, f);
-  if (G.mon.state === 'leaving' && G.mon.t < 70) { // friendly wave: little hearts and a hello
-    const r = R(K); const hy = y - 8 - (G.mon.t % 30) / 3; r(x - 2, hy, 2, 2, '#ff9ac0'); r(x, hy - 1, 2, 2, '#ff9ac0'); r(x + 2, hy, 2, 2, '#ff9ac0'); r(x - 1, hy + 2, 4, 1, '#ff9ac0');
-  }
+  const t = G.t, flyer = m.type === 'bat' || m.type === 'gargoyle';
+  let x = m.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
+  const away = m.dir === 'left' ? -1 : 1;
+  if (G.mon.state === 'leaving') { const p = G.mon.t / 130; f = Math.floor(t / 4); x = m.x + away * p * (flyer ? 150 : 110); y = flyer ? m.y - p * 70 + Math.sin(t / 6) * 3 : m.y - Math.abs(Math.sin(p * 16)) * 10; }
+  else { const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2; glow(K, x, y + 8, 22 + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')'); }
+  const shades = m.type === 'dracula' && G.mon.state === 'leaving';
+  drawMon(K, m.type, x, y, f, { flip: m.dir === 'left', shades });
+  if (G.mon.state === 'leaving' && G.mon.t < 70) { const r = R(K); const hy = y - 8 - (G.mon.t % 30) / 3; r(x - 2, hy, 2, 2, '#ff9ac0'); r(x, hy - 1, 2, 2, '#ff9ac0'); r(x + 2, hy, 2, 2, '#ff9ac0'); r(x - 1, hy + 2, 4, 1, '#ff9ac0'); }
 }
 function drawHeroLayer() {
   let kind = 'idle', fr = Math.floor(G.t / 40);
+  const T = G.trav;
   if (G.cheer > 0) { kind = 'cheer'; fr = Math.floor(G.t / 9); }
+  else if (T) { const lt = T.lk.type; if (lt === 'ladder' || lt === 'vine' || (lt === 'well' && T.ty < T.fy)) { kind = 'climb'; fr = Math.floor(G.t / 8); } else if (lt === 'stairs') { kind = 'walk'; fr = Math.floor(G.t / 7); } else if (lt === 'hop' || lt === 'well') { kind = 'cheer'; fr = Math.floor(G.t / 6); } }
   else if (G.moving) { kind = 'walk'; fr = Math.floor(G.t / 7); }
   const hero = kid().hero || 'vp';
-  let top = HERO_TOP; if (hero === 'gh') top += Math.round(Math.sin(G.t / 18) * 2) - 1;
-  const r = R(K); r(Math.round(G.x) - 8, 110, 16, 2, 'rgba(0,0,0,0.3)');
-  drawHero(K, Math.round(G.x), top, hero, kind, fr, G.dir < 0);
+  const top = G.y - (FEET - HERO_TOP) + (hero === 'gh' ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
+  const r = R(K); if (!T || T.lk.type === 'stairs') r(Math.round(G.x) - 8, Math.round(G.y), 16, 2, 'rgba(0,0,0,0.3)');
+  const ea = G.exitAnim; let ey = 0, ex = 0; if (ea) { ey = ea.kind === 'lift' ? -ea.t * 1.4 : -Math.sin(Math.min(1, ea.t / 70) * Math.PI / 2) * 40; ex = ea.kind === 'glide' ? ea.t * 1.6 : 0; }
+  drawHero(K, Math.round(G.x + ex), Math.round(top + ey), hero, kind, fr, G.dir < 0);
 }
 function drawHud() {
-  const r = R(K); r(4, 4, 52, 14, 'rgba(8,4,16,0.65)'); r(4, 4, 52, 1, '#c89a3a'); r(4, 17, 52, 1, '#c89a3a');
+  const r = R(K); const hw = 16 + slots() * 9; r(4, 4, hw, 14, 'rgba(8,4,16,0.65)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 17, hw, 1, '#c89a3a');
   r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
-  for (let i = 0; i < SLOTS; i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? '#ffd25a' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
+  for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? '#ffd25a' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
   G.fly.forEach(f => {
     const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
@@ -210,13 +319,13 @@ function drawHud() {
 }
 function render() {
   if (!G) return;
-  const L = G.level, camX = Math.round(G.cam.x);
+  const L = G.level, camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
   K.setTransform(1, 0, 0, 1, 0, 0); K.clearRect(0, 0, VW, H);
-  K.drawImage(bg, camX, 0, VW, H, 0, 0, VW, H);
-  K.save(); K.translate(-camX, 0);
-  drawDynamic(K, L, { t: G.t, doneHs: G.ls.hs, doorOpen: doorOpen() });
+  K.drawImage(bg, camX, camY, VW, H, 0, 0, VW, H);
+  K.save(); K.translate(-camX, -camY);
+  drawDynamic(K, L, { t: G.t, doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
   drawMonster(); drawHeroLayer();
-  fog(K, G.t, camX);
   K.restore();
+  if (L.h === undefined || L.h <= H) fog(K, G.t, camX);
   drawHud();
 }

@@ -1,10 +1,10 @@
 // Boot, screen router and the title and hero-select screens.
 import { R, W, bricks, glow, cobweb, fog, spr } from './render.js';
-import { chibi, bat, HEROES, HERO_NAMES, drawHero } from './sprites.js';
+import { chibi, bat, HEROES, HERO_NAMES, drawHero, drawMon } from './sprites.js';
 import { buildRoom } from './rooms.js';
 import { LEVELS } from './levels.js';
 import { fitCanvas } from './engine.js';
-import { startLevel, stopLevel, stats } from './game.js';
+import { startLevel, stopLevel, stats, debugState } from './game.js';
 import { data, kid, save, resetLevel, levelState, addKid, switchKid, MAX_KIDS } from './save.js';
 import { say, sfx, prefs, stopSay, setMusic, setTrack } from './audio.js';
 import { paintIcons, ic } from './icons.js';
@@ -152,14 +152,14 @@ let lvlId = 1;
 function play() {
   lvlId = kid().lvl || 1; if (!LEVELS.find(l => l.id === lvlId)) lvlId = 1;
   show('game'); clearInterval(timer);
-  startLevel(lvlId, { onComplete, onHome: () => show('title') });
+  startLevel(lvlId, { onComplete, onEnding, onHome: () => show('title') });
 }
 const nextLevel = () => LEVELS.find(l => l.id === lvlId + 1);
 function onComplete(level) {
   const nx = nextLevel(), stars = levelState(level.id).stars || 1;
   $('rating').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= stars ? 'on' : '') + '">' + ic('star') + '</span>').join('');
   [0, 1, 2].forEach(i => { if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350); });
-  $('doneTxt').textContent = 'You made the ' + level.item + ' and opened the door!' + (nx ? '' : ' More rooms are coming soon.');
+  $('doneTxt').textContent = 'You made the ' + level.item + ' and found the way on!' + (nx ? '' : ' More rooms are coming soon.');
   $('doneNext').classList.toggle('locked', !nx); $('doneAgain').classList.remove('nudge');
   $('done').hidden = false;
   say((stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
@@ -170,9 +170,40 @@ $('doneNext').onclick = () => {
   if (!nx) { say('The next room is not ready yet. Play this one again with new puzzles!', { rate: 0.8 }); $('doneAgain').classList.add('nudge'); return; }
   $('done').hidden = true; kid().lvl = nx.id; save(); play();
 };
+/* ---------- the ending: sunrise, then everyone waves ---------- */
+let endRaf = 0;
+function onEnding(level) {
+  const stars = levelState(level.id).stars || 1;
+  const cv = $('endCv'), E = cv.getContext('2d'); E.imageSmoothingEnabled = false;
+  $('ending').hidden = false; $('endText').classList.remove('show');
+  $('endTitle').textContent = 'The sun is up!';
+  $('endSub').textContent = 'Thank you for playing, ' + (kid().name || 'little one') + '! Grandpa Dracula has his sunglasses.';
+  say('The sun is up! Thank you for playing, ' + (kid().name || 'little one') + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
+  let t = 0; sfx.fanfare();
+  const r = R(E), mons = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
+  cancelAnimationFrame(endRaf);
+  const draw = () => {
+    t++; const p = Math.min(1, t / 420);
+    const g = E.createLinearGradient(0, 0, 0, 144);
+    const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
+    g.addColorStop(0, 'rgb(' + mix([14, 12, 36], [90, 150, 220]).join(',') + ')'); g.addColorStop(1, 'rgb(' + mix([42, 36, 80], [255, 190, 120]).join(',') + ')');
+    E.fillStyle = g; E.fillRect(0, 0, 256, 144);
+    const sy = 112 - p * 62; glow(E, 128, sy, 40, 'rgba(255,220,140,' + (0.2 + p * 0.2).toFixed(2) + ')'); E.fillStyle = '#ffd25a'; E.beginPath(); E.arc(128, sy, 16, 0, 7); E.fill();
+    for (let i = 0; i < 40; i++) r((i * 61) % 256, (i * 37) % 80, 1, 1, 'rgba(255,255,255,' + (0.8 * (1 - p)).toFixed(2) + ')');
+    r(0, 100, 256, 44, '#241a3c'); r(0, 100, 256, 2, '#46345a'); for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, '#2e2248');
+    HEROES.forEach((h, i) => drawHero(E, 24 + i * 40, 68, h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
+    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+    drawMon(E, 'dracula', 128, 6 + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    if (t === 360) $('endText').classList.add('show');
+    endRaf = requestAnimationFrame(draw);
+  };
+  draw();
+  $('endHome').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); $('ending').hidden = true; show('title'); };
+  $('endAgain').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); $('ending').hidden = true; resetLevel(lvlId); play(); };
+}
 $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title'); };
 
 addEventListener('resize', () => { if (current === 'title') fitTitle(); if (current === 'select') fitSelect(); });
 buildSelBtns();
 show('title');
-window.__lmm = { stats, kid, data };
+window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState };
