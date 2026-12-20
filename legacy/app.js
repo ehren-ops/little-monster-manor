@@ -3268,6 +3268,7 @@
         ch.appendChild(bt);
       });
       line.className = "eqline";
+      ch.className = "choices far";
       stage().append(line, eq, cnt, ch);
       setPrompt("How many altogether?", NW[a] + " and " + NW[b] + ". How many altogether?");
     } },
@@ -3605,7 +3606,7 @@
         const eq = el2("div", "small eqline", a + (plus ? " + " : " \u2212 ") + b + " = ?");
         const vis = el2("div", "tfrow");
         vis.append(frames(a, "#ffd25a"), el2("span", "sym", plus ? "+" : "\u2212"), frames(b, plus ? "#7fe0ff" : "#ff9ac0"));
-        const ch = el2("div", "choices");
+        const ch = el2("div", plus ? "choices far" : "choices");
         numChoices2(ans, 1, 40, 4).forEach((n) => {
           const bt = el2("button", "choice num", String(n));
           if (n === ans) bt.dataset.ok = "1";
@@ -3689,9 +3690,9 @@
     });
     return shuffle2([...set]);
   };
-  function numberQuiz(make) {
+  function numberQuiz(make, far) {
     return { w: "math", make() {
-      const q2 = make(), ch = el2("div", "choices");
+      const q2 = make(), ch = el2("div", far ? "choices far" : "choices");
       near(q2.ans, 0, 199).forEach((n) => {
         const b = el2("button", "choice num", String(n));
         if (n === q2.ans) b.dataset.ok = "1";
@@ -3715,7 +3716,7 @@
     const a = 12 + rnd3(50), b = 11 + rnd3(Math.min(39, 98 - a));
     cur.last = a + "+" + b;
     return { ans: a + b, line: a + " + " + b + " = ?", prompt: "What is the sum?", spoken: numWord(a) + " plus " + numWord(b) + ". What is the sum?", say: numWord(a) + " plus " + numWord(b) + " is " + numWord(a + b) };
-  });
+  }, true);
   var minus3 = numberQuiz(() => {
     const a = 40 + rnd3(60), b = 11 + rnd3(a - 20);
     cur.last = a + "-" + b;
@@ -4783,7 +4784,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "f2f9dd0fb5";
+  var VERSION = "de21dfb5a3";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

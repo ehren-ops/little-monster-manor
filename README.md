@@ -130,3 +130,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - The Player card is now a single slim row (name and "Change name") to make room for it.
 - Sunshine music is about a third slower and a touch softer.
 - "Which number is missing?" puzzles now leave a much wider gap between the number row and the answer buttons (about 4 times the old gap). The puzzle still shrinks to fit on small screens.
+- The addition puzzles (counting sums, two digit sums and very hard sums) get the same wide gap between the sum and the answer buttons, and the answers always sit on their own line below it.

@@ -224,7 +224,7 @@ add:{w:'math',make(L,tok){
     if(n===sum){ans.textContent=sum;ans.classList.add('ok');A.style.transform='translateX(10px)';B.style.transform='translateX(-10px)';win(bt,NW[a]+' and '+NW[b]+' makes '+NW[sum]);}
     else slip(bt);};ch.appendChild(bt);});
   line.className='eqline';
-  stage().append(line,eq,cnt,ch);
+  ch.className='choices far';stage().append(line,eq,cnt,ch);
   setPrompt('How many altogether?',NW[a]+' and '+NW[b]+'. How many altogether?');
 }},
 minus:{w:'math',make(L,tok){

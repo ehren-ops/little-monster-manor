@@ -131,7 +131,7 @@ function twoDigit(plus) {
       cur.last = a + (plus ? '+' : '-') + b;
       const eq = el('div', 'small eqline', a + (plus ? ' + ' : ' \u2212 ') + b + ' = ?');
       const vis = el('div', 'tfrow'); vis.append(frames(a, '#ffd25a'), el('span', 'sym', plus ? '+' : '\u2212'), frames(b, plus ? '#7fe0ff' : '#ff9ac0'));
-      const ch = el('div', 'choices');
+      const ch = el('div', plus ? 'choices far' : 'choices');
       numChoices(ans, 1, 40, 4).forEach(n => { const bt = el('button', 'choice num', String(n)); if (n === ans) bt.dataset.ok = '1'; bt.onclick = () => { if (cur.locked) return; if (n === ans) win(bt, numWord(a) + (plus ? ' plus ' : ' minus ') + numWord(b) + ' is ' + numWord(ans)); else slip(bt); }; ch.appendChild(bt); });
       stage().append(eq, vis, ch);
       setPrompt(plus ? 'How many altogether?' : 'How many are left?', numWord(a) + (plus ? ' plus ' : ' minus ') + numWord(b) + '. What is the answer?');
@@ -168,15 +168,15 @@ const bossSun = { w: 'reading', make(L, tok) { spellWord('sun', '<span class="bi
 
 /* ---------- Very hard: skip counting, big sums, tricky words ---------- */
 const near = (ans, lo, hi) => { const set = new Set([ans]); shuffle([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]).forEach(v => { if (set.size < 4 && v >= lo && v <= hi) set.add(v); }); return shuffle([...set]); };
-function numberQuiz(make) {
+function numberQuiz(make, far) {
   return { w: 'math', make() {
-    const q = make(), ch = el('div', 'choices');
+    const q = make(), ch = el('div', far ? 'choices far' : 'choices');
     near(q.ans, 0, 199).forEach(n => { const b = el('button', 'choice num', String(n)); if (n === q.ans) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (n === q.ans) win(b, q.say); else slip(b); }; ch.appendChild(b); });
     stage().append(el('div', 'small eqline', q.line), ch); setPrompt(q.prompt, q.spoken);
   } };
 }
 const skip = numberQuiz(() => { const st = pick([2, 3, 4, 5, 10]), a = st * (1 + rnd(4)), seq = [0, 1, 2, 3].map(i => a + st * i), ans = a + st * 4; cur.last = st + ':' + a; return { ans, line: seq.join(', ') + ', ?', prompt: 'Count by ' + numWord(st) + 's. What comes next?', spoken: 'Count by ' + numWord(st) + 's. What comes next?', say: 'Yes, ' + numWord(ans) }; });
-const add3 = numberQuiz(() => { const a = 12 + rnd(50), b = 11 + rnd(Math.min(39, 98 - a)); cur.last = a + '+' + b; return { ans: a + b, line: a + ' + ' + b + ' = ?', prompt: 'What is the sum?', spoken: numWord(a) + ' plus ' + numWord(b) + '. What is the sum?', say: numWord(a) + ' plus ' + numWord(b) + ' is ' + numWord(a + b) }; });
+const add3 = numberQuiz(() => { const a = 12 + rnd(50), b = 11 + rnd(Math.min(39, 98 - a)); cur.last = a + '+' + b; return { ans: a + b, line: a + ' + ' + b + ' = ?', prompt: 'What is the sum?', spoken: numWord(a) + ' plus ' + numWord(b) + '. What is the sum?', say: numWord(a) + ' plus ' + numWord(b) + ' is ' + numWord(a + b) }; }, true);
 const minus3 = numberQuiz(() => { const a = 40 + rnd(60), b = 11 + rnd(a - 20); cur.last = a + '-' + b; return { ans: a - b, line: a + ' \u2212 ' + b + ' = ?', prompt: 'What is the difference?', spoken: numWord(a) + ' minus ' + numWord(b) + '. What is the answer?', say: numWord(a) + ' minus ' + numWord(b) + ' is ' + numWord(a - b) }; });
 const TRICKY = ['because', 'friend', 'people', 'enough', 'thought', 'through', 'laugh', 'whole', 'mother', 'father', 'sister', 'brother', 'castle', 'tonight', 'together', 'different', 'favorite', 'beautiful', 'monster', 'shadow'];
 const sight2 = { w: 'reading', make(L, tok) { const w = fresh(TRICKY, x => x, 'tricky'); cur.last = w; spellWord(w, null, L, tok); } };
