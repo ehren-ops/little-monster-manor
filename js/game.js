@@ -11,7 +11,7 @@ import { LEVELS } from './levels.js';
 const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
 const SPEED = 1.15, HERO_TOP = 82, REACH = 22, SLOTS = 4;
-let G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
+let VW = W, G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
 
 function setup() {
   if (wired) return; wired = true;
@@ -25,7 +25,15 @@ function setup() {
   setInterval(() => { if (G && !G.busy) persist(); }, 3000);
   K.imageSmoothingEnabled = false;
 }
-function fit() { scale = fitCanvas(cv, well); }
+// Fill the whole screen: scale by height, then widen the logical view so wide phones show more of the hall.
+function fit() {
+  const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
+  scale = Math.max(1, Math.min(bh / H, bw / W));
+  VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
+  if (cv.width !== VW) { cv.width = VW; K.imageSmoothingEnabled = false; }
+  cv.style.width = Math.round(VW * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
+  if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
+}
 
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
@@ -33,8 +41,8 @@ export function startLevel(id, callbacks) {
   bg = buildRoom(level);
   const x0 = k.x != null && !ls.done ? Math.min(Math.max(k.x, 10), level.w - 10) : level.spawn;
   G = { level, ls, x: x0, dir: 1, moving: false, cam: { x: 0 }, t: 0, target: null, pending: null, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, y: 0, state: ls.monster ? 'gone' : 'idle' }, ended: false };
-  G.cam.x = Math.max(0, Math.min(level.w - W, Math.round(x0 - W / 2)));
   fit();
+  G.cam.x = Math.max(0, Math.min(level.w - VW, Math.round(x0 - VW / 2)));
   if (loop) loop.stop();
   loop = new Loop(update, render); loop.start();
   const fresh = !Object.keys(ls.hs).length && !ls.monster;
@@ -83,7 +91,7 @@ function onTap(e) {
   if (!G || G.busy || G.ended) return;
   e.preventDefault();
   const r = cv.getBoundingClientRect();
-  const lx = (e.clientX - r.left) / r.width * W + Math.round(G.cam.x), ly = (e.clientY - r.top) / r.height * H;
+  const lx = (e.clientX - r.left) / r.width * VW + Math.round(G.cam.x), ly = (e.clientY - r.top) / r.height * H;
   const L = G.level, inR = ([x, y, w, h]) => lx >= x && lx <= x + w && ly >= y && ly <= y + h;
   for (const h of L.hotspots) if (!G.ls.hs[h.id] && inR(h.hit)) { goTo({ kind: 'hs', id: h.id, x: h.cx }); return; }
   if (monsterActive()) { const m = L.monster; if (inR([m.x - 22, m.y - 8, 44, 34])) { goTo({ kind: 'monster', x: m.blockX }); return; } }
@@ -114,17 +122,18 @@ function award(g) {
     G.fly.push({ x0: h.glow[0] - G.cam.x, y0: h.glow[1], slot: pieces(L.id) - 1, t: 0 });
   } else {
     G.ls.monster = true; G.mon.state = 'leaving'; G.mon.t = 0;
+    if (G.hud >= SLOTS && pieces(L.id) >= SLOTS) setTimeout(() => { if (G && !G.ended && !G.busy) announceDoor(); }, 1800);
   }
   save(); persist(); updateAct();
 }
 function pieceLanded() {
   G.hud = Math.min(SLOTS, G.hud + 1); sfx.chime();
   if (G.hud >= SLOTS) {
-    const m = monsterActive();
-    const t = m ? 'You made the ' + G.level.item + '! Now ask the bat to let you pass.' : 'You made the ' + G.level.item + '! Go to the door.';
-    toast(t, 6000); say(t, { rate: 0.8 });
+    if (monsterActive()) { const t = 'You made the ' + G.level.item + '! Now ask the bat to let you pass.'; toast(t, 6000); say(t, { rate: 0.8 }); }
+    else announceDoor();
   }
 }
+function announceDoor() { const t = 'The door is open! Tap the door, or press the star button, to go inside.'; toast(t, 7000); say(t, { rate: 0.8 }); }
 async function tryExit() {
   const L = G.level;
   if (!doorOpen()) {
@@ -151,7 +160,7 @@ function update() {
   G.x = Math.max(10, Math.min(maxX(), G.x));
   // walking into the monster opens its puzzle
   if (monsterActive() && G.cool === 0 && G.x >= L.monster.blockX - 0.5 && !G.busy) trigger({ kind: 'monster', x: L.monster.blockX });
-  camFollow(G.cam, G.x, L.w);
+  camFollow(G.cam, G.x, L.w, VW);
   if (G.cheer > 0) G.cheer--;
   G.fly.forEach(f => { f.t++; }); const landed = G.fly.filter(f => f.t >= 40); G.fly = G.fly.filter(f => f.t < 40); landed.forEach(pieceLanded);
   if (G.mon.state === 'leaving') { G.mon.t++; if (G.mon.t > 130) G.mon.state = 'gone'; }
@@ -192,8 +201,8 @@ function drawHud() {
 function render() {
   if (!G) return;
   const L = G.level, camX = Math.round(G.cam.x);
-  K.setTransform(1, 0, 0, 1, 0, 0); K.clearRect(0, 0, W, H);
-  K.drawImage(bg, camX, 0, W, H, 0, 0, W, H);
+  K.setTransform(1, 0, 0, 1, 0, 0); K.clearRect(0, 0, VW, H);
+  K.drawImage(bg, camX, 0, VW, H, 0, 0, VW, H);
   K.save(); K.translate(-camX, 0);
   drawDynamic(K, L, { t: G.t, doneHs: G.ls.hs, doorOpen: doorOpen() });
   drawMonster(); drawHeroLayer();

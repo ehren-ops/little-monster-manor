@@ -50,7 +50,11 @@ svg{display:block}
 .pad svg{width:36px;height:36px;fill:currentColor}
 .pad.down,.pad:active{background:rgba(120,90,30,.85);transform:translateY(3px)}
 .pad.act{width:96px;height:96px;border-color:#ffe38a;background:rgba(60,44,110,.85)}
-.pad.act.ready{animation:pulse 1s infinite;background:linear-gradient(#ffe38a,#e0a93a);color:var(--ink)}
+.pad.act svg{width:52px;height:52px}
+.pad.act{animation:slowpulse 2.4s infinite}
+.pad.act.ready{animation:readyring .8s infinite;background:linear-gradient(#ffe38a,#e0a93a);color:var(--ink)}
+@keyframes slowpulse{50%{box-shadow:0 0 0 6px rgba(255,226,140,.25),0 5px 0 rgba(10,6,20,.8)}}
+@keyframes readyring{0%{box-shadow:0 0 0 0 rgba(255,226,140,.9),0 5px 0 rgba(10,6,20,.8);transform:scale(1)}70%{box-shadow:0 0 0 22px rgba(255,226,140,0),0 5px 0 rgba(10,6,20,.8);transform:scale(1.08)}100%{box-shadow:0 0 0 0 rgba(255,226,140,0),0 5px 0 rgba(10,6,20,.8);transform:scale(1)}}
 .corner{position:absolute;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));width:64px;height:64px;border-radius:50%;border:3px solid var(--gold);background:rgba(43,36,72,.78);color:var(--gold2);display:grid;place-items:center;padding:0}
 .corner svg{width:30px;height:30px;fill:currentColor}
 #toast{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);max-width:min(80vw,560px);background:rgba(12,7,18,.86);border:3px solid var(--gold);color:var(--text);padding:10px 20px;border-radius:16px;font-size:clamp(18px,4.4vh,28px);font-weight:600;text-align:center;pointer-events:none;z-index:5}
@@ -131,3 +135,6 @@ svg{display:block}
 @keyframes turn{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:600px){#turn{display:flex}}
 .tile:disabled,.tile:disabled.hint,.tile:disabled.hintglow,.tile:disabled.pulse3{animation:none}
+
+#titleCv{width:100vw!important;height:100vh!important;object-fit:cover}
+#gameCv{background:#16122a}

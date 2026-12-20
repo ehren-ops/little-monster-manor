@@ -79,9 +79,9 @@ function play() {
   startLevel(1, { onComplete, onHome: () => show('title') });
 }
 function onComplete(level) {
-  $('doneTxt').textContent = 'You made the ' + level.item + ' and opened the door.';
+  $('doneTxt').textContent = 'You made the ' + level.item + ' and opened the door! More rooms are still being built. Come back soon!';
   $('done').hidden = false;
-  say('Level complete! You made the ' + level.item + '!', { rate: 0.8 });
+  say('Level complete! You made the ' + level.item + '! More rooms are coming soon.', { rate: 0.8 });
 }
 $('doneAgain').onclick = () => { sfx.pop(); $('done').hidden = true; resetLevel(1); play(); };
 $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title'); };

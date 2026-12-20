@@ -90,6 +90,7 @@ export function drawDynamic(K, level, st) {
     const p = 0.6 + 0.4 * Math.sin(st.t / 12);
     arch(r, ex.x, 38, 30, 62, '#2a2048', 2); arch(r, ex.x + 2, 40, 26, 58, '#ffe9a8', 0);
     glow(K, ex.x + 15, 76, 30 + p * 4, 'rgba(255,233,168,0.12)');
+    const by = 22 + Math.round(Math.sin(st.t / 8) * 3); r(ex.x + 11, by, 8, 3, '#ffd25a'); r(ex.x + 12, by + 3, 6, 3, '#ffd25a'); r(ex.x + 13, by + 6, 4, 2, '#ffd25a'); r(ex.x + 14, by + 8, 2, 2, '#ffd25a');
     r(ex.x + 13, 70 + (st.t >> 4 & 1), 4, 4, '#fff'); r(ex.x + 7, 56, 1, 1, '#fff'); r(ex.x + 22, 80, 1, 1, '#fff');
   }
 }

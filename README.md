@@ -19,7 +19,7 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 ### Milestone 1: Vertical slice, Moonlit Hall
 
 - Title screen, 6-hero select screen, and level 1 (Moonlit Hall) as one 512 px scrolling hall.
-- Walk with the touch arrows, the keyboard (arrows or A and D), or by tapping anywhere on the floor. The A button (or Space, Enter) opens what is nearby. If nothing is close, A walks you to the next glowing thing, so nobody gets stuck.
+- Walk with the touch arrows, the keyboard (arrows or A and D), or by tapping anywhere on the floor. The star button (or Space, Enter) opens what is nearby. If nothing is close, A walks you to the next glowing thing, so nobody gets stuck.
 - 4 hotspots (cat portrait `stars`, glowing book `spell`, candelabra `count`, suit of armor `order`) each give one key piece for the Moon Key. The Bat guards the way to the door and asks `basket`. The door opens when the key is whole and the bat is happy, then a Level complete card appears.
 - Puzzle runner in `js/puzzles/core.js`: framed overlay, spoken prompt, speaker button to replay, gentle hint ladder (try again, glowing right answer, pulsing right answer), 2 questions per hotspot on Easy and 3 on Medium and Hard. Wrong answers cost nothing.
 - Sparkle games `stars`, `spell`, `count`, `order` and `basket` ported unchanged into `js/puzzles/sparkle.js` with a thin shim, plus Sparkle's drawn picture art.
@@ -27,3 +27,10 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 - Voice is the device voice for now. Narrator clips arrive in milestone 6.
 
 Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iPhone and iPad checks are still to do.
+
+### Milestone 1 play-test fixes
+
+- The game now fills the whole screen in landscape: the picture scales to the screen height and widens to show more of the hall on wide phones. The title screen covers the full screen too.
+- The action button is a star that pulses with a ring when something is ready to open.
+- When the door opens a gold arrow bounces over it and the narrator says to tap the door. The Level complete card says more rooms are coming.
+- The key piece is earned the moment the last answer is right, so closing the window early still gives the piece and plays the flying key animation. The reward screen is shorter.

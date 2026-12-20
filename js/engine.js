@@ -53,8 +53,8 @@ export function holdButton(el, key) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-export function camFollow(cam, x, worldW) {
-  const target = Math.max(0, Math.min(worldW - W, Math.round(x - W / 2)));
+export function camFollow(cam, x, worldW, viewW = W) {
+  const target = Math.max(0, Math.min(worldW - viewW, Math.round(x - viewW / 2)));
   cam.x += (target - cam.x) * 0.15; if (Math.abs(target - cam.x) < 0.5) cam.x = target;
   return cam;
 }

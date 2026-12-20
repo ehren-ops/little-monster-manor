@@ -15,7 +15,7 @@ const ALL = Object.assign({}, GAMES, MANOR);
 // questions per hotspot and the Sparkle level L used for each (spec: 3 in a row, 2 on Easy)
 const PLAN = { easy: [1, 2], medium: [3, 4, 3], hard: [5, 5, 5] };
 
-let resolveQ = null, resolveAll = null, total = 0, closed = true;
+let resolveQ = null, resolveAll = null, total = 0, closed = true, completed = false;
 
 /* ---------- sparkle sparkle ---------- */
 let parts = [], fxRaf = 0, fxCx = null, dpr = 1;
@@ -54,6 +54,11 @@ const runner = {
     const tok = cur.tok;
     sfx.chime(); const [x, y] = centerOf(node); burst(x, y, 22, 0.7);
     renderPips(cur.idx + 1);
+    if (cur.idx === total - 1) { // last answer: the piece is earned now, even if the child closes the window
+      completed = true; say(pick(PRAISE));
+      if (resolveQ) { const r = resolveQ; resolveQ = null; r(); }
+      return;
+    }
     if (phrase) await say(phrase, { rate: 0.8 });
     if (tok !== cur.tok) return;
     await say(pick(PRAISE), { cancel: false });
@@ -73,7 +78,7 @@ function ask(game, i, L) {
 
 export function runPuzzle({ game, diff, seen }) {
   if (!closed) return Promise.resolve('quit');
-  closed = false; S.seen = seen || S.seen; fxSize();
+  closed = false; completed = false; S.seen = seen || S.seen; fxSize();
   const plan = PLAN[diff] || PLAN.easy; total = plan.length; cur.last = null;
   renderPips(0);
   root.hidden = false; sfx.creak();
@@ -99,6 +104,7 @@ export function runPuzzle({ game, diff, seen }) {
 
 function close(result) {
   if (closed) return;
+  if (completed) result = 'done';
   closed = true; cur.tok++; resolveQ = null; stopSay();
   root.hidden = true; stageEl.innerHTML = '';
   const r = resolveAll; resolveAll = null; if (r) r(result);
