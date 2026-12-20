@@ -58,7 +58,7 @@ const WORDLIST=[
 [5,'c.ar','🚗'],[5,'ar.m','💪'],[5,'c.ar.t','🛒'],[5,'s.c.ar.f','🧣'],[5,'f.or.k','🍴'],[5,'c.or.n','🌽'],[5,'ow.l','🦉'],[5,'c.ow','🐮'],[5,'c.l.ow.n','🤡'],[5,'c.r.ow.n','👑'],[5,'s.o.ng','🎵'],[5,'s.i.ng','🎤'],[5,'r.i.ng','💍'],[5,'k.i.ng','🤴'],[5,'b.a.nk','🏦'],
 [5,'t.oy','🧸'],[5,'b.oy','👦'],[5,'oi.l','🛢️'],[5,'l.igh.t','💡'],[5,'n.igh.t','🌃'],[5,'l.ea.f','🍃'],[5,'p.ea.ch','🍑'],[5,'b.ea.ch','🏖️'],[5,'t.ea','🍵'],[5,'s.ea','🌊'],[5,'m.ea.t','🥩'],[5,'b.ir.d','🐦'],[5,'g.ir.l','👧'],[5,'sh.ir.t','👕'],[5,'s.ur.f','🏄'],[5,'ch.ur.ch','⛪'],[5,'s.p.i.d.er','🕷️'],[5,'t.i.g.er','🐯'],[5,'l.u.n.ch','🍱'],[5,'m.a.th','🔢'],[5,'s.t.ar','⭐']];
 const WORDS=WORDLIST.map(([L,s,pic])=>({L,t:s.split('.'),word:s.split('.').join(''),pic}));
-const INITSET=new Set(LET[5]);
+const INITSET=new Set(LET[5]);const HINT={"cap": "a hat with a brim", "pan": "a pan for cooking", "pin": "a pin that holds things", "can": "a tin can", "tap": "a tap that water comes out of", "nap": "a short sleep", "mat": "a mat on the floor", "tin": "a tin, a small metal box", "sit": "to sit down", "sip": "to sip a drink", "pot": "a pot for cooking", "mop": "a mop for cleaning the floor", "ham": "ham, a pink meat", "bin": "a bin for rubbish", "hot": "hot, like fire", "gas": "gas for the car", "sad": "feeling sad", "mad": "feeling mad or cross", "cab": "a taxi cab", "pad": "a pad of paper for writing", "tag": "a tag with a price", "bib": "a bib you wear when you eat", "cog": "a cog, a gear wheel", "dig": "to dig a hole", "pod": "a pea pod", "cup": "a cup to drink from", "pen": "a pen for writing", "web": "a spider web", "jet": "a jet plane", "rug": "a rug on the floor", "jug": "a jug for pouring", "jam": "sweet jam to spread", "kid": "a child", "win": "to win a prize", "hug": "to hug someone", "mug": "a mug for a hot drink", "tub": "a bath tub", "run": "to run fast", "cut": "to cut with scissors", "ten": "the number ten", "gem": "a shiny gem", "red": "the color red", "net": "a net", "wet": "wet, covered in water", "zap": "a zap of lightning", "bun": "a bread bun", "fan": "a fan that blows cool air", "fin": "a fish fin", "hut": "a little hut", "wig": "a wig of hair", "jar": "a glass jar", "fig": "a fig fruit", "gum": "chewing gum", "clap": "to clap your hands", "drip": "a drip of water", "wand": "a magic wand", "stop": "a stop sign", "gift": "a gift with a bow", "plug": "a plug for electricity", "sand": "sand in the desert", "grin": "a big smile", "spin": "to spin around", "swim": "to swim in water", "dish": "a dish for food", "shop": "a shop to buy things", "pill": "a pill of medicine", "lock": "a lock that keeps things shut", "chip": "a crunchy potato chip", "plant": "a plant that grows", "stick": "a stick of wood", "brush": "a brush", "coat": "a warm coat to wear outside", "soap": "soap for washing", "mail": "letters in the mail box", "paint": "to paint a picture", "chain": "a metal chain", "feet": "two feet", "arm": "a strong arm", "cart": "a shopping cart", "song": "a song to sing", "sing": "to sing a song", "ring": "a ring for your finger", "bank": "a bank for money", "light": "a light bulb", "night": "night time", "tea": "a cup of tea", "sea": "the sea", "surf": "to surf on a wave", "lunch": "a lunch box", "math": "numbers and math", "sock": "a sock for your foot", "boot": "a boot for your foot", "scarf": "a scarf for your neck", "shirt": "a shirt to wear", "bat": "a bat that flies at night"};const hintBar=(w,spk)=>{const t=HINT[w];if(!t)return null;const b=el('button','pzhint',w+': '+t);b.setAttribute('aria-label','Hear what the picture means');b.onclick=()=>{sfx.pop();say(w+'. '+t,{rate:.8});};return b;};
 const PICS=[...PICS0];
 (()=>{const seen=new Set(PICS0.map(p=>p[1]));WORDS.forEach(w=>{const t=w.t[0];if(!INITSET.has(t)||w.word==='gem'||seen.has(w.pic))return;seen.add(w.pic);PICS.push([t,w.pic,w.word]);});})();
 const NW=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen','twenty'];
@@ -96,14 +96,14 @@ stars:{w:'reading',make(L,tok){
     const t=w.t[w.t.length-1];
     const seen=new Set([snd(t)]),others=[];
     shuffle(pool).forEach(x=>{const e=snd(x.t[x.t.length-1]);if(others.length<nOpt-1&&!seen.has(e)&&x.pic!==w.pic){seen.add(e);others.push(x);}});
-    opts=shuffle([w,...others]).map(x=>({html:P(x.pic),label:x.word,ok:x===w}));
+    opts=shuffle([w,...others]).map(x=>({html:P(x.pic)+'<span class="cap">'+x.word+'</span>',label:x.word,ok:x===w}));
     big=t;phrase=SND[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SND[t]+'?';
   }else{
     const letters=LET[L].filter(l=>pics().some(p=>p[0]===l));const t=fresh(letters,x=>x,'stars-l');cur.last=t;
     item=fresh(pics().filter(p=>p[0]===t),p=>p[1],'stars-p');
     const seen=new Set([snd(t)]),others=[];
     shuffle(pics().filter(p=>letters.includes(p[0]))).forEach(p=>{if(others.length<nOpt-1&&!seen.has(snd(p[0]))){seen.add(snd(p[0]));others.push(p);}});
-    opts=shuffle([item,...others]).map(p=>({html:P(p[1]),label:p[2],ok:p===item}));
+    opts=shuffle([item,...others]).map(p=>({html:P(p[1])+'<span class="cap">'+p[2]+'</span>',label:p[2],ok:p===item}));
     big=t;phrase=SND[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SND[t]+'?';
   }
   const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SND[big],{rate:.7});};
@@ -139,7 +139,7 @@ spell:{w:'reading',make(L,tok){
       }else{slip(b);if(cur.q&&cur.q.wrong>=2){const nx=[...tray.children].find(x=>!x.disabled&&x.dataset.l===toks[pos]);if(nx){nx.classList.add('hint');nx.dataset.ok='1';}}}
     };
     tray.appendChild(b);});
-  stage().append(pic,slots,tray);
+  stage().append(pic,slots,tray);{const hb=hintBar(w.word);if(hb)stage().append(hb);}
   setPrompt('Build the word. Tap the sounds in order.','Let us build the word. Tap the first sound.');
 }},
 wizard:{w:'reading',make(L,tok){
