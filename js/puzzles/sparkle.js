@@ -129,12 +129,12 @@ spell:{w:'reading',make(L,tok){
         if(pos<n){say(SND[l],{rate:.7});}
         else{
           cur.locked=true;
-          for(let i=0;i<n;i++){sl[i].classList.remove('lit');void sl[i].offsetWidth;sl[i].classList.add('lit');await say(SND[toks[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}
+          for(let i=0;i<n;i++){sl[i].classList.add('lit');}
           await say(w.word,{rate:.8,cancel:false});if(tok!==cur.tok)return;
           $('#prompt').textContent=T().castP;cur.say=T().castP;
           const wd=el('button','wand',WANDI());wd.setAttribute('aria-label','Finish the word');
           tray.replaceChildren(wd);say(cur.say);
-          wd.onclick=()=>{wd.disabled=true;pic.classList.add('cast');burst(W/2,H*.35,70,1.2);cur.locked=false;win(pic,T().castS+w.word);};
+          wd.onclick=()=>{wd.disabled=true;pic.classList.add('cast');burst(W/2,H*.35,70,1.2);cur.locked=false;win(pic,'');};
         }
       }else{slip(b);if(cur.q&&cur.q.wrong>=2){const nx=[...tray.children].find(x=>!x.disabled&&x.dataset.l===toks[pos]);if(nx){nx.classList.add('hint');nx.dataset.ok='1';}}}
     };

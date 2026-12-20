@@ -2,6 +2,7 @@
 // Wraps Sparkle's GAMES contract: GAMES[id].make(L, tok) draws one question into the stage.
 import { GAMES, setRunner, cur, S } from './sparkle.js';
 import { MANOR } from './manor.js';
+import { kid } from '../save.js';
 import { say, sfx, stopSay, duckMusic } from '../audio.js';
 
 const $ = id => document.getElementById(id);
@@ -9,6 +10,7 @@ const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('p
 const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PRAISE = ['Wonderful!', 'You did it!', 'Hooray!', 'So smart!', 'Magnificent!', 'Spooktacular!', 'Hoo hoo, well done!'];
+const praise = () => { const n = kid().name, p = pick(PRAISE); return n && Math.random() < 0.5 ? p.replace(/[!.]$/, '') + ', ' + n + '!' : p; };
 const OOPS = ['Hmm, try again!', 'Almost! Try again.', 'Look again, little one.'];
 
 const ALL = Object.assign({}, GAMES, MANOR);
@@ -66,15 +68,12 @@ const runner = {
     renderPips(cur.idx + 1);
     runStats.q++; if (!cur.q.wrong) runStats.ft++;
     if (cur.idx === total - 1) { // last answer: the piece is earned now, even if the child closes the window
-      completed = true; say(pick(PRAISE));
+      completed = true; say(praise());
       if (resolveQ) { const r = resolveQ; resolveQ = null; r(); }
       return;
     }
-    if (phrase) await say(phrase, { rate: 0.8 });
-    if (tok !== cur.tok) return;
-    await say(pick(PRAISE), { cancel: false });
-    if (tok !== cur.tok) return;
-    await sleep(350);
+    say(phrase ? phrase + '. ' + praise() : praise(), { rate: 0.85 });
+    await sleep(1500);
     if (tok !== cur.tok) return;
     if (resolveQ) { const r = resolveQ; resolveQ = null; r(); }
   }

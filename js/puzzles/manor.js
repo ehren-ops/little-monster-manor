@@ -143,7 +143,7 @@ function spellWord(word, pic, L, tok, prompt) {
       if (l === toks[pos]) {
         const s = sl[pos]; s.textContent = l; s.classList.add(tokCls(l)); b.disabled = true; b.classList.remove('hint'); pos++; sfx.pop();
         const rc = s.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 3, 0.3);
-        if (pos === n) { cur.locked = true; await say(word, { rate: 0.8 }); if (tok !== cur.tok) return; cur.locked = false; win(card, 'You spelled ' + word); }
+        if (pos === n) { cur.locked = true; await say(word, { rate: 0.8 }); if (tok !== cur.tok) return; cur.locked = false; win(card, ''); }
       } else { slip(b); if (cur.q && cur.q.wrong >= 2) { const nx = [...tray.children].find(x => !x.disabled && x.dataset.l === toks[pos]); if (nx) { nx.classList.add('hint'); nx.dataset.ok = '1'; } } }
     };
     tray.appendChild(b);

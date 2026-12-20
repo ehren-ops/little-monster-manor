@@ -34,12 +34,14 @@ const keyL = new Set(['ArrowLeft', 'a', 'A']), keyR = new Set(['ArrowRight', 'd'
 let held = { l: new Set(), r: new Set() };
 export function bindKeys(onAct) {
   addEventListener('keydown', e => {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.repeat) { if (keyL.has(e.key) || keyR.has(e.key) || keyA.has(e.key)) e.preventDefault(); return; }
     if (keyL.has(e.key)) { input.left = true; e.preventDefault(); }
     if (keyR.has(e.key)) { input.right = true; e.preventDefault(); }
     if (keyA.has(e.key)) { onAct(); e.preventDefault(); }
   });
   addEventListener('keyup', e => {
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (keyL.has(e.key)) input.left = false;
     if (keyR.has(e.key)) input.right = false;
   });

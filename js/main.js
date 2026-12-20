@@ -159,10 +159,10 @@ function onComplete(level) {
   const nx = nextLevel(), stars = levelState(level.id).stars || 1;
   $('rating').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= stars ? 'on' : '') + '">' + ic('star') + '</span>').join('');
   [0, 1, 2].forEach(i => { if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350); });
-  $('doneTxt').textContent = 'You made the ' + level.item + ' and found the way on!' + (nx ? '' : ' More rooms are coming soon.');
+  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (nx ? '' : ' More rooms are coming soon.');
   $('doneNext').classList.toggle('locked', !nx); $('doneAgain').classList.remove('nudge');
   $('done').hidden = false;
-  say((stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
+  say((kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + (stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
 }
 $('doneAgain').onclick = () => { sfx.pop(); $('done').hidden = true; resetLevel(lvlId); play(); };
 $('doneNext').onclick = () => {
