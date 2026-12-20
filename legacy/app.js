@@ -4634,6 +4634,7 @@
     plus: "M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z",
     check: "M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z",
     x: "M6.4 5l-1.4 1.4L10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12 19 6.4 17.6 5 12 10.6z",
+    sun: "M12 7a5 5 0 100 10 5 5 0 000-10zM11 1h2v3h-2zM11 20h2v3h-2zM1 11h3v2H1zM20 11h3v2h-3zM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4zM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4zM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z",
     moon: "M12 3a9 9 0 109 9 7 7 0 01-9-9z",
     bell: "M12 22a2.5 2.5 0 002.4-2h-4.8A2.5 2.5 0 0012 22zm6-6v-5a6 6 0 00-5-5.9V4a1 1 0 00-2 0v1.1A6 6 0 006 11v5l-2 2v1h16v-1z",
     pencil: "M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 000-1.41l-2.34-2.34a1 1 0 00-1.41 0l-1.83 1.83 3.75 3.75z",
@@ -4791,12 +4792,12 @@
     document.querySelectorAll("#diffRow .diff").forEach((b) => b.classList.toggle("on", b.dataset.d === kid().diff));
     $4("nameLbl").textContent = kid().name || "Name";
     const wal = prefs.track === "waltz";
-    $4("trkLbl").textContent = wal ? "Waltz" : "Lullaby";
-    $4("trkGl").innerHTML = ic(wal ? "bell" : "moon");
-    document.querySelectorAll("#togRow .tog").forEach((b) => {
-      const on = prefs[b.dataset.k];
-      b.classList.toggle("off", !on);
-      b.querySelector(".badge").innerHTML = ic(on ? "check" : "x");
+    $4("trkBtn").classList.toggle("wal", wal);
+    $4("trkBtn").setAttribute("aria-checked", wal);
+    document.querySelectorAll("#settings .tog").forEach((b) => {
+      const on = !!prefs[b.dataset.k];
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
     });
   }
   document.querySelectorAll("#diffRow .diff").forEach((b) => b.onclick = () => {
@@ -4806,7 +4807,7 @@
     say(b.getAttribute("aria-label"), { rate: 0.85 });
     paintSettings();
   });
-  document.querySelectorAll("#togRow .tog").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#settings .tog").forEach((b) => b.onclick = () => {
     const k = b.dataset.k;
     prefs[k] = !prefs[k];
     data[k] = prefs[k];
@@ -4828,6 +4829,7 @@
     sfx.pop();
     paintSettings();
   };
+  $4("worldDark").onclick = () => sfx.pop();
   $4("nameBtn").onclick = () => {
     sfx.pop();
     openName("settings");

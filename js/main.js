@@ -81,19 +81,20 @@ $('whoBack').onclick = () => { sfx.pop(); show('title'); };
 function paintSettings() {
   document.querySelectorAll('#diffRow .diff').forEach(b => b.classList.toggle('on', b.dataset.d === kid().diff));
   $('nameLbl').textContent = kid().name || 'Name';
-  const wal = prefs.track === 'waltz'; $('trkLbl').textContent = wal ? 'Waltz' : 'Lullaby'; $('trkGl').innerHTML = ic(wal ? 'bell' : 'moon');
-  document.querySelectorAll('#togRow .tog').forEach(b => {
-    const on = prefs[b.dataset.k]; b.classList.toggle('off', !on); b.querySelector('.badge').innerHTML = ic(on ? 'check' : 'x');
+  const wal = prefs.track === 'waltz'; $('trkBtn').classList.toggle('wal', wal); $('trkBtn').setAttribute('aria-checked', wal);
+  document.querySelectorAll('#settings .tog').forEach(b => {
+    const on = !!prefs[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
 }
 document.querySelectorAll('#diffRow .diff').forEach(b => b.onclick = () => { kid().diff = b.dataset.d; save(); sfx.chime(); say(b.getAttribute('aria-label'), { rate: 0.85 }); paintSettings(); });
-document.querySelectorAll('#togRow .tog').forEach(b => b.onclick = () => {
+document.querySelectorAll('#settings .tog').forEach(b => b.onclick = () => {
   const k = b.dataset.k; prefs[k] = !prefs[k]; data[k] = prefs[k]; save();
   if (k === 'music') setMusic(prefs.music);
   if (prefs[k]) { if (k === 'sound') sfx.chime(); if (k === 'voice') say('Hello, little one!'); } else if (k === 'voice') stopSay();
   paintSettings();
 });
 $('trkBtn').onclick = () => { prefs.track = prefs.track === 'waltz' ? 'lullaby' : 'waltz'; data.track = prefs.track; data.music = prefs.music = true; save(); setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings(); };
+$('worldDark').onclick = () => sfx.pop();
 $('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
 $('setBack').onclick = () => { sfx.pop(); show('title'); };
