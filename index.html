@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Little Monster Manor</title>
+<meta name="theme-color" content="#0c0712">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Monster Manor">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+
+<!-- TITLE -->
+<section id="title" class="screen" hidden>
+  <div class="well" id="titleWell"><canvas id="titleCv" width="256" height="144"></canvas></div>
+  <div class="titleui">
+    <h1>Little Monster Manor</h1>
+    <div class="row-actions">
+      <button class="big ghostbtn" id="heroBtn">Pick a hero</button>
+      <button class="big gold" id="playBtn">Play</button>
+    </div>
+  </div>
+</section>
+
+<!-- HERO SELECT -->
+<section id="select" class="screen" hidden>
+  <h2>Who will explore the manor?</h2>
+  <div class="well" id="selWell">
+    <canvas id="selCv" width="256" height="64"></canvas>
+    <div id="selBtns"></div>
+  </div>
+  <div class="heroname" id="heroName">&nbsp;</div>
+  <div class="row-actions">
+    <button class="big ghostbtn" id="selBack" aria-label="Back">Back</button>
+    <button class="big gold" id="selGo">Let us go!</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen" hidden>
+  <div class="well" id="gameWell"><canvas id="gameCv" width="256" height="144"></canvas></div>
+  <div id="pad">
+    <div id="dpad">
+      <button id="bLeft" class="pad" aria-label="Walk left"><svg viewBox="0 0 24 24"><path d="M15 4L7 12l8 8z"/></svg></button>
+      <button id="bRight" class="pad" aria-label="Walk right"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8z"/></svg></button>
+    </div>
+    <button id="bAct" class="pad act" aria-label="Open">A</button>
+  </div>
+  <button id="homeBtn" class="corner" aria-label="Back to title"><svg viewBox="0 0 24 24"><path d="M12 3L2 12h3v8h5v-5h4v5h5v-8h3z"/></svg></button>
+  <div id="toast" hidden></div>
+</section>
+
+<!-- PUZZLE OVERLAY -->
+<div id="puz" hidden>
+  <div class="pframe">
+    <header>
+      <button id="puzSay" class="round" aria-label="Hear it again"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zM16 8a5 5 0 010 8M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 9v6h4l5 4V5L7 9z"/></svg></button>
+      <div id="prompt"></div>
+      <button id="puzX" class="round" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg></button>
+    </header>
+    <div id="fit"></div>
+    <div id="pips"></div>
+  </div>
+  <canvas id="puzfx"></canvas>
+</div>
+
+<!-- LEVEL COMPLETE -->
+<div id="done" class="card" hidden>
+  <div class="cardbox">
+    <h2>Level complete!</h2>
+    <p id="doneTxt"></p>
+    <div class="row-actions">
+      <button class="big ghostbtn" id="doneTitle">Title</button>
+      <button class="big gold" id="doneAgain">Play again</button>
+    </div>
+  </div>
+</div>
+
+<!-- PORTRAIT CARD -->
+<div id="turn"><div class="cardbox"><div class="phone"></div><h2>Turn your phone sideways</h2></div></div>
+
+<script src="js/puzzles/art-extra.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

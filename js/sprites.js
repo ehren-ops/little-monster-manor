@@ -1,0 +1,74 @@
+// Heroes and monsters, ported from reference/mockup.js (chibi, ghost, bat).
+import { R, spr } from './render.js';
+
+export const CP = {
+  vp: { s: '#f2e0e6', ss: '#d6bfcb', h: '#2a1638', hh: '#5a3a7a', o: '#b0183a', os: '#7a0f28', i: '#c8213a' },
+  wi: { s: '#f6d2b4', ss: '#dcb294', h: '#e0662a', hh: '#ff9a4a', o: '#1f5f63', os: '#164447', i: '#4fb85a' },
+  co: { s: '#e4dff0', ss: '#c6bfd8', h: '#14101c', hh: '#3a3450', o: '#e8e4ee', os: '#bfb8cc', i: '#c8213a' },
+  fr: { s: '#8ccf7e', ss: '#6aaa5e', h: '#14121a', hh: '#2e2c38', o: '#5e4330', os: '#46301f', i: '#e0a030' },
+  wa: { s: '#f2cfae', ss: '#d6ae8c', h: '#d8d8e8', hh: '#ffffff', o: '#233b8a', os: '#182a63', i: '#4a8ae0' }
+};
+export const HEROES = ['vp', 'wi', 'gh', 'co', 'fr', 'wa'];
+export const HERO_NAMES = { vp: 'Vampire Princess', wi: 'Little Witch', gh: 'Ghost Girl', co: 'Little Count', fr: 'Frankie', wa: 'Boy Warlock' };
+
+export function ghost(r, x, y, f) {
+  y += f % 2; const g = '#eef2ff', gs = '#c9d2f2';
+  r(x + 5, y, 8, 1, g); r(x + 3, y + 1, 12, 1, g); r(x + 2, y + 2, 14, 4, g); r(x + 1, y + 6, 16, 16, g); r(x + 14, y + 5, 3, 17, gs);
+  for (let i = 0; i < 16; i += 4) r(x + 1 + i, y + 22, 2, 2, i > 11 ? gs : g);
+  r(x - 1, y + 12, 2, 3, g); r(x + 17, y + 12, 2, 3, gs);
+  r(x + 4, y + 7, 3, 4, '#1a1028'); r(x + 11, y + 7, 3, 4, '#1a1028'); r(x + 4, y + 7, 1, 1, '#fff'); r(x + 11, y + 7, 1, 1, '#fff');
+  r(x + 3, y + 11, 2, 1, '#f08aa8'); r(x + 13, y + 11, 2, 1, '#f08aa8'); r(x + 8, y + 12, 2, 2, '#4a2a5a');
+  r(x + 3, y - 1, 4, 3, '#d04a8a'); r(x + 7, y, 2, 2, '#a02a6a'); r(x + 9, y - 1, 4, 3, '#d04a8a');
+}
+
+export function chibi(r, x, y, t, f = 0) {
+  if (t === 'gh') return ghost(r, x, y + 2, f);
+  const p = CP[t];
+  if (t === 'co') { r(x - 2, y + 13, 22, 15, '#14101c'); r(x - 1, y + 14, 20, 12, '#8a0f24'); }
+  if (t === 'vp') { r(x, y + 3, 2, 16, p.h); r(x + 16, y + 3, 2, 16, p.h); }
+  if (t === 'wi') { r(x - 1, y + 8, 2, 10, p.h); r(x + 17, y + 8, 2, 10, p.h); r(x - 1, y + 18, 2, 1, '#8fd14f'); r(x + 17, y + 18, 2, 1, '#8fd14f'); }
+  for (let i = 0; i < 4; i++) { const c = t === 'wi' ? (i % 2 ? '#1a1424' : '#7a3fa0') : '#2a2238'; r(x + 6, y + 21 + i, 2, 1, c); r(x + 10, y + 21 + i, 2, 1, c); }
+  r(x + 5, y + 25, 4, 2, '#1a1220'); r(x + 10, y + 25, 4, 2, '#1a1220');
+  r(x + 5, y + 14, 8, 7, p.o); r(x + 11, y + 14, 2, 7, p.os); r(x + 3, y + 15, 2, 5, p.o); r(x + 13, y + 15, 2, 5, p.os); r(x + 3, y + 20, 2, 1, p.s); r(x + 13, y + 20, 2, 1, p.s);
+  if (t === 'vp' || t === 'wi') { r(x + 3, y + 18, 12, 3, p.o); r(x + 2, y + 21, 14, 3, p.o); r(x + 12, y + 18, 3, 6, p.os); r(x + 2, y + 23, 14, 1, t === 'vp' ? '#e8c25a' : '#8fd14f'); }
+  if (t === 'vp') { r(x + 2, y + 12, 3, 4, '#3a1d52'); r(x + 13, y + 12, 3, 4, '#3a1d52'); r(x + 7, y + 15, 4, 1, '#e8c25a'); }
+  if (t === 'wi') { r(x + 5, y + 14, 8, 1, '#8fd14f'); r(x + 8, y + 16, 2, 2, '#e8c25a'); }
+  if (t === 'co') { r(x + 5, y + 14, 2, 7, '#14101c'); r(x + 11, y + 14, 2, 7, '#14101c'); r(x + 8, y + 14, 2, 1, '#c8213a'); r(x + 8, y + 17, 2, 2, '#e8c25a'); r(x, y + 8, 3, 6, '#14101c'); r(x + 15, y + 8, 3, 6, '#14101c'); }
+  if (t === 'fr') { r(x + 6, y + 16, 2, 2, '#4a7fc4'); r(x + 10, y + 15, 1, 4, '#2e2018'); }
+  if (t === 'wa') { r(x + 4, y + 14, 10, 11, p.o); r(x + 11, y + 14, 3, 11, p.os); r(x + 8, y + 14, 2, 11, '#e8c25a'); r(x + 5, y + 18, 1, 1, '#ffe14a'); r(x + 12, y + 21, 1, 1, '#ffe14a'); r(x + 17, y + 4, 1, 23, '#6e4426'); r(x + 16, y + 1, 3, 3, '#7fe0ff'); r(x + 16, y + 1, 1, 1, '#fff'); }
+  r(x + 4, y, 10, 1, p.s); r(x + 2, y + 1, 14, 1, p.s); r(x + 1, y + 2, 16, 10, p.s); r(x + 2, y + 12, 14, 1, p.s); r(x + 4, y + 13, 10, 1, p.ss); r(x + 15, y + 3, 2, 9, p.ss);
+  r(x + 3, y - 1, 12, 1, p.h); r(x + 1, y, 16, 4, p.h); r(x + 4, y, 4, 1, p.hh); r(x + 9, y + 1, 3, 1, p.hh);
+  if (t === 'co') { r(x + 1, y + 4, 2, 4, p.h); r(x + 15, y + 4, 2, 4, p.h); r(x + 8, y + 4, 2, 2, p.h); }
+  else if (t === 'fr') { r(x + 1, y - 3, 16, 7, p.h); r(x + 2, y + 4, 2, 1, p.h); r(x + 7, y + 4, 2, 1, p.h); r(x + 12, y + 4, 2, 1, p.h); r(x - 1, y + 8, 2, 3, '#9aa3ad'); r(x + 17, y + 8, 2, 3, '#9aa3ad'); r(x + 11, y + 5, 4, 1, '#3e6e36'); }
+  else { r(x + 1, y + 4, 3, 2, p.h); r(x + 6, y + 4, 2, 1, p.h); r(x + 10, y + 4, 3, 1, p.h); r(x + 15, y + 4, 2, 3, p.h); }
+  r(x + 4, y + 6, 3, 4, '#1a1028'); r(x + 11, y + 6, 3, 4, '#1a1028'); r(x + 4, y + 8, 3, 2, p.i); r(x + 11, y + 8, 3, 2, p.i); r(x + 4, y + 6, 1, 1, '#fff'); r(x + 11, y + 6, 1, 1, '#fff');
+  const bl = t === 'fr' ? '#6aaa5e' : '#f08aa8'; r(x + 2, y + 10, 2, 1, bl); r(x + 14, y + 10, 2, 1, bl); r(x + 8, y + 11, 2, 1, '#6a2236');
+  if (t === 'vp' || t === 'co') r(x + 9, y + 12, 1, 1, '#fff');
+  if (t === 'vp') { r(x + 6, y - 3, 6, 2, '#d8dde8'); r(x + 6, y - 4, 1, 1, '#d8dde8'); r(x + 8, y - 5, 2, 2, '#d8dde8'); r(x + 11, y - 4, 1, 1, '#d8dde8'); r(x + 8, y - 3, 2, 1, '#c8213a'); }
+  if (t === 'wi' || t === 'wa') {
+    const hc = t === 'wi' ? '#3a2457' : '#1f3a8a', hs = t === 'wi' ? '#2a1a3a' : '#152a63';
+    r(x - 2, y + 1, 22, 2, hs); r(x + 3, y - 4, 12, 5, hc); r(x + 5, y - 8, 9, 4, hc); r(x + 8, y - 11, 6, 3, hc); r(x + 11, y - 13, 4, 2, hc); r(x + 14, y - 14, 3, 1, hc); r(x + 16, y - 13, 2, 2, hc); r(x + 12, y - 4, 3, 5, hs);
+    if (t === 'wi') { r(x + 3, y - 1, 12, 1, '#8fd14f'); r(x + 8, y - 1, 2, 1, '#e8c25a'); } else { r(x + 7, y - 6, 2, 2, '#ffe14a'); r(x + 6, y - 5, 1, 1, '#ffe14a'); }
+  }
+}
+
+export function bat(r, x, y, f) {
+  r(x + 5, y + 2, 6, 5, '#4a2a7a'); r(x + 5, y, 1, 2, '#4a2a7a'); r(x + 10, y, 1, 2, '#4a2a7a');
+  const wy = f % 2 ? y : y + 3; r(x, wy, 5, 2, '#6a3fb0'); r(x + 11, wy, 5, 2, '#6a3fb0'); r(x + 1, wy + 2, 3, 1, '#6a3fb0'); r(x + 12, wy + 2, 3, 1, '#6a3fb0');
+  r(x + 6, y + 3, 1, 1, '#ffe14a'); r(x + 9, y + 3, 1, 1, '#ffe14a'); r(x + 7, y + 5, 2, 1, '#ff9ac0');
+}
+
+// Hero with outline. cx = center x, top = y of head top. flip faces left.
+export function drawHero(K, cx, top, t, f, flip) {
+  K.save();
+  if (flip) { K.translate(cx * 2, 0); K.scale(-1, 1); }
+  spr(K, rr => chibi(rr, cx - 9, top, t, f));
+  K.restore();
+}
+// Big friendly bat monster (2x). wave = faster flap.
+export function drawBatBig(K, cx, y, f) {
+  K.save(); K.translate(cx - 16, y); K.scale(2, 2);
+  spr(K, rr => bat(rr, 0, 0, f), '#0c0712', 2);
+  K.restore();
+}
+export { R };

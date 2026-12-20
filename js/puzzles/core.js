@@ -1,0 +1,108 @@
+// Puzzle runner: open the framed overlay, ask, check, hint, reward, close.
+// Wraps Sparkle's GAMES contract: GAMES[id].make(L, tok) draws one question into the stage.
+import { GAMES, setRunner, cur, S } from './sparkle.js';
+import { MANOR } from './manor.js';
+import { say, sfx, stopSay } from '../audio.js';
+
+const $ = id => document.getElementById(id);
+const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('pips'), fxCv = $('puzfx');
+const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const PRAISE = ['Wonderful!', 'You did it!', 'Hooray!', 'So smart!', 'Magnificent!', 'Spooktacular!', 'Hoo hoo, well done!'];
+const OOPS = ['Hmm, try again!', 'Almost! Try again.', 'Look again, little one.'];
+
+const ALL = Object.assign({}, GAMES, MANOR);
+// questions per hotspot and the Sparkle level L used for each (spec: 3 in a row, 2 on Easy)
+const PLAN = { easy: [1, 2], medium: [3, 4, 3], hard: [5, 5, 5] };
+
+let resolveQ = null, resolveAll = null, total = 0, closed = true;
+
+/* ---------- sparkle sparkle ---------- */
+let parts = [], fxRaf = 0, fxCx = null, dpr = 1;
+function fxSize() { dpr = Math.min(2, devicePixelRatio || 1); fxCv.width = innerWidth * dpr; fxCv.height = innerHeight * dpr; fxCx = fxCv.getContext('2d'); fxCx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+const COL = ['#ffd25a', '#fff3b0', '#ff9ad0', '#b992ff', '#7fe0ff', '#ffffff'];
+function burst(x, y, n, power) {
+  n = n || 30; power = power || 1; if (!fxCx) fxSize();
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = (2 + Math.random() * 5) * power; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, age: 0, life: 50 + rnd(35), c: pick(COL), r: 2 + Math.random() * 3 }); }
+  if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
+}
+function fxTick() {
+  fxCx.clearRect(0, 0, innerWidth, innerHeight);
+  for (const p of parts) { p.age++; p.vy += 0.09; p.x += p.vx; p.y += p.vy; p.vx *= 0.992; fxCx.globalAlpha = Math.max(0, 1 - p.age / p.life); fxCx.fillStyle = p.c; fxCx.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); }
+  fxCx.globalAlpha = 1; parts = parts.filter(p => p.age < p.life);
+  fxRaf = parts.length ? requestAnimationFrame(fxTick) : 0; if (!fxRaf) fxCx.clearRect(0, 0, innerWidth, innerHeight);
+}
+const centerOf = n => { const r = n ? n.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 }; return [r.left + r.width / 2, r.top + r.height / 2]; };
+
+/* ---------- runner hooks used by the ported games ---------- */
+function renderPips(done) {
+  pipsEl.innerHTML = '';
+  for (let i = 0; i < total; i++) { const s = document.createElement('span'); s.className = 'pip' + (i < done ? ' full' : ''); pipsEl.appendChild(s); }
+}
+const runner = {
+  root, stage: stageEl, promptEl, burst,
+  setSay() { /* cur.say is read by the speaker button */ },
+  onWrong(node) {
+    cur.miss++; cur.q.wrong++; sfx.oops();
+    if (node) { node.classList.remove('wobble'); void node.offsetWidth; node.classList.add('wobble'); }
+    const w = cur.q.wrong;
+    if (w === 1) say(pick(OOPS));
+    else if (w === 2) { stageEl.querySelectorAll('[data-ok]').forEach(b => b.classList.add('hintglow')); say(cur.say, { rate: 0.65 }); }
+    else { stageEl.querySelectorAll('[data-ok]').forEach(b => { b.classList.remove('hintglow'); b.classList.add('pulse3'); }); if (w === 3) say('Tap the glowing one!'); }
+  },
+  async onRight(node, phrase) {
+    const tok = cur.tok;
+    sfx.chime(); const [x, y] = centerOf(node); burst(x, y, 22, 0.7);
+    renderPips(cur.idx + 1);
+    if (phrase) await say(phrase, { rate: 0.8 });
+    if (tok !== cur.tok) return;
+    await say(pick(PRAISE), { cancel: false });
+    if (tok !== cur.tok) return;
+    await sleep(350);
+    if (tok !== cur.tok) return;
+    if (resolveQ) { const r = resolveQ; resolveQ = null; r(); }
+  }
+};
+setRunner(runner);
+
+function ask(game, i, L) {
+  cur.tok++; cur.key = game; cur.idx = i; cur.locked = false; cur.q = { wrong: 0 }; cur.miss = 0; cur.say = '';
+  stageEl.innerHTML = ''; promptEl.textContent = '';
+  return new Promise(res => { resolveQ = res; ALL[game].make(L, cur.tok); });
+}
+
+export function runPuzzle({ game, diff, seen }) {
+  if (!closed) return Promise.resolve('quit');
+  closed = false; S.seen = seen || S.seen; fxSize();
+  const plan = PLAN[diff] || PLAN.easy; total = plan.length; cur.last = null;
+  renderPips(0);
+  root.hidden = false; sfx.creak();
+  return new Promise(async resolve => {
+    resolveAll = resolve;
+    try {
+      for (let i = 0; i < plan.length; i++) {
+        const myTok = cur.tok + 1;
+        await ask(game, i, plan[i]);
+        if (closed) return;
+        if (cur.tok < myTok) return;
+        await sleep(50);
+      }
+      // reward: one shared animation, then close after 1.2 s
+      stageEl.innerHTML = '<div class="reward"><div class="gem"></div><div>You found a key piece!</div></div>';
+      promptEl.textContent = 'Hooray!'; sfx.fanfare(); burst(innerWidth / 2, innerHeight * 0.45, 60, 1.1);
+      say('You found a key piece!', { cancel: false });
+      await sleep(1200);
+      close('done');
+    } catch (e) { console.error(e); close('quit'); }
+  });
+}
+
+function close(result) {
+  if (closed) return;
+  closed = true; cur.tok++; resolveQ = null; stopSay();
+  root.hidden = true; stageEl.innerHTML = '';
+  const r = resolveAll; resolveAll = null; if (r) r(result);
+}
+$('puzX').onclick = () => { sfx.pop(); close('quit'); };
+$('puzSay').onclick = () => { sfx.pop(); if (cur.say) say(cur.say); };
+export const puzzleOpen = () => !closed;
