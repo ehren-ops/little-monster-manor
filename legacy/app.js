@@ -3209,7 +3209,7 @@
       };
       const rowA = el("div", "giverow"), rowB = el("div", "giverow"), rowC = el("div", "giverow");
       rowA.append(shelf);
-      rowB.append(plate, big);
+      rowB.append(big, plate);
       rowC.append(go);
       stage().append(rowA, rowB, rowC);
       setPrompt("Put this many on the plate.", "Please give me " + NW[N] + " on the plate.");
@@ -4789,7 +4789,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "e77cfb1b6d";
+  var VERSION = "4c4ebc9c0e";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

@@ -203,7 +203,7 @@ give:{w:'math',make(L,tok){
     if(n===N){win(plate,'You gave me '+NW[N]);}
     else{slip(plate);if(cur.restarting)return;cur.locked=true;await sleep(500);const bs=[...plate.children];for(let i=0;i<bs.length;i++){bs[i].classList.add('flash');await say(NW[i+1],{rate:.8,cancel:i===0,max:1500});if(tok!==cur.tok)return;}await say('I need '+NW[N]+'.',{cancel:false});if(tok!==cur.tok)return;cur.locked=false;}
   };
-  const rowA=el('div','giverow'),rowB=el('div','giverow'),rowC=el('div','giverow');rowA.append(shelf);rowB.append(plate,big);rowC.append(go);stage().append(rowA,rowB,rowC);
+  const rowA=el('div','giverow'),rowB=el('div','giverow'),rowC=el('div','giverow');rowA.append(shelf);rowB.append(big,plate);rowC.append(go);stage().append(rowA,rowB,rowC);
   setPrompt('Put this many on the plate.','Please give me '+NW[N]+' on the plate.');
 }},
 add:{w:'math',make(L,tok){
