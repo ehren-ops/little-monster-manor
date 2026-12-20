@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0c0712">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Monster Manor">
+<meta name="apple-mobile-web-app-title" content="Little Monster Manor">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,7 +23,8 @@
   <button id="whoBtn" class="corner left" aria-label="Who is playing"><canvas id="whoCv" width="30" height="40"></canvas></button>
   <button id="gearBtn" class="corner" aria-label="Settings" data-ic="gear"></button>
   <div class="titleui">
-    <h1>Little Monster Manor</h1>
+    <div class="titletop"><h1>Little Monster Manor</h1>
+    <p class="mission">Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.</p></div>
     <div class="row-actions">
       <button class="big ghostbtn ibig" id="heroBtn" aria-label="Pick a hero"><canvas id="heroIc" width="30" height="40"></canvas></button>
       <button class="big gold ibig play" id="playBtn" aria-label="Play" data-ic="play"></button>
@@ -45,6 +46,7 @@
       <button class="ibtn diff" data-d="easy" aria-label="Easy"><span class="stars"><i data-ic="star"></i></span><b>Easy</b><small>Ages 3 to 5</small></button>
       <button class="ibtn diff" data-d="medium" aria-label="Medium"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i></span><b>Medium</b><small>Ages 5 to 6</small></button>
       <button class="ibtn diff" data-d="hard" aria-label="Hard"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i></span><b>Hard</b><small>Ages 6 to 8</small></button>
+      <button class="ibtn diff" data-d="expert" aria-label="Very hard, for grown ups"><span class="stars"><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i><i data-ic="star"></i></span><b>Very hard</b><small>Grown ups</small></button>
     </div>
     <div class="setrow" id="togRow">
       <button class="ibtn tog" data-k="sound" aria-label="Sound effects"><span class="gl" data-ic="sound"></span><b>Sounds</b><span class="badge"></span></button>
@@ -70,7 +72,8 @@
 
 <!-- HERO SELECT -->
 <section id="select" class="screen" hidden>
-  <h2>Who will explore the manor?</h2>
+  <h2>Choose your hero!</h2>
+  <p class="selhint">Tap a friend, then press the big play button.</p>
   <div class="well" id="selWell">
     <canvas id="selCv" width="256" height="64"></canvas>
     <div id="selBtns"></div>
@@ -120,6 +123,16 @@
       <button class="ibtn" id="doneAgain" aria-label="Play again with new puzzles" data-ic="replay" data-label="Again"></button>
       <button class="ibtn go" id="doneNext" aria-label="Next room" data-ic="next" data-label="Next"></button>
     </div>
+  </div>
+</div>
+
+<!-- STORY CARD -->
+<div id="story" class="card" hidden>
+  <div class="cardbox">
+    <h2 id="storyTitle"></h2>
+    <p id="storyTxt"></p>
+    <p class="tip" id="storyTip"></p>
+    <div class="row-actions"><button class="ibtn go" id="storyGo" aria-label="Start" data-ic="play" data-label="Start"></button></div>
   </div>
 </div>
 

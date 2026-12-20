@@ -267,3 +267,11 @@ svg{display:block}
 .endtext h2{margin:0 0 4px;font-size:clamp(28px,9vh,52px);color:var(--gold2);text-shadow:0 3px 0 #000}
 .endtext p{margin:0 0 6px;font-size:clamp(16px,4.4vh,26px);text-shadow:0 2px 0 #000}
 .eqline{flex-basis:100%}
+
+.titletop{display:flex;flex-direction:column;align-items:center;gap:6px}
+.mission{margin:0;max-width:min(92vw,640px);text-align:center;font-size:clamp(14px,3.8vh,22px);font-weight:500;line-height:1.25;color:#fff;text-shadow:0 2px 0 #0c0712,0 0 10px #0c0712,2px 2px 0 #0c0712,-2px 2px 0 #0c0712;background:rgba(12,7,18,.45);padding:4px 14px;border-radius:14px}
+.selhint{margin:0;text-align:center;color:#e8dcc0;font-size:clamp(14px,3.8vh,22px)}
+.pgroup.num{font-size:clamp(30px,10vh,52px);font-weight:700;color:#ffe9b0;font-family:var(--read);min-width:clamp(50px,13vh,78px);border:3px solid #6a5f99;border-radius:16px;background:rgba(255,255,255,.08)}
+#diffRow{flex-wrap:wrap}
+.ibtn.diff{width:clamp(110px,24vh,150px)}
+#story{z-index:55}.cardbox .tip{font-size:clamp(13px,3.4vh,19px);color:#cdbf9c;margin-bottom:10px}

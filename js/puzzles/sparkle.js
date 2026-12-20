@@ -17,7 +17,7 @@ export const S={seen:{}};
 const $=s=>RUN.root.querySelector(s);
 const stage=()=>RUN.stage;
 let W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=innerHeight;});
-const say=(t,o)=>sayAudio(t,o);
+const say=(t,o)=>{sayAudio(t,o);return sleep(Math.min((o&&o.max)||700,700));};
 const burst=(x,y,n,p)=>RUN&&RUN.burst&&RUN.burst(x,y,n,p);
 function setPrompt(text,spoken,opts){RUN.promptEl.textContent=text;cur.say=spoken||text;RUN.setSay(cur.say);if(!opts||!opts.silent)return say(cur.say);return Promise.resolve();}
 function slip(node){RUN.onWrong(node);}
@@ -34,7 +34,7 @@ const tokHTML=t=>t.map(x=>'<b class="'+tokCls(x)+'">'+x+'</b>').join('');
 const chunk=(n,k)=>{const r=[];while(n>0){r.push(Math.min(k,n));n-=k;}return r;};
 const words=()=>WORDS.filter(w=>hasArt(w.pic));
 const pics=()=>PICS.filter(p=>hasArt(p[1]));
-const SND={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
+const SND={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'eff',g:'gee',h:'aitch',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'ess',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee',sh:'sh as in ship',ch:'ch as in chip',th:'th as in thumb',ck:'kay',ll:'el',oo:'oo as in moon',ee:'ee as in bee',ai:'ay as in rain',ar:'are as in car',ou:'ow as in cloud',ng:'ing',nk:'ink',oa:'oh as in boat',or:'or as in fork',ir:'er as in bird',er:'er as in tiger',ur:'er as in surf',igh:'eye as in light',ea:'ee as in leaf',oy:'oy as in toy',oi:'oy as in oil',ow:'ow as in cow',ay:'ay as in day'};
 const VT=['a','e','i','o','u','ee','ea','oa','ai','ay','oo','ow','oy','oi','ar','or','er','ir','ur','igh','ou'];
 const snd=t=>SND[t]||t;
 const base3='atpnmcisodgbhuefljrwzkv'.split('');
@@ -169,15 +169,14 @@ count:{w:'math',make(L,tok){
   rowsOf(N,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const b=jig(el('button','obj',em));b.setAttribute('aria-label','Item');
     b.onclick=()=>{if(b.classList.contains('on')||cur.locked)return;b.classList.add('on','flash');counted++;sfx.ping(counted);
       const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[counted],{rate:.8,max:1500});
-      if(counted===N)setTimeout(()=>{if(tok!==cur.tok)return;showChoices();},700);};
+      };
     r.appendChild(b);}frame.appendChild(r);});
   const holder=el('div','choices');
   function showChoices(){
-    $('#prompt').textContent='How many in all?';cur.say='How many in all?';say(cur.say);
     numChoices(N,1,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const b=el('button','choice num',String(n));if(n===N)b.dataset.ok='1';b.onclick=()=>{if(cur.locked)return;if(n===N)win(b,NW[N]);else slip(b);};holder.appendChild(b);});
   }
-  stage().append(frame,holder);
-  setPrompt('Tap each one to count.','Tap each one to count them.');
+  stage().append(frame,holder);showChoices();
+  setPrompt('How many in all? Tap to count, or just pick.','How many are there? You can tap each one to count, or pick the number.');
 }},
 basket:{w:'math',make(L,tok){
   const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n'+L);cur.last=N;

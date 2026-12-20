@@ -80,3 +80,13 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Service worker (`sw.js`) caches all 31 game files on first visit, so the game plays with no internet. Updates download quietly in the background and appear on the next launch. Bump `VERSION` in `sw.js` to force a clean refresh.
 - Web app manifest and icons: on iPhone or iPad, open the link in Safari, tap Share, then Add to Home Screen. It opens full screen, sideways, like an app.
 - Progress is stored on the device, so it works offline too.
+
+### Update: story, secrets, very hard mode and polish
+- New app icon and the home screen name is now Little Monster Manor.
+- Title screen explains the mission (help Grandpa Dracula find his sunglasses). Hero select has a clearer prompt, and the name is asked after the hero is chosen. A name saved in Sparkle Candy Kingdom on the same site is brought over.
+- Every level opens with a story card that moves the plot along. Every level hides one secret (a faint twinkle). Finding it plays a bonus riddle and reveals a clue. Find all seven for the Secret Ending and the Golden Sunglasses.
+- Quick pass: play the guardian at the end of any level without collecting pieces. The door opens, with one star.
+- Very hard mode for grown ups: skip counting, bigger sums and differences, tricky words, number patterns, five minute clocks, subtle odd one out.
+- Puzzles shrink to fit any screen. Counting now shows the number choices right away.
+- Voice is off by default, never holds up play, keeps talking when a window closes, and says each letter once using the letter name. (True letter sounds will come with the recorded narrator.)
+- Fixed the hero stepping back after stairs, hops, gears and the well when walking to a far goal.

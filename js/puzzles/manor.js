@@ -37,6 +37,16 @@ const pattern = {
       numChoices(next, 1, 9, 3).forEach(k => { const b = el('button', 'choice'); const g = el('div', 'pgroup'); for (let i = 0; i < k; i++) g.appendChild(tokEl(t)); b.appendChild(g); if (k === next) b.dataset.ok = '1'; b.setAttribute('aria-label', NW[k]); b.onclick = () => { if (cur.locked) return; if (k === next) win(b, 'It grows by one. ' + NW[k]); else slip(b); }; ch.appendChild(b); });
       stage().append(ch); setPrompt('How many come next?', 'The pattern grows. How many come next?'); return;
     }
+    if (L >= 6) { // number patterns
+      const kind = pick(['add', 'add', 'sub', 'dbl']); let a, st, seq6 = [];
+      if (kind === 'dbl') { a = pick([1, 2, 3]); for (let i = 0; i < 5; i++) seq6.push(a * Math.pow(2, i)); }
+      else { st = pick([2, 3, 4, 5, 10]); a = kind === 'add' ? 1 + rnd(20) : 40 + rnd(30); for (let i = 0; i < 5; i++) seq6.push(kind === 'add' ? a + st * i : a - st * i); }
+      const ans = seq6[4], row = el('div', 'patrow'); seq6.slice(0, 4).forEach(n => row.appendChild(el('div', 'pgroup num', String(n)))); row.appendChild(el('div', 'pgroup q', '?'));
+      const ch = el('div', 'choices'), step = seq6[1] - seq6[0];
+      const set = new Set([ans]); [ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans * 2].forEach(v => { if (set.size < 4 && v > 0) set.add(v); });
+      shuffle([...set]).forEach(n => { const b = el('button', 'choice num', String(n)); if (n === ans) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (n === ans) win(b, 'Yes! ' + numWord(ans)); else slip(b); }; ch.appendChild(b); });
+      stage().append(row, ch); setPrompt('What number comes next?', 'Find the rule. What number comes next?'); return;
+    }
     let unit;
     const byShape = L >= 3 && Math.random() < 0.5;
     if (L <= 2) { const [a, b] = distinctToks(2, false); unit = [a, b]; }
@@ -60,7 +70,7 @@ const pattern = {
 /* ---------- odd one out ---------- */
 const ODD = [['🦇', '🕷️'], ['🌙', '⭐'], ['🎃', '👻'], ['🍎', '🍌'], ['🐱', '🐶'], ['🔑', '🔔'], ['🕯️', '🪄'], ['🍄', '🌹']];
 function oddGame(L, pairs, prompt, spoken) {
-  const n = L <= 2 ? 3 : L <= 4 ? 4 : 6, pr = pick(pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
+  const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick(L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
   const idx = rnd(n), ch = el('div', 'choices odd');
   for (let i = 0; i < n; i++) {
     const isOdd = i === idx, b = el('button', 'choice', isOdd ? diff : same);
@@ -70,8 +80,9 @@ function oddGame(L, pairs, prompt, spoken) {
   }
   stage().append(ch); setPrompt(prompt, spoken || prompt);
 }
+const SIMILAR = [['\u{1F339}', '\u{1F337}'], ['\u{1F34E}', '\u{1F345}'], ['\u{1F319}', '\u{1F31B}'], ['\u{1F514}', '\u{1F6CE}\uFE0F'], ['\u{1F987}', '\u{1F989}'], ['\u2B50', '\u{1F31F}'], ['\u{1F383}', '\u{1F34A}']];
 const oddOneOut = { w: 'math', make(L) { oddGame(L, ODD, 'Which one is different?'); } };
-const glasses = { w: 'math', make(L) { oddGame(6, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?'); } };
+const glasses = { w: 'math', make(L) { oddGame(L >= 6 ? 6 : 6, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?'); } };
 
 /* ---------- clock ---------- */
 function clockSvg(h, m) {
@@ -82,14 +93,15 @@ function clockSvg(h, m) {
     '<line x1="50" y1="50" x2="' + (50 + Math.sin(ma * Math.PI / 180) * 31).toFixed(1) + '" y2="' + (50 - Math.cos(ma * Math.PI / 180) * 31).toFixed(1) + '" stroke="#1f4a5a" stroke-width="3.5" stroke-linecap="round"/><circle cx="50" cy="50" r="3.5" fill="#c89a3a"/></svg>';
 }
 const fmt = (h, m) => h + ':' + (m < 10 ? '0' : '') + m;
-const sayTime = (h, m) => m === 0 ? numWord(h) + " o'clock" : m === 30 ? 'half past ' + numWord(h) : m === 15 ? 'quarter past ' + numWord(h) : 'quarter to ' + numWord(h % 12 + 1);
+const MW = { 5: 'five', 10: 'ten', 20: 'twenty', 25: 'twenty five' };
+const sayTime = (h, m) => (m % 5 === 0 && m !== 0 && m !== 15 && m !== 30 && m !== 45) ? (m < 30 ? MW[m] + ' past ' + numWord(h) : MW[60 - m] + ' to ' + numWord(h % 12 + 1)) : m === 0 ? numWord(h) + " o'clock" : m === 30 ? 'half past ' + numWord(h) : m === 15 ? 'quarter past ' + numWord(h) : 'quarter to ' + numWord(h % 12 + 1);
 const clock = {
   w: 'math', make(L, tok) {
-    const mins = L <= 2 ? [0] : L <= 4 ? [0, 30] : [0, 15, 30, 45];
+    const mins = L <= 2 ? [0] : L <= 4 ? [0, 30] : L === 5 ? [0, 15, 30, 45] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
     const key = fresh(Array.from({ length: 12 }, (_, i) => i + 1).flatMap(h => mins.map(m => [h, m])), q => q[0] + ':' + q[1], 'clock' + L);
     const [h, m] = key; cur.last = fmt(h, m);
     const opts = [[h, m]];
-    const tries = shuffle([[h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, m === 0 ? 30 : 0], [h, 30 - m < 0 ? 0 : 30], [(h + 1) % 12 + 1, m], [h, m === 45 ? 15 : 45]]);
+    const tries = shuffle([...(L >= 6 && m % 5 === 0 ? [[Math.max(1, (m / 5) || 12), h * 5 % 60]] : []), [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, m === 0 ? 30 : 0], [h, 30 - m < 0 ? 0 : 30], [(h + 1) % 12 + 1, m], [h, m === 45 ? 15 : 45]]);
     const nOpt = L >= 3 ? 4 : 3;
     tries.forEach(t => { if (opts.length < nOpt && !opts.some(o => o[0] === t[0] && o[1] === t[1])) opts.push(t); });
     const face = el('div', 'clockbox', clockSvg(h, m));
@@ -154,4 +166,36 @@ function spellWord(word, pic, L, tok, prompt) {
 const sight = { w: 'reading', make(L, tok) { const w = fresh(SIGHT.filter(s => s[1] <= 4 && s[0].length >= 2), s => s[0], 'sight'); cur.last = w[0]; spellWord(w[0].toLowerCase(), null, L, tok); } };
 const bossSun = { w: 'reading', make(L, tok) { spellWord('sun', '<span class="bigemoji">\u2600\uFE0F</span>', L, tok, 'Spell SUN to bring back the sunglasses.'); } };
 
-export const MANOR = { pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, bossSun };
+/* ---------- Very hard: skip counting, big sums, tricky words ---------- */
+const near = (ans, lo, hi) => { const set = new Set([ans]); shuffle([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]).forEach(v => { if (set.size < 4 && v >= lo && v <= hi) set.add(v); }); return shuffle([...set]); };
+function numberQuiz(make) {
+  return { w: 'math', make() {
+    const q = make(), ch = el('div', 'choices');
+    near(q.ans, 0, 199).forEach(n => { const b = el('button', 'choice num', String(n)); if (n === q.ans) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (n === q.ans) win(b, q.say); else slip(b); }; ch.appendChild(b); });
+    stage().append(el('div', 'small eqline', q.line), ch); setPrompt(q.prompt, q.spoken);
+  } };
+}
+const skip = numberQuiz(() => { const st = pick([2, 3, 4, 5, 10]), a = st * (1 + rnd(4)), seq = [0, 1, 2, 3].map(i => a + st * i), ans = a + st * 4; cur.last = st + ':' + a; return { ans, line: seq.join(', ') + ', ?', prompt: 'Count by ' + numWord(st) + 's. What comes next?', spoken: 'Count by ' + numWord(st) + 's. What comes next?', say: 'Yes, ' + numWord(ans) }; });
+const add3 = numberQuiz(() => { const a = 12 + rnd(50), b = 11 + rnd(Math.min(39, 98 - a)); cur.last = a + '+' + b; return { ans: a + b, line: a + ' + ' + b + ' = ?', prompt: 'What is the sum?', spoken: numWord(a) + ' plus ' + numWord(b) + '. What is the sum?', say: numWord(a) + ' plus ' + numWord(b) + ' is ' + numWord(a + b) }; });
+const minus3 = numberQuiz(() => { const a = 40 + rnd(60), b = 11 + rnd(a - 20); cur.last = a + '-' + b; return { ans: a - b, line: a + ' \u2212 ' + b + ' = ?', prompt: 'What is the difference?', spoken: numWord(a) + ' minus ' + numWord(b) + '. What is the answer?', say: numWord(a) + ' minus ' + numWord(b) + ' is ' + numWord(a - b) }; });
+const TRICKY = ['because', 'friend', 'people', 'enough', 'thought', 'through', 'laugh', 'whole', 'mother', 'father', 'sister', 'brother', 'castle', 'tonight', 'together', 'different', 'favorite', 'beautiful', 'monster', 'shadow'];
+const sight2 = { w: 'reading', make(L, tok) { const w = fresh(TRICKY, x => x, 'tricky'); cur.last = w; spellWord(w, null, L, tok); } };
+
+/* ---------- secret riddles, one per room ---------- */
+const RIDDLES = {
+  1: ['I fly at night and sleep upside down. What am I?', '\u{1F987}', ['\u{1F41F}', '\u{1F436}']],
+  2: ['I have pages and a cover, and I tell stories. What am I?', '\u{1F4D6}', ['\u{1F34E}', '\u{1FA91}']],
+  3: ['You climb me to go up, but I never move. What am I?', '\u{1FA9C}', ['\u{1F388}', '\u{1F41F}']],
+  4: ['I shine at night and change my shape. What am I?', '\u{1F319}', ['\u{1F333}', '\u{1F355}']],
+  5: ['I have a face and hands, but I cannot wave. What am I?', '\u{1F550}', ['\u{1F431}', '\u{1F36A}']],
+  6: ['I bubble in a pot and I am a magic drink. What am I?', '\u{1F9EA}', ['\u{1F9F8}', '\u{1F97E}']],
+  7: ['I come up in the morning and make the day bright. What am I?', '\u2600\uFE0F', ['\u{1F319}', '\u2B50']]
+};
+const riddles = {};
+Object.entries(RIDDLES).forEach(([k, [q, ok, bad]]) => { riddles['riddle' + k] = { w: 'reading', make() {
+  const ch = el('div', 'choices');
+  shuffle([ok, ...bad]).forEach(e => { const b = el('button', 'choice', e); if (e === ok) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (e === ok) win(b, 'Yes!'); else slip(b); }; ch.appendChild(b); });
+  stage().append(ch); setPrompt(q, q);
+} }; });
+
+export const MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun };

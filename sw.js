@@ -1,6 +1,6 @@
 // Offline support: every file the game needs is cached on first load.
 // Bump VERSION when you want installed copies to drop the old cache right away.
-const VERSION = 'lmm-v2';
+const VERSION = 'lmm-v3';
 const FILES = [
   "./",
   "./css/game.css",

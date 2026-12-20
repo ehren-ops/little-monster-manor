@@ -1,6 +1,6 @@
 {
   "name": "Little Monster Manor",
-  "short_name": "Monster Manor",
+  "short_name": "Little Monster Manor",
   "description": "A spooky and gentle castle adventure with puzzles for ages 3 to 8.",
   "start_url": "./index.html",
   "scope": "./",

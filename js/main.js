@@ -13,12 +13,12 @@ import { S as sparkleS } from './puzzles/sparkle.js';
 const $ = id => document.getElementById(id);
 const screens = ['title', 'who', 'settings', 'name', 'select', 'game'];
 let current = '', timer = 0;
-prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice !== false; prefs.track = data.track === 'waltz' ? 'waltz' : 'lullaby';
+prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice === true; prefs.track = data.track === 'waltz' ? 'waltz' : 'lullaby';
 paintIcons();
 sparkleS.seen = kid().seen;
 
 const qs = new URLSearchParams(location.search);
-if (['easy', 'medium', 'hard'].includes(qs.get('d'))) { kid().diff = qs.get('d'); save(); }
+if (['easy', 'medium', 'hard', 'expert'].includes(qs.get('d'))) { kid().diff = qs.get('d'); save(); }
 
 function show(name) {
   current = name; clearInterval(timer);
@@ -65,12 +65,12 @@ function buildWho() {
     const c = document.createElement('canvas'); c.width = 30; c.height = 40; portrait(c, [k.hero || 'vp']);
     const n = document.createElement('span'); n.className = 'num'; n.textContent = k.name || String(i + 1);
     b.append(c, n);
-    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); if (!kid().name) openName('title'); else show(kid().hero ? 'title' : 'select'); };
+    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); show(kid().hero ? 'title' : 'select'); };
     box.appendChild(b);
   });
   if (data.kids.length < MAX_KIDS) {
     const b = document.createElement('button'); b.className = 'pcard'; b.setAttribute('aria-label', 'New player'); b.innerHTML = ic('plus');
-    b.onclick = () => { sfx.pop(); addKid(); sparkleS.seen = kid().seen; picked = 0; paintTitleIcons(); openName('select'); };
+    b.onclick = () => { sfx.pop(); addKid(); sparkleS.seen = kid().seen; picked = 0; paintTitleIcons(); show('select'); };
     box.appendChild(b);
   }
 }
@@ -114,7 +114,13 @@ function drawTitle(f) {
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
 }
-$('playBtn').onclick = () => { sfx.pop(); if (!kid().name) openName('play'); else if (!kid().hero) show('select'); else play(); };
+// A name saved in Sparkle Candy Kingdom (same site) comes along, so children are not asked twice.
+function importName() {
+  if (kid().name) return;
+  try { const o = JSON.parse(localStorage.getItem('sparkle-candy-kingdom-v4') || '{}'); const n = String(o.name || '').trim().slice(0, 12); if (n) { kid().name = n.charAt(0).toUpperCase() + n.slice(1); save(); } } catch (e) { /* none */ }
+}
+importName();
+$('playBtn').onclick = () => { sfx.pop(); importName(); if (!kid().hero) show('select'); else if (!kid().name) openName('play'); else play(); };
 $('heroBtn').onclick = () => { sfx.pop(); show('select'); };
 
 /* ---------- hero select ---------- */
@@ -145,7 +151,7 @@ function drawSelect(f) {
   [...$('selBtns').children].forEach((b, i) => b.classList.toggle('on', i === picked));
 }
 $('selBack').onclick = () => { sfx.pop(); paintTitleIcons(); show('title'); };
-$('selGo').onclick = () => { sfx.pop(); kid().hero = HEROES[picked]; save(); paintTitleIcons(); play(); };
+$('selGo').onclick = () => { sfx.pop(); kid().hero = HEROES[picked]; save(); paintTitleIcons(); importName(); if (!kid().name) openName('play'); else play(); };
 
 /* ---------- game ---------- */
 let lvlId = 1;
@@ -159,7 +165,7 @@ function onComplete(level) {
   const nx = nextLevel(), stars = levelState(level.id).stars || 1;
   $('rating').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= stars ? 'on' : '') + '">' + ic('star') + '</span>').join('');
   [0, 1, 2].forEach(i => { if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350); });
-  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (nx ? '' : ' More rooms are coming soon.');
+  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (levelState(level.id).quick && stars === 1 ? ' (Quick pass. Play again to find every piece and earn more stars.)' : '') + ' Secrets found: ' + Object.keys(kid().eggs || {}).length + ' of 7.' + (nx ? '' : ' More rooms are coming soon.');
   $('doneNext').classList.toggle('locked', !nx); $('doneAgain').classList.remove('nudge');
   $('done').hidden = false;
   say((kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + (stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
@@ -176,9 +182,11 @@ function onEnding(level) {
   const stars = levelState(level.id).stars || 1;
   const cv = $('endCv'), E = cv.getContext('2d'); E.imageSmoothingEnabled = false;
   $('ending').hidden = false; $('endText').classList.remove('show');
-  $('endTitle').textContent = 'The sun is up!';
-  $('endSub').textContent = 'Thank you for playing, ' + (kid().name || 'little one') + '! Grandpa Dracula has his sunglasses.';
-  say('The sun is up! Thank you for playing, ' + (kid().name || 'little one') + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
+  const all = Object.keys(kid().eggs || {}).length >= 7, nm = kid().name || 'little one';
+  if (all) kid().golden = true; save();
+  $('endTitle').textContent = all ? 'The Secret Ending!' : 'The sun is up!';
+  $('endSub').textContent = all ? 'You found every secret, ' + nm + '! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor.' : 'Thank you for playing, ' + nm + '! Grandpa Dracula has his sunglasses. (Secrets found: ' + Object.keys(kid().eggs || {}).length + ' of 7. Can you find them all?)';
+  say(all ? 'You found every secret, ' + nm + '! You are the Guardian of the Manor!' : 'The sun is up! Thank you for playing, ' + nm + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
   let t = 0; sfx.fanfare();
   const r = R(E), mons = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
   cancelAnimationFrame(endRaf);
@@ -193,7 +201,8 @@ function onEnding(level) {
     r(0, 100, 256, 44, '#241a3c'); r(0, 100, 256, 2, '#46345a'); for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, '#2e2248');
     HEROES.forEach((h, i) => drawHero(E, 24 + i * 40, 68, h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
     mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
-    drawMon(E, 'dracula', 128, 6 + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    drawMon(E, 'dracula', 128, 16 + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    if (all) { for (let i = 0; i < 26; i++) { const cx = (i * 47 + t * (1 + i % 3)) % 256, cy = (i * 31 + t * (1 + i % 2) * 1.5) % 144; r(cx, cy, 2, 2, ['#ffd25a', '#ff9ac0', '#7fe0ff', '#b992ff'][i % 4]); } glow(E, 128, 30, 26 + Math.sin(t / 10) * 3, 'rgba(255,210,90,0.35)'); r(118, 26, 20, 4, '#ffd25a'); r(120, 22, 16, 4, '#14101c'); r(122, 23, 5, 2, '#ffd25a'); r(129, 23, 5, 2, '#ffd25a'); }
     if (t === 360) $('endText').classList.add('show');
     endRaf = requestAnimationFrame(draw);
   };

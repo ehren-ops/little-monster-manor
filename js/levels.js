@@ -6,6 +6,8 @@
 export const LEVELS = [
   {
     id: 1, theme: 'hall', name: 'Moonlit Hall', item: 'Moon Key', w: 512, h: 144, start: { p: 'a', x: 40 },
+    story: "Grandpa Dracula is in a grumpy mood. The sun comes up soon and he cannot find his sunglasses! Find the pieces of the Moon Key to open the way.",
+    egg: { id: 'note', p: 'a', hit: [262, 64, 18, 20], cx: 271, clue: 'A tiny note is hidden in the wall: Grandpa was last seen reading in the library.', riddle: 1 },
     intro: 'Welcome to my manor, little one! Tap the glowing things to find the pieces of the Moon Key.',
     platforms: [{ id: 'a', x1: 10, x2: 502, y: 110 }], links: [],
     decor: [
@@ -25,6 +27,8 @@ export const LEVELS = [
   },
   {
     id: 2, theme: 'library', name: 'Library', item: 'Book Key', w: 640, h: 144, start: { p: 'f', x: 40 },
+    story: "The Moon Key worked! Grandpa Dracula loves to read at night, so the sunglasses might be somewhere in the library. Make the Book Key to move on.",
+    egg: { id: 'bookmark', p: 'f', hit: [186, 88, 20, 22], cx: 196, clue: 'A bookmark slips out of a book: He ran up the grand stairs, chased by a hungry bookworm!', riddle: 2 },
     intro: 'Shh, this is my library! Find the pieces of the Book Key. Climb the ladder to reach the desk.',
     platforms: [{ id: 'f', x1: 10, x2: 630, y: 110 }, { id: 'l', x1: 360, x2: 600, y: 62 }],
     links: [{ id: 'lad', type: 'ladder', a: { p: 'f', x: 380 }, b: { p: 'l', x: 380 }, auto: false }],
@@ -43,6 +47,8 @@ export const LEVELS = [
   },
   {
     id: 3, theme: 'stair', name: 'Grand Stairwell', item: 'Lantern', w: 640, h: 288, start: { p: 'f1', x: 40 },
+    story: "Up the grand stairs we go! A bookworm chased Grandpa up here, and he may have dropped his sunglasses. Find the pieces of the Lantern.",
+    egg: { id: 'whisper', p: 'f3', hit: [214, 84, 22, 22], cx: 225, clue: 'A portrait whispers: He went out to the ramparts to look at the moon.', riddle: 3 },
     intro: 'Up we go! Climb the grand stairs and find the pieces of the Lantern.',
     platforms: [{ id: 'f1', x1: 10, x2: 250, y: 254 }, { id: 'f2', x1: 370, x2: 630, y: 182 }, { id: 'f3', x1: 10, x2: 510, y: 110 }],
     links: [
@@ -64,6 +70,8 @@ export const LEVELS = [
   },
   {
     id: 4, theme: 'ramparts', name: 'Ramparts', item: 'Bat Wings', w: 704, h: 144, start: { p: 'p1', x: 40 },
+    story: "The cold night air! Grandpa came out to the ramparts to look at the moon. Hop along the wall and find the Bat Wings.",
+    egg: { id: 'crow', p: 'p3', hit: [496, 88, 22, 22], cx: 507, clue: 'A friendly crow caws: He dropped something near the old clock tower!', riddle: 4 },
     intro: 'Fresh night air! Hop along the castle walls and find the Bat Wings.',
     platforms: [{ id: 'p1', x1: 10, x2: 210, y: 110 }, { id: 'p2', x1: 240, x2: 380, y: 100 }, { id: 'p3', x1: 410, x2: 530, y: 110 }, { id: 'p4', x1: 560, x2: 692, y: 100 }],
     links: [
@@ -83,6 +91,8 @@ export const LEVELS = [
   },
   {
     id: 5, theme: 'clock', name: 'Clock Tower', item: 'Brass Gear', w: 672, h: 288, start: { p: 'a', x: 40 },
+    story: "Tick tock! Grandpa passed through the clock tower, and something fell here. Ride the gears up and find the Brass Gear.",
+    egg: { id: 'cog', p: 'a', hit: [132, 230, 22, 24], cx: 143, clue: 'A tiny gear box clicks open: The glasses fell down the old well when the clock struck!', riddle: 5 },
     intro: 'Tick tock! Ride the gears up the tower and find the Brass Gear pieces.',
     platforms: [{ id: 'a', x1: 10, x2: 170, y: 254 }, { id: 'b', x1: 250, x2: 440, y: 182 }, { id: 'c', x1: 520, x2: 660, y: 110 }],
     links: [
@@ -101,6 +111,8 @@ export const LEVELS = [
   },
   {
     id: 6, theme: 'dungeon', name: 'Dungeon', item: 'Moon Potion', w: 704, h: 288, start: { p: 't', x: 40 },
+    story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
+    egg: { id: 'bone', p: 'd', hit: [486, 232, 20, 22], cx: 496, clue: 'A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!', riddle: 6 },
     intro: 'Down the well we go! Find the pieces of the Moon Potion to grow the vine ladder.',
     platforms: [{ id: 't', x1: 10, x2: 200, y: 110 }, { id: 'd', x1: 230, x2: 650, y: 254 }, { id: 'v', x1: 650, x2: 692, y: 110 }],
     links: [
@@ -119,6 +131,8 @@ export const LEVELS = [
   },
   {
     id: 7, theme: 'roof', name: 'Rooftop', item: 'Sunglasses', w: 672, h: 144, start: { p: 'r1', x: 40 },
+    story: "The rooftop at last, and the sky is turning pink! Grandpa Dracula is waiting. Find the clues, then solve his sunglasses puzzle before the sun comes up.",
+    egg: { id: 'sunkey', p: 'r1', hit: [172, 90, 22, 22], cx: 183, clue: 'A tiny sun charm: Grandpa hid his glasses so the sun could not find him. Silly Grandpa!', riddle: 7 },
     intro: 'The rooftop! Grandpa Dracula lost his sunglasses. Help him find them before sunrise.',
     platforms: [{ id: 'r1', x1: 10, x2: 200, y: 110 }, { id: 'r2', x1: 230, x2: 380, y: 98 }, { id: 'r3', x1: 410, x2: 650, y: 110 }],
     links: [

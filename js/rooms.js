@@ -232,6 +232,11 @@ export function drawDynamic(K, level, st) {
     }
     if (lk.type === 'ladder') { const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p); glow(K, lk.a.x, (A.y + B.y) / 2, 14 + pulse * 3, 'rgba(255,224,138,' + (0.06 + pulse * 0.10).toFixed(3) + ')'); }
   });
+  // a quiet twinkle where this room's secret hides
+  if (st.egg && level.egg) {
+    const [hx, hy, hw, hh] = level.egg.hit, ph = (t % 150) / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0, cx = hx + hw / 2, cy = hy + hh / 2;
+    if (a > 0) { glow(K, cx, cy, 6 + a * 4, 'rgba(255,220,255,' + (a * 0.35).toFixed(2) + ')'); r(cx - 1, cy - 4, 2, 8, 'rgba(255,240,255,' + a.toFixed(2) + ')'); r(cx - 4, cy - 1, 8, 2, 'rgba(255,240,255,' + a.toFixed(2) + ')'); }
+  }
   // the way out
   const ex = level.exit, ep = level.platforms.find(p => p.id === ex.p);
   if (st.doorOpen) {
