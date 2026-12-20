@@ -116,3 +116,11 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Each level's guardian (bat, bookworm, suit of armor, gargoyle, owl, skeleton and Grandpa Dracula) now wanders back and forth along a stretch of floor in the back half of its level, pausing now and then, and faces the way it walks. Walk into it, tap it or press the star button near it to play. Flyers move a little faster than walkers and the boss is the slowest.
 - It no longer blocks the way. The exit still stays shut until the guardian has been played, and after a puzzle is closed without finishing it, the guardian pauses and turns away so the player has room to leave.
 - The title screen hero button now reads "Choose your hero" beside the two hero faces.
+
+### Update: always the newest version
+- `version.json` holds a short fingerprint of the whole game. The game compares it with its own fingerprint when it opens, when the app comes back to the front, when the internet returns, and every few minutes.
+- If the server has a newer version, the game pulls every file again (skipping the browser's saved copies, which also refreshes the offline cache) and reloads once. A small "Getting the newest version..." note shows while it works.
+- It only does this from a menu, never in the middle of a level or while a name is being typed. If an update is waiting, it happens when the player is back at a menu.
+- With no internet it does nothing and the saved copy keeps working offline. A loop guard stops repeat reloads if the server is slow to publish.
+- The offline worker registers with `updateViaCache: none` and is asked to update on every load.
+- Release routine: run `cd tools && node build-legacy.mjs` before every commit. It restamps `version.json` and `js/version.js`, refreshes the offline file list in `sw.js` and rebuilds `/legacy`.

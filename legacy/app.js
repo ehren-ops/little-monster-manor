@@ -1256,7 +1256,7 @@
       r(0, 108, w, 36, "#4a2e18");
       for (let x = 0; x < w; x += 20) r(x, 110, 1, 34, "#2a1a0e");
       r(0, 108, w, 2, th.trim);
-      level.platforms.filter((q) => q.id !== "f").forEach((q) => floorBand(r, q, th));
+      level.platforms.filter((q2) => q2.id !== "f").forEach((q2) => floorBand(r, q2, th));
     } else level.platforms.forEach((p) => floorBand(r, p, th));
     level.links.forEach((lk) => drawLink(r, K2, level, lk, pl, th));
     const order = ["window", "banner", "gearwall", "portraits", "tapestry"];
@@ -3215,7 +3215,7 @@
       let a, b, key;
       const prs = [];
       for (let x = 1; x <= Math.min(cap, max - 1); x++) for (let y = 1; y <= Math.min(cap, max - x); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q) => q[0] + "+" + q[1], "add" + L);
+      const pr = fresh(prs, (q2) => q2[0] + "+" + q2[1], "add" + L);
       a = pr[0];
       b = pr[1];
       key = a + "+" + b;
@@ -3276,7 +3276,7 @@
       let a, b, key;
       const prs = [];
       for (let x = 2; x <= max; x++) for (let y = 1; y <= Math.min(x - 1, 10); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q) => q[0] + "-" + q[1], "minus" + L);
+      const pr = fresh(prs, (q2) => q2[0] + "-" + q2[1], "minus" + L);
       a = pr[0];
       b = pr[1];
       key = a + "-" + b;
@@ -3330,7 +3330,7 @@
       let start, mi, key;
       const prs = [];
       for (let x = 1; x <= max - len + 1; x++) for (let y = L === 1 ? 1 : 0; y < (L === 1 ? 2 : len); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q) => q[0] + "/" + q[1], "order" + L);
+      const pr = fresh(prs, (q2) => q2[0] + "/" + q2[1], "order" + L);
       start = pr[0];
       mi = pr[1];
       key = start + "/" + mi;
@@ -3547,7 +3547,7 @@
     w: "math",
     make(L, tok) {
       const mins = L <= 2 ? [0] : L <= 4 ? [0, 30] : L === 5 ? [0, 15, 30, 45] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-      const key = fresh2(Array.from({ length: 12 }, (_, i) => i + 1).flatMap((h2) => mins.map((m2) => [h2, m2])), (q) => q[0] + ":" + q[1], "clock" + L);
+      const key = fresh2(Array.from({ length: 12 }, (_, i) => i + 1).flatMap((h2) => mins.map((m2) => [h2, m2])), (q2) => q2[0] + ":" + q2[1], "clock" + L);
       const [h, m] = key;
       cur.last = fmt(h, m);
       const opts = [[h, m]];
@@ -3690,19 +3690,19 @@
   };
   function numberQuiz(make) {
     return { w: "math", make() {
-      const q = make(), ch = el2("div", "choices");
-      near(q.ans, 0, 199).forEach((n) => {
+      const q2 = make(), ch = el2("div", "choices");
+      near(q2.ans, 0, 199).forEach((n) => {
         const b = el2("button", "choice num", String(n));
-        if (n === q.ans) b.dataset.ok = "1";
+        if (n === q2.ans) b.dataset.ok = "1";
         b.onclick = () => {
           if (cur.locked) return;
-          if (n === q.ans) win3(b, q.say);
+          if (n === q2.ans) win3(b, q2.say);
           else slip2(b);
         };
         ch.appendChild(b);
       });
-      stage2().append(el2("div", "small eqline", q.line), ch);
-      setPrompt2(q.prompt, q.spoken);
+      stage2().append(el2("div", "small eqline", q2.line), ch);
+      setPrompt2(q2.prompt, q2.spoken);
     } };
   }
   var skip = numberQuiz(() => {
@@ -3736,7 +3736,7 @@
     7: ["I come up in the morning and make the day bright. What am I?", "\u2600\uFE0F", ["\u{1F319}", "\u2B50"]]
   };
   var riddles = {};
-  Object.entries(RIDDLES).forEach(([k, [q, ok, bad]]) => {
+  Object.entries(RIDDLES).forEach(([k, [q2, ok, bad]]) => {
     riddles["riddle" + k] = { w: "reading", make() {
       const ch = el2("div", "choices");
       shuffle2([ok, ...bad]).forEach((e) => {
@@ -3750,7 +3750,7 @@
         ch.appendChild(b);
       });
       stage2().append(ch);
-      setPrompt2(q, q);
+      setPrompt2(q2, q2);
     } };
   });
   var MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun };
@@ -4204,9 +4204,9 @@
   var usable = (lk) => !lk.locked;
   function route(from, to) {
     if (from === to) return [];
-    const q = [[from, []]], seen = /* @__PURE__ */ new Set([from]);
-    while (q.length) {
-      const [p, path] = q.shift();
+    const q2 = [[from, []]], seen = /* @__PURE__ */ new Set([from]);
+    while (q2.length) {
+      const [p, path] = q2.shift();
       for (const lk of G.level.links) {
         if (!usable(lk)) continue;
         let dir = 0, nx = null;
@@ -4221,7 +4221,7 @@
         seen.add(nx);
         const np = path.concat([{ link: lk, dir }]);
         if (nx === to) return np;
-        q.push([nx, np]);
+        q2.push([nx, np]);
       }
     }
     return null;
@@ -4503,7 +4503,7 @@
     G.steps = [];
     input.left = input.right = false;
     const stars = () => {
-      const q = G.ls.q || 0, r = q ? (G.ls.ft || 0) / q : 1;
+      const q2 = G.ls.q || 0, r = q2 ? (G.ls.ft || 0) / q2 : 1;
       G.ls.stars = G.ls.quick && pieces(L.id) < slots() ? 1 : r >= 0.85 ? 3 : r >= 0.6 ? 2 : 1;
       G.ls.best = Math.max(G.ls.best || 0, G.ls.stars);
     };
@@ -4775,10 +4775,83 @@
     person: "M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"
   };
   var ic = (n) => '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' + P2[n] + '"/></svg>';
-  function paintIcons(root2 = document) {
-    root2.querySelectorAll("[data-ic]").forEach((e) => {
+  function paintIcons(root3 = document) {
+    root3.querySelectorAll("[data-ic]").forEach((e) => {
       e.innerHTML = ic(e.dataset.ic) + (e.dataset.label ? '<span class="lbl">' + e.dataset.label + "</span>" : "");
     });
+  }
+
+  // ../js/version.js
+  var VERSION = "017627c7ff";
+
+  // ../js/update.js
+  var legacy = /\/legacy\//.test(location.pathname);
+  var root2 = location.pathname.replace(/legacy\/[^/]*$/, "").replace(/[^/]*$/, "");
+  var TRY_KEY = "lmm-update-try";
+  var busy = false;
+  var banner = null;
+  var q = (id) => document.getElementById(id);
+  var safe = () => q("game") && q("name") && q("game").hidden && q("name").hidden && !document.hidden;
+  function tried(v) {
+    try {
+      const t = JSON.parse(sessionStorage.getItem(TRY_KEY) || "null");
+      return t && t.v === v && Date.now() - t.t < 5 * 60 * 1e3;
+    } catch (e) {
+      return false;
+    }
+  }
+  function mark(v) {
+    try {
+      sessionStorage.setItem(TRY_KEY, JSON.stringify({ v, t: Date.now() }));
+    } catch (e) {
+    }
+  }
+  function say4(text) {
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.setAttribute("style", "position:fixed;left:50%;top:12px;transform:translateX(-50%);-webkit-transform:translateX(-50%);z-index:9999;background:#2b2448;color:#ffe38a;border:3px solid #e0a93a;border-radius:16px;padding:10px 18px;font:700 18px/1.2 Fredoka,sans-serif;box-shadow:0 4px 0 #14102a");
+      document.body.appendChild(banner);
+    }
+    banner.textContent = text;
+  }
+  async function refresh(info) {
+    const list = (legacy ? info.legacyFiles : info.files) || [];
+    say4("Getting the newest version...");
+    await Promise.all(list.map((f) => fetch(root2 + f + "?v=" + info.v, { cache: "reload" }).catch(() => null)));
+    await Promise.all(list.map((f) => fetch(root2 + f, { cache: "reload" }).catch(() => null)));
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((r) => r.update().catch(() => null)));
+    } catch (e) {
+    }
+    mark(info.v);
+    location.reload();
+  }
+  async function checkForUpdate() {
+    if (busy || navigator.onLine === false) return;
+    busy = true;
+    try {
+      const r = await fetch(root2 + "version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const info = await r.json();
+      if (!info || !info.v || info.v === VERSION || tried(info.v)) return;
+      if (!safe()) return;
+      await refresh(info);
+    } catch (e) {
+    } finally {
+      busy = false;
+    }
+  }
+  function watchForUpdates() {
+    checkForUpdate();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) checkForUpdate();
+    });
+    addEventListener("online", checkForUpdate);
+    addEventListener("pageshow", (e) => {
+      if (e.persisted) checkForUpdate();
+    });
+    setInterval(checkForUpdate, 3 * 60 * 1e3);
   }
 
   // ../js/main.js
@@ -5237,7 +5310,8 @@
     play();
   }, state: debugState };
   if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => {
-    navigator.serviceWorker.register("sw.js").catch(() => {
+    navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then((r) => r.update()).catch(() => {
     });
   });
+  if (location.protocol !== "file:") watchForUpdates();
 })();

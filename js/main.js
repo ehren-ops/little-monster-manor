@@ -8,6 +8,7 @@ import { startLevel, stopLevel, stats, debugState } from './game.js';
 import { data, kid, save, resetLevel, levelState, addKid, switchKid, MAX_KIDS } from './save.js';
 import { say, sfx, prefs, stopSay, setMusic, setTrack } from './audio.js';
 import { paintIcons, ic } from './icons.js';
+import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 
 const $ = id => document.getElementById(id);
@@ -231,4 +232,5 @@ buildSelBtns();
 show('title');
 window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState };
 
-if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });
+if (location.protocol !== 'file:') watchForUpdates();

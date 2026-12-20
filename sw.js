@@ -32,7 +32,9 @@ const FILES = [
   "./js/rooms.js",
   "./js/save.js",
   "./js/sprites.js",
-  "./manifest.webmanifest",
+  "./js/update.js",
+  "./js/version.js",
+  "./manifest.webmanifest"
 ];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf('lmm-v') === 0 && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

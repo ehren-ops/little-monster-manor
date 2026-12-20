@@ -5,9 +5,11 @@ import { build, transform } from 'esbuild';
 import * as acorn from 'acorn';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+execFileSync(process.execPath, [path.join(root, 'tools/stamp-version.mjs')], { stdio: 'inherit' }); // version.js and version.json first
 const out = path.join(root, 'legacy');
 const rd = f => fs.readFileSync(path.join(root, f), 'utf8');
 const TARGET = 'safari12';
