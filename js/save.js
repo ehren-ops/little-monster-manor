@@ -1,12 +1,12 @@
 // Local save in localStorage key "lmm-save", one record per child profile.
 const KEY = 'lmm-save';
 export const newKid = () => ({ name: '', hero: null, diff: 'easy', lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
-const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: 'lullaby', vz: 2 });
+const fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: 'waltz', world: 'dark', vz: 3 });
 
 function load() {
   try {
     const d = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (d && Array.isArray(d.kids) && d.kids.length) { d.kids = d.kids.map(k => Object.assign(newKid(), k)); if (d.vz !== 2) { d.voice = false; d.vz = 2; } return Object.assign(fresh(), d); }
+    if (d && Array.isArray(d.kids) && d.kids.length) { d.kids = d.kids.map(k => Object.assign(newKid(), k)); if (!(d.vz >= 2)) d.voice = false; if (!(d.vz >= 3)) d.track = 'waltz'; d.vz = 3; return Object.assign(fresh(), d); }
   } catch (e) { /* corrupt save, start over */ }
   return fresh();
 }

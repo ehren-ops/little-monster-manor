@@ -78,9 +78,11 @@
       <div class="setcard">
         <h3>Sound</h3>
         <button class="srow tog" data-k="sound" role="switch" aria-label="Sound effects"><span class="gl" data-ic="sound"></span><b>Sounds</b><span class="sw"><i></i></span></button>
-        <button class="srow tog" data-k="music" role="switch" aria-label="Music"><span class="gl" data-ic="note"></span><b>Music</b><span class="sw"><i></i></span></button>
         <button class="srow tog" data-k="voice" role="switch" aria-label="Voice"><span class="gl" data-ic="voice"></span><b>Voice</b><span class="sw"><i></i></span></button>
-        <button class="srow" id="trkBtn" role="switch" aria-label="Music style, lullaby or waltz"><span class="gl" data-ic="moon"></span><span class="trkpair"><em class="l">Lullaby</em><span class="sw"><i></i></span><em class="r">Waltz</em></span></button>
+        <button class="srow tog" data-k="music" role="switch" aria-label="Music"><span class="gl" data-ic="note"></span><b>Music</b><span class="sw"><i></i></span></button>
+        <div class="seg" id="trkSeg" role="radiogroup" aria-label="Music style">
+          <button data-t="lullaby" role="radio">Lullaby</button><button data-t="waltz" role="radio">Waltz</button><button data-t="calm" role="radio">Calm</button><button data-t="sunshine" role="radio">Sunshine</button>
+        </div>
       </div>
       <div class="setcol">
         <div class="setcard">

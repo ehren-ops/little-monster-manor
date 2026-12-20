@@ -100,3 +100,9 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Test links: add `?legacy` to the address to force the old-browser copy on any device, or `?modern` to skip the check.
 - After changing anything in `index.html`, `css/` or `js/`, rebuild with `cd tools && npm install && npm run build:legacy`, then commit the `legacy/` folder.
 - Very hard stars no longer spill outside their button.
+
+### Update: music styles and settings order
+- Settings sound rows are now Sounds, Voice, Music, then a music style picker under Music.
+- Four tracks: Waltz (new default for Dark Manor), Lullaby, Calm (soft major key, harp and pad, less moody) and Sunshine (bright and bouncy).
+- Saves from before this update switch to Waltz once. After that the player's own choice is kept.
+- World and music are linked: choosing Sunny Kingdom plays Sunshine automatically and locks the picker, and going back to Dark Manor restores the player's own style. The Sunny Kingdom button stays greyed out until that world is built.

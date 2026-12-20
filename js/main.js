@@ -13,7 +13,10 @@ import { S as sparkleS } from './puzzles/sparkle.js';
 const $ = id => document.getElementById(id);
 const screens = ['title', 'who', 'settings', 'name', 'select', 'game'];
 let current = '', timer = 0;
-prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice === true; prefs.track = data.track === 'waltz' ? 'waltz' : 'lullaby';
+prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice === true; const TRACKS_OK = ['lullaby', 'waltz', 'calm', 'sunshine'];
+if (!TRACKS_OK.includes(data.track)) data.track = 'waltz';
+prefs.world = data.world === 'sunny' ? 'sunny' : 'dark';
+prefs.track = prefs.world === 'sunny' ? 'sunshine' : data.track; // the Sunny Kingdom always plays its own tune
 paintIcons();
 sparkleS.seen = kid().seen;
 
@@ -81,7 +84,9 @@ $('whoBack').onclick = () => { sfx.pop(); show('title'); };
 function paintSettings() {
   document.querySelectorAll('#diffRow .diff').forEach(b => b.classList.toggle('on', b.dataset.d === kid().diff));
   $('nameLbl').textContent = kid().name || 'Name';
-  const wal = prefs.track === 'waltz'; $('trkBtn').classList.toggle('wal', wal); $('trkBtn').setAttribute('aria-checked', wal);
+  document.querySelectorAll('#trkSeg button').forEach(b => { const on = b.dataset.t === prefs.track; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('trkSeg').classList.toggle('sunlock', prefs.world === 'sunny');
+  $('worldDark').classList.toggle('on', prefs.world !== 'sunny'); $('worldSunny').classList.toggle('on', prefs.world === 'sunny');
   document.querySelectorAll('#settings .tog').forEach(b => {
     const on = !!prefs[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
@@ -93,8 +98,16 @@ document.querySelectorAll('#settings .tog').forEach(b => b.onclick = () => {
   if (prefs[k]) { if (k === 'sound') sfx.chime(); if (k === 'voice') say('Hello, little one!'); } else if (k === 'voice') stopSay();
   paintSettings();
 });
-$('trkBtn').onclick = () => { prefs.track = prefs.track === 'waltz' ? 'lullaby' : 'waltz'; data.track = prefs.track; data.music = prefs.music = true; save(); setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings(); };
-$('worldDark').onclick = () => sfx.pop();
+document.querySelectorAll('#trkSeg button').forEach(b => b.onclick = () => {
+  if (prefs.world === 'sunny') { sfx.pop(); return; } // the Sunny Kingdom keeps its own music
+  data.track = prefs.track = b.dataset.t; data.music = prefs.music = true; save(); setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings();
+});
+// Picking a world swaps the music: Sunny Kingdom plays "sunshine", Dark Manor goes back to the player's own choice.
+function chooseWorld(w) {
+  data.world = prefs.world = w; prefs.track = w === 'sunny' ? 'sunshine' : data.track; save(); setTrack(prefs.track); sfx.pop(); paintSettings();
+}
+$('worldDark').onclick = () => chooseWorld('dark');
+$('worldSunny').onclick = () => chooseWorld('sunny'); // the button is switched off until the Sunny Kingdom is built
 $('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
 $('setBack').onclick = () => { sfx.pop(); show('title'); };

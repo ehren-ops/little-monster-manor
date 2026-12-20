@@ -262,11 +262,7 @@ svg{display:block}
 .sw{--h:max(22px,min(6vh,30px));position:relative;display:block;width:calc(var(--h) * 2);height:var(--h);border-radius:99px;background:#5b5380;box-shadow:inset 0 2px 0 rgba(0,0,0,.3)}
 .sw i{position:absolute;top:3px;left:3px;width:calc(var(--h) - 6px);height:calc(var(--h) - 6px);border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.3);transition:left .15s}
 .tog.on .sw{background:#2fa86a}
-.tog.on .sw i,#trkBtn.wal .sw i{left:calc(100% - var(--h) + 3px)}
-#trkBtn .sw{background:#7d5fc4}
-.trkpair{grid-column:2/4;display:flex;align-items:center;justify-content:flex-end}.trkpair>:not([hidden])~:not([hidden]){margin-left:8px}
-.trkpair em{font-style:normal;color:#8d84b3}
-#trkBtn:not(.wal) .l,#trkBtn.wal .r{color:var(--gold2)}
+.tog.on .sw i{left:calc(100% - var(--h) + 3px)}
 .worlds{display:grid;grid-template-columns:1fr 1fr;grid-row-gap:max(6px,min(1.6vw,10px));grid-column-gap:max(6px,min(1.6vw,10px))}
 .world{position:relative;display:grid;place-items:center;align-content:center;min-height:max(52px,min(15vh,74px));padding:3px 4px;border-radius:14px;border:3px solid #6a5f99;background:rgba(43,36,72,.95);color:var(--gold2);box-shadow:0 3px 0 #14102a;grid-row-gap:0;grid-column-gap:0}
 .world .gl svg{width:max(20px,min(5.4vh,28px));height:max(20px,min(5.4vh,28px));fill:currentColor;display:block}
@@ -275,6 +271,11 @@ svg{display:block}
 .world.on{border-color:var(--gold);background:linear-gradient(#ffe38a,#e0a93a);color:var(--ink)}
 .world.on b{color:var(--ink)}
 .world:disabled{opacity:.45;filter:grayscale(1);cursor:default;box-shadow:none}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);padding:max(2px,min(.8vh,6px)) 0 1px;grid-row-gap:4px;grid-column-gap:4px}
+.seg button{height:max(26px,min(7.4vh,36px));border-radius:99px;border:2px solid #6a5f99;background:rgba(43,36,72,.95);color:#cdbf9c;font-weight:600;font-size:max(10px,min(2.7vh,13px));padding:0 2px;white-space:nowrap}
+.seg button.on{background:linear-gradient(#ffe38a,#e0a93a);border-color:var(--gold);color:var(--ink)}
+.seg.sunlock button:not([data-t=sunshine]){opacity:.4}
+.world.on small{display:none}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

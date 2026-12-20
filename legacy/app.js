@@ -1947,7 +1947,7 @@
   });
 
   // ../js/audio.js
-  var prefs = { sound: true, music: true, voice: true, track: "lullaby" };
+  var prefs = { sound: true, music: true, voice: true, track: "waltz" };
   var ac = null;
   var mst = null;
   var nb = null;
@@ -2219,12 +2219,56 @@
           mnote(hz(m) * 2, t, 0.35, "sine", 0.03, 4e-3);
         }
       }
+    },
+    calm: {
+      eighth: 0.5,
+      bars: 8,
+      vol: 0.27,
+      lp: 3200,
+      echo: [0.6, 0.35, 0.3],
+      CH: [[48, 55, 64], [52, 55, 59], [53, 57, 60], [48, 55, 64], [57, 60, 64], [50, 57, 62], [55, 59, 62], [48, 55, 64]],
+      MEL: [[79, 0, 76, 0, 72, 0], [76, 0, 79, 0, 71, 0], [77, 0, 72, 0, 69, 0], [76, 0, 72, 0, 67, 0], [81, 0, 76, 0, 72, 0], [77, 0, 74, 0, 69, 0], [74, 0, 79, 0, 83, 0], [79, 0, 0, 0, 0, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C2 = this.CH[bar];
+        if (s === 0) {
+          C2.forEach((m2) => mnote(hz(m2 + 12), t, E2 * 6.5, "sine", 0.04, 0.8));
+          mnote(hz(C2[0] - 12), t, E2 * 6, "sine", 0.08, 0.3);
+        }
+        if (s === 2 || s === 4) mnote(hz(C2[s === 2 ? 1 : 2] + 12), t, 1.4, "sine", 0.028, 0.01);
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 1.9, "sine", 0.07, 0.01);
+          mnote(hz(m) * 2, t, 0.5, "sine", 0.018, 5e-3);
+        }
+      }
+    },
+    sunshine: {
+      eighth: 0.2,
+      bars: 8,
+      vol: 0.28,
+      lp: 9e3,
+      echo: [0.3, 0.22, 0.2],
+      CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
+      MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C2 = this.CH[bar];
+        if (s === 0) mnote(hz(C2[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
+        if (s === 3) mnote(hz(C2[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
+        if (s === 2 || s === 4 || s === 5) C2.forEach((m2) => mnote(hz(m2), t, E2 * 1.4, "triangle", 0.026, 0.01));
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 0.9, "sine", 0.085, 5e-3);
+          mnote(hz(m) * 2, t, 0.3, "sine", 0.03, 3e-3);
+          mnote(hz(m) * 3.01, t, 0.12, "sine", 0.01, 2e-3);
+        }
+        if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, "sine", 0.02, 2e-3);
+      }
     }
   };
   function startMusic() {
     const a = au();
     if (!a || !prefs.music || mus.timer) return;
-    const T2 = TRACKS[prefs.track] || TRACKS.lullaby;
+    const T2 = TRACKS[prefs.track] || TRACKS.waltz;
     mus.T = T2;
     mus.gain = a.createGain();
     mus.gain.gain.value = 1e-4;
@@ -3639,16 +3683,15 @@
   // ../js/save.js
   var KEY = "lmm-save";
   var newKid = () => ({ name: "", hero: null, diff: "easy", lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
-  var fresh3 = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "lullaby", vz: 2 });
+  var fresh3 = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "waltz", world: "dark", vz: 3 });
   function load() {
     try {
       const d = JSON.parse(localStorage.getItem(KEY) || "null");
       if (d && Array.isArray(d.kids) && d.kids.length) {
         d.kids = d.kids.map((k) => Object.assign(newKid(), k));
-        if (d.vz !== 2) {
-          d.voice = false;
-          d.vz = 2;
-        }
+        if (!(d.vz >= 2)) d.voice = false;
+        if (!(d.vz >= 3)) d.track = "waltz";
+        d.vz = 3;
         return Object.assign(fresh3(), d);
       }
     } catch (e) {
@@ -4655,7 +4698,10 @@
   prefs.sound = data.sound !== false;
   prefs.music = data.music !== false;
   prefs.voice = data.voice === true;
-  prefs.track = data.track === "waltz" ? "waltz" : "lullaby";
+  var TRACKS_OK = ["lullaby", "waltz", "calm", "sunshine"];
+  if (!TRACKS_OK.includes(data.track)) data.track = "waltz";
+  prefs.world = data.world === "sunny" ? "sunny" : "dark";
+  prefs.track = prefs.world === "sunny" ? "sunshine" : data.track;
   paintIcons();
   S.seen = kid().seen;
   var qs = new URLSearchParams(location.search);
@@ -4791,9 +4837,14 @@
   function paintSettings() {
     document.querySelectorAll("#diffRow .diff").forEach((b) => b.classList.toggle("on", b.dataset.d === kid().diff));
     $4("nameLbl").textContent = kid().name || "Name";
-    const wal = prefs.track === "waltz";
-    $4("trkBtn").classList.toggle("wal", wal);
-    $4("trkBtn").setAttribute("aria-checked", wal);
+    document.querySelectorAll("#trkSeg button").forEach((b) => {
+      const on = b.dataset.t === prefs.track;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
+    $4("trkSeg").classList.toggle("sunlock", prefs.world === "sunny");
+    $4("worldDark").classList.toggle("on", prefs.world !== "sunny");
+    $4("worldSunny").classList.toggle("on", prefs.world === "sunny");
     document.querySelectorAll("#settings .tog").forEach((b) => {
       const on = !!prefs[b.dataset.k];
       b.classList.toggle("on", on);
@@ -4819,17 +4870,29 @@
     } else if (k === "voice") stopSay();
     paintSettings();
   });
-  $4("trkBtn").onclick = () => {
-    prefs.track = prefs.track === "waltz" ? "lullaby" : "waltz";
-    data.track = prefs.track;
+  document.querySelectorAll("#trkSeg button").forEach((b) => b.onclick = () => {
+    if (prefs.world === "sunny") {
+      sfx.pop();
+      return;
+    }
+    data.track = prefs.track = b.dataset.t;
     data.music = prefs.music = true;
     save();
     setMusic(true);
     setTrack(prefs.track);
     sfx.pop();
     paintSettings();
-  };
-  $4("worldDark").onclick = () => sfx.pop();
+  });
+  function chooseWorld(w) {
+    data.world = prefs.world = w;
+    prefs.track = w === "sunny" ? "sunshine" : data.track;
+    save();
+    setTrack(prefs.track);
+    sfx.pop();
+    paintSettings();
+  }
+  $4("worldDark").onclick = () => chooseWorld("dark");
+  $4("worldSunny").onclick = () => chooseWorld("sunny");
   $4("nameBtn").onclick = () => {
     sfx.pop();
     openName("settings");

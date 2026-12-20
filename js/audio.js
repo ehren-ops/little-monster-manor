@@ -1,5 +1,5 @@
 // Narration (device speech for now; clips arrive in milestone 6) and WebAudio sound effects.
-export const prefs = { sound: true, music: true, voice: true, track: 'lullaby' };
+export const prefs = { sound: true, music: true, voice: true, track: 'waltz' };
 
 let ac = null, mst = null, nb = null, voice = null;
 function au() {
@@ -60,8 +60,9 @@ export const sfx = {
   creak() { const a = au(); if (!a || !prefs.sound || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; const t = a.currentTime; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(115, t + .35); o.frequency.linearRampToValueAtTime(85, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.connect(f); f.connect(g); g.connect(master()); o.start(t); o.stop(t + .7); noise(0, .5, .02, 'bandpass', 900); }
 };
 
-// ---------- music: two tracks, both scheduled ahead with WebAudio ----------
-// "lullaby": slow gothic lullaby, music-box melody over a warm pad (default). "waltz": the original brighter music-box waltz.
+// ---------- music: four tracks, all scheduled ahead with WebAudio ----------
+// "waltz": music-box waltz (default for Dark Manor). "lullaby": slow gothic lullaby. "calm": soft major-key harp and pad, not moody.
+// "sunshine": bright bouncy major tune, used automatically in the Sunny Kingdom.
 const mus = { gain: null, inp: null, timer: 0, next: 0, n: 0, duck: 1, T: null };
 const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 function mnote(f, t, d, type, v, att) {
@@ -107,11 +108,37 @@ const TRACKS = {
       const m = this.MEL[bar][s];
       if (m) { mnote(hz(m), t, 1.3, 'sine', 0.085, 0.006); mnote(hz(m) * 2, t, 0.35, 'sine', 0.03, 0.004); }
     }
+  },
+  calm: {
+    eighth: 0.5, bars: 8, vol: 0.27, lp: 3200, echo: [0.6, 0.35, 0.3],
+    CH: [[48, 55, 64], [52, 55, 59], [53, 57, 60], [48, 55, 64], [57, 60, 64], [50, 57, 62], [55, 59, 62], [48, 55, 64]],
+    MEL: [[79, 0, 76, 0, 72, 0], [76, 0, 79, 0, 71, 0], [77, 0, 72, 0, 69, 0], [76, 0, 72, 0, 67, 0], [81, 0, 76, 0, 72, 0], [77, 0, 74, 0, 69, 0], [74, 0, 79, 0, 83, 0], [79, 0, 0, 0, 0, 0]],
+    step(t, n) {
+      const bar = Math.floor(n / 6) % 8, s = n % 6, E = this.eighth, C = this.CH[bar];
+      if (s === 0) { C.forEach(m => mnote(hz(m + 12), t, E * 6.5, 'sine', 0.04, 0.8)); mnote(hz(C[0] - 12), t, E * 6, 'sine', 0.08, 0.3); }
+      if (s === 2 || s === 4) mnote(hz(C[s === 2 ? 1 : 2] + 12), t, 1.4, 'sine', 0.028, 0.01); // soft harp arpeggio
+      const m = this.MEL[bar][s];
+      if (m) { mnote(hz(m), t, 1.9, 'sine', 0.07, 0.01); mnote(hz(m) * 2, t, 0.5, 'sine', 0.018, 0.005); }
+    }
+  },
+  sunshine: {
+    eighth: 0.2, bars: 8, vol: 0.28, lp: 9000, echo: [0.3, 0.22, 0.2],
+    CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
+    MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
+    step(t, n) {
+      const bar = Math.floor(n / 6) % 8, s = n % 6, E = this.eighth, C = this.CH[bar];
+      if (s === 0) mnote(hz(C[0] - 24), t, E * 2.6, 'sine', 0.12, 0.01);
+      if (s === 3) mnote(hz(C[2] - 24), t, E * 2.2, 'sine', 0.08, 0.01);
+      if (s === 2 || s === 4 || s === 5) C.forEach(m => mnote(hz(m), t, E * 1.4, 'triangle', 0.026, 0.01)); // light bouncing chords
+      const m = this.MEL[bar][s];
+      if (m) { mnote(hz(m), t, 0.9, 'sine', 0.085, 0.005); mnote(hz(m) * 2, t, 0.3, 'sine', 0.03, 0.003); mnote(hz(m) * 3.01, t, 0.12, 'sine', 0.01, 0.002); }
+      if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, 'sine', 0.02, 0.002); // a little sparkle
+    }
   }
 };
 export function startMusic() {
   const a = au(); if (!a || !prefs.music || mus.timer) return;
-  const T = TRACKS[prefs.track] || TRACKS.lullaby; mus.T = T;
+  const T = TRACKS[prefs.track] || TRACKS.waltz; mus.T = T;
   mus.gain = a.createGain(); mus.gain.gain.value = 0.0001; mus.gain.gain.linearRampToValueAtTime(T.vol * mus.duck, a.currentTime + 2); mus.gain.connect(master());
   mus.inp = a.createGain(); const lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = T.lp;
   mus.inp.connect(lp); lp.connect(mus.gain);
