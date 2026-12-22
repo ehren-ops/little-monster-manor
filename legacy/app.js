@@ -1947,7 +1947,7 @@
       start: { p: "t", x: 40 },
       story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
       egg: { id: "bone", p: "d", hit: [486, 232, 20, 22], cx: 496, clue: "A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!", riddle: 6 },
-      intro: "Down the well we go! Look for the maze sign, and find the pieces of the Moon Potion.",
+      intro: "Down the well we go! Look for the glowing maze, and find the pieces of the Moon Potion.",
       platforms: [{ id: "t", x1: 10, x2: 200, y: 110 }, { id: "d", x1: 230, x2: 650, y: 254 }, { id: "v", x1: 650, x2: 692, y: 110 }],
       links: [
         { id: "well", type: "well", a: { p: "t", x: 200 }, b: { p: "d", x: 230 }, auto: true },
@@ -2047,7 +2047,7 @@
       name: "Hedge Maze",
       item: "Rose Compass",
       story: "The hedge maze is tall and twisty. Starlight the Unicorn knows the way, if you can help find it. Find the pieces of the Rose Compass.",
-      intro: "Neigh! Follow me! Look for the maze sign, and find the pieces of the Rose Compass.",
+      intro: "Neigh! Follow me! Look for the glowing maze, and find the pieces of the Rose Compass.",
       egg: { id: "horseshoe", clue: "A lucky horseshoe was waiting in a dead end! Starlight says: a petal fell down the wishing well." },
       games: { pendulum: ["stars", "spell"], clock: ["maze", "maze"], rope: ["wizard", "stars"], gearbox: ["pattern", "oddOneOut"] },
       mid: "Starlight stamps a hoof: the flowers in the maze are pointing the way!",
@@ -5795,6 +5795,30 @@
   });
   var MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun, bossCrown, crowns, maze };
 
+  // ../js/puzzles/center.js
+  var SEL = ".tile,.bigletter,.bignum,.slot,.wordcard,.wcard,.choice,.nbox";
+  var DROP = { Andika: [0.145, 0.28, 0.035, 0.1, 0.17], Fredoka: [0.115, 0.225, 0.01, 0.04, 0.12] };
+  function drop(text, font) {
+    const d = DROP[/^\W*Andika/.test(font) ? "Andika" : "Fredoka"];
+    const tall = /[A-Z0-9bdfhijkl?]/.test(text), low = /[gjpqy]/.test(text);
+    return d[tall && low ? 0 : low ? 1 : tall ? 2 : text.indexOf("t") >= 0 ? 3 : 4];
+  }
+  function fix(el4) {
+    const text = el4.textContent.trim(), first = el4.firstElementChild;
+    if (!/^[A-Za-z0-9?:]+$/.test(text) || first && first.className === "ink" && el4.childNodes.length === 1) return;
+    if ([].some.call(el4.children, (c) => c.tagName !== "B")) return;
+    const ink = document.createElement("span");
+    ink.className = "ink";
+    while (el4.firstChild) ink.appendChild(el4.firstChild);
+    ink.style.top = "-" + drop(text, getComputedStyle(el4).fontFamily) + "em";
+    el4.appendChild(ink);
+  }
+  function centerLetters(root3) {
+    const run = () => [].forEach.call(root3.querySelectorAll(SEL), fix);
+    new MutationObserver(run).observe(root3, { childList: true, subtree: true });
+    run();
+  }
+
   // ../js/puzzles/core.js
   var $2 = (id) => document.getElementById(id);
   var root = $2("puz");
@@ -5802,6 +5826,7 @@
   var promptEl = $2("prompt");
   var pipsEl = $2("pips");
   var fxCv = $2("puzfx");
+  centerLetters(stageEl);
   var rnd5 = (n) => Math.floor(Math.random() * n);
   var pick3 = (a) => a[rnd5(a.length)];
   var sleep4 = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -6358,27 +6383,25 @@
       for (let i = 0; i < 6; i++) r(Math.round(G.pop.x + Math.cos(i) * k * 0.7), Math.round(G.pop.y + Math.sin(i) * k * 0.7 - k * 0.3), 1, 1, "#f4ffb0");
     }
   }
-  var LETTERS = { M: ["10001", "11011", "10101", "10001", "10001"], A: ["010", "101", "111", "101", "101"], Z: ["111", "001", "010", "100", "111"], E: ["111", "100", "110", "100", "111"] };
-  function drawMazeSigns(camX, camY) {
+  function drawMazeGlow(camX, camY) {
     const L = G.level, r = R(K), sun = L.sunny;
     L.hotspots.forEach((h) => {
       if (h.games.indexOf("maze") < 0 || G.ls.hs[h.id]) return;
-      const x = Math.round(h.cx - camX), y = Math.round(Math.max(21, h.hit[1] - camY - 30) + Math.sin(G.t / 10) * 2);
-      if (x < -30 || x > VW + 30 || h.hit[1] - camY > H || h.hit[1] + h.hit[3] - camY < 0) return;
-      const edge = sun ? "#d6287a" : "#ffd25a", face2 = sun ? "#ffffff" : "#1c1030", ink = sun ? "#8a1f58" : "#ffe9a8";
-      glow(K, x, y + 11, 30 + Math.sin(G.t / 8) * 4, sun ? "rgba(255,200,60,0.55)" : "rgba(255,210,90,0.45)");
-      r(x - 23, y, 46, 24, edge);
-      r(x - 21, y + 2, 42, 20, face2);
-      r(x - 3, y + 24, 6, 2, edge);
-      r(x - 2, y + 26, 4, 2, edge);
-      r(x - 1, y + 28, 2, 2, edge);
-      let lx = x - 17;
-      "MAZE".split("").forEach((ch) => {
-        LETTERS[ch].forEach((row, j) => {
-          for (let n = 0; n < row.length; n++) if (row[n] === "1") r(lx + n * 2, y + 7 + j * 2, 2, 2, ink);
-        });
-        lx += LETTERS[ch][0].length * 2 + 2;
-      });
+      const x = Math.round(h.cx - camX), y = Math.round(h.hit[1] + h.hit[3] / 2 - camY), rad = Math.max(h.hit[2], h.hit[3]) / 2;
+      if (x < -40 || x > VW + 40 || y < -40 || y > H + 40) return;
+      const beat = Math.sin(G.t / 12);
+      glow(K, x, y, rad * 1.7 + beat * 5, sun ? "rgba(255,190,30," + (0.34 + beat * 0.08).toFixed(2) + ")" : "rgba(255,200,80," + (0.3 + beat * 0.08).toFixed(2) + ")");
+      const q2 = G.t % 70 / 70;
+      K.strokeStyle = "rgba(" + (sun ? "255,150,0," : "255,220,120,") + (0.8 * (1 - q2)).toFixed(2) + ")";
+      K.lineWidth = 2;
+      K.beginPath();
+      K.arc(x, y, rad * (0.8 + q2 * 0.7), 0, 7);
+      K.stroke();
+      for (let i = 0; i < 6; i++) {
+        const a = G.t / 40 + i * 1.05, sx = Math.round(x + Math.cos(a) * (rad + 6)), sy = Math.round(y + Math.sin(a) * (rad + 2)), n = (G.t >> 3) + i & 1 ? 2 : 1;
+        r(sx - n, sy, n * 2 + 1, 1, "#fff6c8");
+        r(sx, sy - n, 1, n * 2 + 1, "#fff6c8");
+      }
     });
   }
   function drawGuide(camX, camY) {
@@ -7088,7 +7111,7 @@
     K.restore();
     if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
     if (!L.sunny) shade();
-    drawMazeSigns(camX, camY);
+    drawMazeGlow(camX, camY);
     drawGuide(camX, camY);
     drawHud();
   }
@@ -7137,7 +7160,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "ad688ed58a";
+  var VERSION = "31918b2a7a";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

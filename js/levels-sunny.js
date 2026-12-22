@@ -46,7 +46,7 @@ const TXT = [
   {
     theme: 'sun-maze', name: 'Hedge Maze', item: 'Rose Compass',
     story: 'The hedge maze is tall and twisty. Starlight the Unicorn knows the way, if you can help find it. Find the pieces of the Rose Compass.',
-    intro: 'Neigh! Follow me! Look for the maze sign, and find the pieces of the Rose Compass.',
+    intro: 'Neigh! Follow me! Look for the glowing maze, and find the pieces of the Rose Compass.',
     egg: { id: 'horseshoe', clue: 'A lucky horseshoe was waiting in a dead end! Starlight says: a petal fell down the wishing well.' },
     games: { pendulum: ['stars', 'spell'], clock: ['maze', 'maze'], rope: ['wizard', 'stars'], gearbox: ['pattern', 'oddOneOut'] },
     mid: 'Starlight stamps a hoof: the flowers in the maze are pointing the way!',

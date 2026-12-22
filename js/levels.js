@@ -113,7 +113,7 @@ export const LEVELS = [
     id: 6, theme: 'dungeon', name: 'Dungeon', item: 'Moon Potion', w: 704, h: 288, start: { p: 't', x: 40 },
     story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
     egg: { id: 'bone', p: 'd', hit: [486, 232, 20, 22], cx: 496, clue: 'A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!', riddle: 6 },
-    intro: 'Down the well we go! Look for the maze sign, and find the pieces of the Moon Potion.',
+    intro: 'Down the well we go! Look for the glowing maze, and find the pieces of the Moon Potion.',
     platforms: [{ id: 't', x1: 10, x2: 200, y: 110 }, { id: 'd', x1: 230, x2: 650, y: 254 }, { id: 'v', x1: 650, x2: 692, y: 110 }],
     links: [
       { id: 'well', type: 'well', a: { p: 't', x: 200 }, b: { p: 'd', x: 230 }, auto: true },

@@ -5,9 +5,11 @@ import { MANOR } from './manor.js';
 import { kid } from '../save.js';
 import { sunny } from '../world.js';
 import { say, sfx, stopSay, duckMusic } from '../audio.js';
+import { centerLetters } from './center.js';
 
 const $ = id => document.getElementById(id);
 const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('pips'), fxCv = $('puzfx');
+centerLetters(stageEl);
 const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PRAISE = ['Wonderful!', 'You did it!', 'Hooray!', 'So smart!', 'Magnificent!', 'Spooktacular!', 'Hoo hoo, well done!'];
