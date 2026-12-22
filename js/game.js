@@ -55,7 +55,7 @@ function drawFireflies() {
   if (!G.ff.length) return;
   const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
   const fly1 = (x, y, i) => {
-    if (G.level.sunny) { const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y); r(px - w, py - 3, w, 4, c); r(px + 1, py - 3, w, 4, c); r(px - w + 1, py + 1, w - 1, 2, c); r(px + 1, py + 1, w - 1, 2, c); r(px, py - 3, 1, 6, '#4a2350'); r(px - 1, py - 4, 1, 1, '#4a2350'); r(px + 1, py - 4, 1, 1, '#4a2350'); return; }
+    if (G.level.sunny) { const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y); glow(K, px, py, 8, 'rgba(255,255,255,0.45)'); r(px - w, py - 3, w, 4, c); r(px + 1, py - 3, w, 4, c); r(px - w + 1, py + 1, w - 1, 2, c); r(px + 1, py + 1, w - 1, 2, c); r(px, py - 3, 1, 6, '#4a2350'); r(px - 1, py - 4, 1, 1, '#4a2350'); r(px + 1, py - 4, 1, 1, '#4a2350'); return; }
     const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2); glow(K, x, y, 6 + b * 2, 'rgba(220,255,120,' + (0.20 + b * 0.2).toFixed(2) + ')'); r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, '#f4ffb0'); r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); };
   G.ff.forEach(s => {
     if (all) fly1(G.x + Math.cos(t / 40 + s.i * 1.26) * 17, G.y - 18 + Math.sin(t / 27 + s.i * 1.9) * 13, s.i);
@@ -303,7 +303,7 @@ async function tryExit() {
   const L = G.level, ex = L.exit;
   if (!doorOpen()) {
     const nm = L.monster ? MON_NAME[L.monster.type] : 'guard';
-    const t = pieces(L.id) < slots() ? 'The way is closed. Find the glowing things to make the ' + L.item + ', or play the ' + nm + ' for a quick pass with one star.' : 'Say hello to the ' + nm + ' first.';
+    const t = pieces(L.id) < slots() ? 'The way is closed. Find the glowing things to make the ' + L.item + ', or ' + (L.sunny ? 'say hello to the ' : 'play the ') + nm + ' for a quick pass with one star.' : 'Say hello to the ' + nm + ' first.';
     toast(t, 4500); say(t, { rate: 0.8 }); G.goal = null; G.steps = []; return;
   }
   G.goal = null; G.steps = []; input.left = input.right = false;
@@ -405,7 +405,7 @@ function drawHud() {
   r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
   for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? (light ? '#f0a400' : '#ffd25a') : light ? '#e8c8da' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
   if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
-  if (G.ff.length) { const fx = 4 + hw + ((wk().eggs || {})[G.level.id] ? 20 : 4), n = Object.keys(G.ls.ff).length; r(fx, 4, 39, 14, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n && !G.level.sunny) glow(K, fx + 6 + i * 7, 11, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 10, 3, 3, i < n ? (G.level.sunny ? WINGS[i] : '#f4ffb0') : G.level.sunny ? '#e8c8da' : '#3a3054'); } }
+  if (G.ff.length) { const fx = 4, n = Object.keys(G.ls.ff).length; r(fx, 20, 39, 11, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n && !G.level.sunny) glow(K, fx + 6 + i * 7, 25, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 24, 3, 3, i < n ? (G.level.sunny ? WINGS[i] : '#f4ffb0') : G.level.sunny ? '#e8c8da' : '#3a3054'); } }
   G.fly.forEach(f => {
     const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;

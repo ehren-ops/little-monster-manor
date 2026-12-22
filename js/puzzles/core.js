@@ -88,7 +88,7 @@ let fitQ = 0;
 function fitStage() {
   const kids = [...stageEl.children]; if (!kids.length) return;
   let z = 1; const apply = () => kids.forEach(k => { k.style.zoom = z < 1 ? z.toFixed(2) : ''; });
-  const fits = () => { const r = stageEl.getBoundingClientRect(); return kids.every(k => { const b = k.getBoundingClientRect(); return b.top >= r.top - 1 && b.bottom <= r.bottom + 1 && b.left >= r.left - 1 && b.right <= r.right + 1; }); };
+  const fits = () => { const r = stageEl.getBoundingClientRect(); return kids.every(k => { const b = k.getBoundingClientRect(); return b.top >= r.top - 1 && b.bottom <= r.bottom - 6 && b.left >= r.left - 1 && b.right <= r.right + 1; }); };
   apply(); for (let i = 0; i < 24 && !fits(); i++) { z -= 0.04; apply(); }
   stageEl.dataset.zoom = z.toFixed(2);
 }

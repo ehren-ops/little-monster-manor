@@ -255,7 +255,8 @@ export function drawDynamic(K, level, st) {
     const [hx, hy, hw, hh] = h.hit, x0 = hx + 4.5, y0 = hy + 4.5, x1 = hx + hw - 4.5, y1 = hy + hh - 4.5, c = 6;
     K.beginPath(); [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => { K.moveTo(px, py + dy * c); K.lineTo(px, py); K.lineTo(px + dx * c, py); }); K.stroke();
     const sp = Math.floor(t / 9) % 4; const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
-    r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, sun ? '#d6287a' : '#fff3b0'); r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, sun ? '#d6287a' : '#fff3b0');
+    const spark = (x, y) => { if (!sun) { r(x, y, 1, 1, '#fff3b0'); return; } r(x - 2, y, 5, 1, '#ffffff'); r(x, y - 2, 1, 5, '#ffffff'); r(x, y, 1, 1, '#f0a400'); };
+    spark(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0); spark(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0);
   });
   // ladders: a gentle pulse on the rungs so children see they can climb
   level.links.forEach(lk => {

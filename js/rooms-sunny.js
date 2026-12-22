@@ -82,8 +82,33 @@ const TH = {
 function sky(K, w, h) { const g = K.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#7ecbff'); g.addColorStop(1, '#e8f7ff'); K.fillStyle = g; K.fillRect(0, 0, w, h); }
 function stripes(r, w, h, a, b) { r(0, 0, w, h, a); for (let x = 6; x < w; x += 24) r(x, 0, 10, h, b); }
 function band(r, p, th) { const w = p.x2 - p.x1 + 6, x = p.x1 - 3; r(x, p.y - 1, w, 11, th.slab); r(x, p.y - 1, w, 2, th.trim); r(x, p.y + 9, w, 2, 'rgba(90,40,80,0.22)'); for (let xx = x + 4; xx < x + w - 4; xx += 16) r(xx + 1, p.y + 3, 2, 3, 'rgba(255,255,255,0.45)'); }
-function hills(K, w, base) { for (let x = 20; x < w + 60; x += 90) disc(K, x, base + 26, 48, '#b8ec9a'); for (let x = 65; x < w + 60; x += 90) disc(K, x, base + 34, 46, '#9fe08a'); }
+function hills(K, w, base) {
+  for (let x = 30, i = 0; x < w + 90; x += 118, i++) disc(K, x, base + 44 + (i % 3) * 7, 62 + (i % 2) * 14, '#c4f0a6');
+  for (let x = 96, i = 0; x < w + 90; x += 134, i++) disc(K, x, base + 58 + (i % 2) * 8, 54 + (i % 3) * 9, '#a4e28c');
+  const r = R(K); for (let x = 52, i = 0; x < w; x += 97, i++) { const y = base + 8 + (i * 11) % 18; r(x, y + 6, 2, 7, '#8a5a34'); disc(K, x + 1, y + 3, 6, '#6fc85a'); disc(K, x + 3, y + 1, 3, '#8fdc7a'); }
+}
 
+// A swag of little flags, to break up wide walls.
+function bunting(r, x, y, w) { for (let i = 0; i * 9 < w; i++) { const px = x + i * 9, py = y + Math.round(Math.sin(i * 9 / w * Math.PI) * 9), c = PETALS[i % 5]; r(px, py, 9, 1, '#c89a8a'); r(px + 1, py + 1, 6, 2, c); r(px + 2, py + 3, 4, 2, c); r(px + 3, py + 5, 2, 2, c); } }
+function topiary(K, r, x, base, tall) { r(x - 1, base - 14, 3, 14, '#a86a3a'); r(x - 7, base - 2, 15, 6, '#e8845a'); disc(K, x, base - 20, 10, '#2f8f36'); disc(K, x - 2, base - 22, 6, '#46a844'); if (tall) { disc(K, x, base - 34, 7, '#2f8f36'); disc(K, x - 1, base - 36, 4, '#46a844'); } flower(r, x + 2, base - 22, PETALS[x % 5]); }
+// Rows of clipped hedge with gaps, so the whole tower reads as a maze.
+function hedgeRows(r, w, h) {
+  for (let y = 116, j = 0; y < h - 6; y += 34, j++) {
+    for (let x = -30 + (j * 41) % 60, i = 0; x < w; x += 92, i++) {
+      const len = 46 + ((i * 29 + j * 17) % 30); r(x, y, len, 9, '#46a03c'); r(x, y, len, 3, '#72c65c'); r(x, y + 9, len, 2, 'rgba(20,80,20,0.25)');
+      if ((i + j) % 2) { r(x + len - 9, y - 18, 9, 18, '#46a03c'); r(x + len - 9, y - 18, 9, 3, '#72c65c'); }
+      if ((i * 3 + j) % 4 === 0) flower(r, x + 8, y + 2, '#ffffff', '#ffd25a');
+    }
+  }
+}
+// The cave under the wishing well: rock layers, hanging and standing crystals.
+function cave(K, r, x0, x1, y0, h) {
+  r(x0, y0, x1 - x0, h - y0, '#7a68b0'); r(x0, y0 + 34, x1 - x0, 46, '#8674bc'); r(x0, y0 + 80, x1 - x0, h - y0 - 80, '#6a58a0');
+  for (let x = x0, i = 0; x < x1; x += 22, i++) { const d = 8 + (i * 13) % 18; r(x, y0, 22, 4 + (i % 3) * 3, '#5a4888'); for (let k = 0; k < d; k += 2) r(x + 8 + k / 4, y0 + 4 + k, Math.max(1, 8 - k / 2 | 0), 2, '#5a4888'); }
+  const gem = (x, y, c, hi, s) => { r(x, y - 8 * s, 5, 8 * s, c); r(x + 1, y - 8 * s - 3, 3, 3, c); r(x + 1, y - 8 * s, 1, 6 * s, hi); r(x + 6, y - 5 * s, 4, 5 * s, c); r(x + 7, y - 5 * s - 2, 2, 2, c); };
+  for (let x = x0 + 26, i = 0; x < x1 - 20; x += 62, i++) gem(x, h - 34, ['#ff9ac8', '#8fe6ff', '#ffe27a'][i % 3], '#ffffff', 1 + (i % 2));
+  for (let x = x0 + 14, i = 0; x < x1; x += 37, i++) { r(x, y0 + 40 + (i * 23) % 60, 2, 2, '#e8dcff'); r(x + 17, y0 + 24 + (i * 31) % 80, 1, 1, '#ffffff'); }
+}
 function link(r, K, lk, A, B) {
   const ax = lk.a.x, ay = A.y, bx = lk.b.x, by = B.y;
   if (lk.type === 'ladder') { const top = Math.min(ay, by), bot = Math.max(ay, by); r(ax - 7, top, 3, bot - top, '#ffffff'); r(ax + 5, top, 3, bot - top, '#ffffff'); r(ax - 4, top, 1, bot - top, '#d8c0a8'); r(ax + 8, top, 1, bot - top, '#d8c0a8'); for (let y = top + 5; y < bot; y += 8) r(ax - 7, y, 15, 2, '#ff8ac0'); }
@@ -101,30 +126,37 @@ export function buildSunny(level) {
     for (let x = 20; x < w; x += 46) flower(r, x, 111 + (x % 92 ? 3 : 0), '#ffffff', '#ffd25a'); // the trail of petals
   } else if (t === 'sun-library') {
     stripes(r, w, 101, '#c8f0dc', '#baeacf'); r(0, 96, w, 6, '#ffffff'); r(0, 101, w, 43, '#d8a870'); for (let x = 0; x < w; x += 20) r(x, 110, 1, 34, '#b88850'); r(0, 108, w, 2, '#ffffff');
+    for (let x = 6; x < w; x += 118) bunting(r, x, 8, 100);
     level.platforms.filter(q => q.id !== 'f').forEach(q => band(r, q, th));
   } else if (t === 'sun-stair') {
     stripes(r, w, h, '#ffdbe6', '#ffd0de'); for (let y = 40; y < h; y += 72) { r(0, y, w, 3, '#ffffff'); }
+    for (let x = 6, i = 0; x < w; x += 118, i++) { bunting(r, x, 4, 100); bunting(r, x + 40, 148, 100); }
+    for (let x = 22, i = 0; x < w; x += 58, i++) for (const y of [26, 132, 218, 268]) flower(r, x + (y % 3) * 9, y + (i % 2) * 8, '#ffffff', '#ffc4da');
     level.platforms.forEach(p => band(r, p, th));
   } else if (t === 'sun-pond') {
     sky(K, w, h); cloud(K, 40, 24, 1); cloud(K, 300, 18, 1.2); cloud(K, 540, 28, 0.9); hills(K, w, 70);
     r(0, 108, w, 36, '#5ac0ee'); for (let y = 114; y < 144; y += 8) for (let x = (y % 16); x < w; x += 34) r(x, y, 10, 1, '#c8efff');
+    for (let x = 2; x < w; x += 47) { const y = 130 + (x % 3) * 4; disc(K, x + 8, y, 7, '#3fa85a'); r(x + 8, y - 1, 8, 2, '#5ac0ee'); if (x % 2) flower(r, x + 4, y - 4, '#ffffff', '#ffd25a'); r(x + 26, 112, 1, 12, '#3f9a4a'); r(x + 25, 110, 3, 5, '#a86a3a'); }
     level.platforms.forEach(p => { r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, '#6fd06a'); r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, '#a8ec8a'); r(p.x1 - 3, p.y + 12, p.x2 - p.x1 + 6, 133 - p.y, '#c8884a'); for (let x = p.x1 + 8; x < p.x2 - 4; x += 26) flower(r, x, p.y + 5, PETALS[(x / 26 | 0) % 5]); });
-    for (let x = 222; x < w; x += 170) { disc(K, x, 128, 8, '#3fa85a'); flower(r, x - 2, 122, '#ff8ac0'); }
   } else if (t === 'sun-maze') {
     sky(K, w, h); cloud(K, 80, 30, 1); cloud(K, 420, 20, 1.1); cloud(K, 250, 14, 0.8);
     for (let x = 0; x < w; x += 16) { disc(K, x + 8, 96 + (x % 32 ? 0 : 6), 12, '#6fc85a'); } r(0, 98, w, h - 98, '#5ab84a');
-    for (let y = 106; y < h; y += 14) for (let x = ((y / 14 | 0) % 2 ? 13 : 0); x < w; x += 27) r(x, y, 6, 4, '#53ae43');
+    hedgeRows(r, w, h);
+    topiary(K, r, 214, 254, true); topiary(K, r, 486, 182, true); topiary(K, r, 196, 110, false); topiary(K, r, 600, 254, true); topiary(K, r, 410, 254, false);
+    r(327, 174, 6, 8, '#2f8a3a');
     level.platforms.forEach(p => band(r, p, th));
   } else if (t === 'sun-grotto') {
-    r(0, 0, w, h, '#b8e4ec'); for (let y = 0; y < h; y += 16) for (let x = ((y / 16) % 2 ? 14 : 0) - 28; x < w; x += 28) { disc(K, x + 14, y + 8, 11, ((x + y) >> 3) % 5 === 0 ? '#c8d8f8' : '#a8dae6'); }
-    r(0, 0, 214, 124, '#8fd4ff'); cloud(K, 30, 30, 1); cloud(K, 120, 20, 0.8); hills(K, 214, 74); r(214, 0, w - 214, 100, 'rgba(184,228,236,0)');
-    r(0, 108, 214, 20, '#6fd06a'); r(0, 108, 214, 2, '#a8ec8a'); r(0, 126, 214, h - 126, '#c8884a');
+    sky(K, w, 130); cloud(K, 30, 30, 1); cloud(K, 320, 22, 0.9); cloud(K, 560, 34, 1); hills(K, w, 62);
+    r(0, 108, w, 36, '#6fd06a'); r(0, 108, w, 2, '#a8ec8a'); for (let x = 16; x < w - 70; x += 34) flower(r, x, 112 + (x % 3) * 2, PETALS[x % 5]);
+    r(0, 126, w, h - 126, '#c8884a'); for (let x = 8; x < w; x += 29) { r(x, 134 + (x % 5) * 3, 4, 3, '#a86a3a'); }
+    cave(K, r, 214, w, 138, h); r(0, 138, 214, h - 138, '#c8884a'); for (let y = 150; y < h; y += 22) for (let x = (y % 44 ? 12 : 30); x < 190; x += 46) r(x, y, 7, 4, '#a86a3a');
     r(200, 106, 30, 160, '#4a3a6a'); r(198, 106, 2, 150, '#ffffff'); r(230, 106, 2, 150, '#ffffff');
+    r(634, 108, 34, 34, '#5a4888'); r(634, 108, 2, 34, '#ffffff'); r(666, 108, 2, 34, '#ffffff'); // the gap the vine grows up through
     level.platforms.filter(p => p.id !== 't').forEach(p => band(r, p, th));
-    for (let x = 250; x < w - 60; x += 74) { r(x, 120, 6, 12, '#ff9ac8'); r(x + 2, 115, 2, 5, '#ff9ac8'); r(x + 8, 124, 5, 8, '#8fe6ff'); }
   } else {
     sky(K, w, h); ['#ff8aa0', '#ffb86a', '#ffe47a', '#9fe08a', '#8fd4ff'].forEach((c, i) => { K.strokeStyle = c; K.lineWidth = 5; K.beginPath(); K.arc(w * 0.62, 150, 128 - i * 5, Math.PI, 0); K.stroke(); });
     cloud(K, 60, 30, 1.1); cloud(K, 420, 24, 1); cloud(K, 610, 46, 0.8);
+    for (let x = 100; x < w; x += 200) bunting(r, x, 14, 110);
     level.platforms.forEach(p => { r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, '#fdf0e0'); r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, '#ffd25a'); for (let x = p.x1 + 2; x < p.x2 - 4; x += 14) { r(x, p.y + 6, 6, 22, '#ffffff'); r(x + 6, p.y + 6, 1, 22, '#d8c0a8'); } r(p.x1 - 3, p.y + 28, p.x2 - p.x1 + 6, 4, '#ff9ac0'); });
   }
   level.links.forEach(lk => link(r, K, lk, pl(lk.a.p), pl(lk.b.p)));
@@ -138,9 +170,8 @@ export function buildSunny(level) {
 export function critters(K, t, x0, x1, y0) {
   const r = R(K);
   for (let i = 0, x = x0; x < x1; x += 190, i++) {
-    const kind = i % 3, cx = x + 70 + Math.sin(t / 130 + i * 2) * 46, cy = y0 + 22 + (i % 2) * 14 + Math.sin(t / 34 + i) * 6, f = Math.floor(t / 10 + i) % 2;
-    if (kind === 0) { const c = PETALS[i % 5], s = f ? 2 : 3; r(cx - s, cy - 2, s, 4, c); r(cx + 1, cy - 2, s, 4, c); r(cx, cy - 2, 1, 5, '#6a3a6a'); }
-    else if (kind === 1) { r(cx - 3, cy, 7, 4, '#4aa8f0'); r(cx + 3, cy - 2, 3, 3, '#4aa8f0'); r(cx + 6, cy - 1, 2, 1, '#ffb03a'); r(cx + 4, cy - 1, 1, 1, '#1a1028'); r(cx - 2, f ? cy - 3 : cy + 2, 3, 3, '#2a80c8'); }
+    const kind = 1 + i % 2, cx = x + 70 + Math.sin(t / 130 + i * 2) * 46, cy = y0 + 22 + (i % 2) * 14 + Math.sin(t / 34 + i) * 6, f = Math.floor(t / 10 + i) % 2;
+    if (kind === 1) { r(cx - 3, cy, 7, 4, '#4aa8f0'); r(cx + 3, cy - 2, 3, 3, '#4aa8f0'); r(cx + 6, cy - 1, 2, 1, '#ffb03a'); r(cx + 4, cy - 1, 1, 1, '#1a1028'); r(cx - 2, f ? cy - 3 : cy + 2, 3, 3, '#2a80c8'); }
     else { r(cx - 2, cy, 5, 4, '#ffd25a'); r(cx - 1, cy, 1, 4, '#3a2a2a'); r(cx + 1, cy, 1, 4, '#3a2a2a'); r(cx - 2, cy - (f ? 2 : 3), 2, 2, '#ffffff'); r(cx + 1, cy - (f ? 3 : 2), 2, 2, '#ffffff'); }
   }
 }

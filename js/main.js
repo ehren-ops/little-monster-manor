@@ -233,7 +233,7 @@ const endTap = ev => {
   const cv = $('endCv'), rc = cv.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
   const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
   const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
-  const star = sunny() ? 'sunbeam' : 'dracula', boxes = [[star, 'd', 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, 'm' + i, MX[i] - 16, 30 + up(m), 32, 40]), ...heroes().map((h, i) => [h, 'h' + i, 28 + i * 40 - 11, 70, 22, 32])];
+  const star = sunny() ? 'sunbeam' : 'dracula', boxes = [[star, 'd', 108, sunny() ? 23 : 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, 'm' + i, MX[i] - 16, 30 + up(m), 32, 40]), ...heroes().map((h, i) => [h, 'h' + i, 28 + i * 40 - 11, 70, 22, 32])];
   const hit = boxes.find(b => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
   if (!hit) return;
   const [id, key, bx, by, bw] = hit;
@@ -270,7 +270,7 @@ function onEnding(level) {
     r(0, 100, 256, 44, '#8fdc7a'); r(0, 100, 256, 2, '#c0f0a0'); for (let x = 4; x < 256; x += 17) r(x, 106 + (x % 34 ? 8 : 0), 3, 3, ['#ff7fb0', '#ffd25a', '#b992ff', '#ffffff'][x % 4]);
     heroes().forEach((h, i) => drawHero(E, 28 + i * 40, 74 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
     mons.forEach((m, i) => drawMon(E, m, MX[i], 31 + up(m) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
-    drawMon(E, 'sunbeam', 128, 10 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    drawMon(E, 'sunbeam', 128, 25 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
     for (let i = 0; i < 14; i++) r((i * 53 + Math.sin(t / 40 + i) * 12 + 256) % 256, (i * 41 + t * (0.3 + (i % 3) * 0.1)) % 144, 2, 2, ['#ff7fb0', '#ffffff', '#ffd25a'][i % 3]);
     if (all) { const rx = (t * 0.7) % 320 - 30, ry = 30 + Math.sin(t / 20) * 8; drawMon(E, 'unicorn', rx, ry, Math.floor(t / 8), {}); drawHero(E, rx - 6, ry - 8 + Math.round(Math.sin(t / 20) * 1), myHero(), 'cheer', Math.floor(t / 10), false); }
   };

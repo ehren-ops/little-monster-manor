@@ -162,3 +162,9 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Dark Manor has its own maze, on the map in the Dungeon: a stone crypt lit by the hero's lantern, with a friendly ghost, blinking eyes, bats, cobwebs and candy to pick up. Very hard adds a key.
 - Tap the scenery in either world and it answers: the cat blinks and meows, the armor clanks, portraits look about, candles flare, bats or butterflies fly out, and more.
 - The Sunny Kingdom has five butterflies to catch in each room.
+
+### Update: Sunny Kingdom cleanup
+- Readable big numbers and letters on the daylight puzzle cards, pale progress stars that no longer look already won, and a bright party plate.
+- More scenery: bunting in the tall rooms, a real hedge maze and topiary in the garden, a crystal cave under the wishing well, rolling hills and lily pads.
+- Butterflies are now the only butterflies on screen, so the ones to catch are clear.
+- Daylight styling on the ending screen, and the butterfly and firefly counter moved under the key so the hint banner no longer covers it.
