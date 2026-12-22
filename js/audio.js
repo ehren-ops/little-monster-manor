@@ -120,6 +120,8 @@ const MON_SND = {
   twinkle() { [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * .09, .45, .045)); },
   sunbeam() { [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * .14, .7, .07)); }
 };
+sfx.noise = (at, d, v, freq) => noise(at, d, v, 'bandpass', freq);
+sfx.slide = (pts, d, v, at) => glide(at || 0, d, pts, 'triangle', v);
 sfx.mon = t => { try { if (MON_SND[t]) MON_SND[t](); } catch (e) { /* sound is optional */ } };
 const TRACKS = {
   lullaby: {

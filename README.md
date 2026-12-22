@@ -157,3 +157,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - After a few quiet seconds, an arrow shows where to go next (both worlds).
 - Walking is a little faster.
 - The ending has friends in a back row and heroes in front, so everyone is easy to tap.
+
+### Update: crypt maze, tap reactions and butterflies
+- Dark Manor has its own maze, on the map in the Dungeon: a stone crypt lit by the hero's lantern, with a friendly ghost, blinking eyes, bats, cobwebs and candy to pick up. Very hard adds a key.
+- Tap the scenery in either world and it answers: the cat blinks and meows, the armor clanks, portraits look about, candles flare, bats or butterflies fly out, and more.
+- The Sunny Kingdom has five butterflies to catch in each room.

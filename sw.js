@@ -30,6 +30,7 @@ const FILES = [
   "./js/puzzles/manor.js",
   "./js/puzzles/maze.js",
   "./js/puzzles/sparkle.js",
+  "./js/reactions.js",
   "./js/render.js",
   "./js/rooms-sunny.js",
   "./js/rooms.js",

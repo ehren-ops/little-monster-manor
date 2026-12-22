@@ -9,6 +9,7 @@ import { kid, levelState, pieces, save } from './save.js';
 import { LEVELS } from './levels.js';
 import { SUNNY } from './levels-sunny.js';
 import { sunny, wk } from './world.js';
+import { react, drawReactions } from './reactions.js';
 const rooms = () => sunny() ? SUNNY : LEVELS;
 
 const $ = id => document.getElementById(id);
@@ -29,7 +30,7 @@ function setup() {
   setInterval(() => { if (G && !G.busy) persist(); }, 3000);
   K.imageSmoothingEnabled = false;
 }
-// Five fireflies per Manor room, spread along the floors. Catching them is extra fun, never required.
+// Five fireflies (Manor) or butterflies (Sunny Kingdom) per room, spread along the floors. Catching them is extra fun, never required.
 function fireflySpots(L) {
   const total = L.platforms.reduce((n, p) => n + p.x2 - p.x1, 0), out = [];
   for (let i = 0; i < 5; i++) {
@@ -39,19 +40,23 @@ function fireflySpots(L) {
   return out;
 }
 const NUM = ['One', 'Two', 'Three', 'Four', 'Five'];
+const WINGS = ['#ff5aa0', '#f0a400', '#8a5ae0', '#2a90e0', '#ff7a3a'];
 function catchFireflies() {
   if (!G.ff.length || G.trav) return;
   G.ff.forEach(s => {
     if (G.ls.ff[s.i] || s.p !== G.p || Math.abs(G.x - s.x) > 9) return;
     G.ls.ff[s.i] = 1; const n = Object.keys(G.ls.ff).length; sfx.ping(n * 2 + 2); G.pop = { x: s.x, y: s.y, t: 0 }; save();
-    if (n === 5) { toast('You caught all five fireflies! They will light your way.', 5000); say('Five! You caught all the fireflies!', { rate: 0.85 }); G.cheer = 50; }
+    const what = G.level.sunny ? 'butterflies' : 'fireflies';
+    if (n === 5) { toast('You caught all five ' + what + '! ' + (G.level.sunny ? 'They will flutter along with you.' : 'They will light your way.'), 5000); say('Five! You caught all the ' + what + '!', { rate: 0.85 }); G.cheer = 50; }
     else say(NUM[n - 1] + '!', { rate: 0.9, cancel: false });
   });
 }
 function drawFireflies() {
   if (!G.ff.length) return;
   const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
-  const fly1 = (x, y, i) => { const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2); glow(K, x, y, 6 + b * 2, 'rgba(220,255,120,' + (0.20 + b * 0.2).toFixed(2) + ')'); r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, '#f4ffb0'); r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); };
+  const fly1 = (x, y, i) => {
+    if (G.level.sunny) { const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y); r(px - w, py - 3, w, 4, c); r(px + 1, py - 3, w, 4, c); r(px - w + 1, py + 1, w - 1, 2, c); r(px + 1, py + 1, w - 1, 2, c); r(px, py - 3, 1, 6, '#4a2350'); r(px - 1, py - 4, 1, 1, '#4a2350'); r(px + 1, py - 4, 1, 1, '#4a2350'); return; }
+    const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2); glow(K, x, y, 6 + b * 2, 'rgba(220,255,120,' + (0.20 + b * 0.2).toFixed(2) + ')'); r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, '#f4ffb0'); r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); };
   G.ff.forEach(s => {
     if (all) fly1(G.x + Math.cos(t / 40 + s.i * 1.26) * 17, G.y - 18 + Math.sin(t / 27 + s.i * 1.9) * 13, s.i);
     else if (!G.ls.ff[s.i]) fly1(s.x + Math.sin(t / 37 + s.i * 3) * 4, s.y + Math.sin(t / 23 + s.i) * 4, s.i);
@@ -86,7 +91,7 @@ export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   const level = rooms().find(l => l.id === id), ls = levelState(id), k = wk();
   bg = buildRoom(level);
-  G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, ff: level.sunny ? [] : fireflySpots(level) };
+  G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
   ls.ff = ls.ff || {};
   const sv = k.x != null && !ls.done && k.p && level.platforms.find(p => p.id === k.p);
   if (sv) { G.p = k.p; G.x = Math.min(Math.max(k.x, plat(k.p).x1), plat(k.p).x2); }
@@ -203,6 +208,9 @@ function onTap(e) {
       if (from) { G.goal = { kind: 'climb', x: (from > 0 ? lk.a : lk.b).x, p: G.p }; G.steps = [{ link: lk, dir: from }]; return; }
     }
   }
+  // scenery answers back
+  const fx = react(L, lx, ly);
+  if (fx) { if (!G.fx.some(f => f.d === fx.d)) G.fx.push(fx); return; }
   // tapping the floor walks there (on the platform whose floor is nearest the tap)
   let best = null, bd = 1e9;
   for (const p of L.platforms) { const d = Math.abs(ly - p.y + 20); if (lx >= p.x1 - 10 && lx <= p.x2 + 10 && d < bd && d < 70) { bd = d; best = p; } }
@@ -396,8 +404,8 @@ function drawHud() {
   const r = R(K); const hw = 16 + slots() * 9, light = G.level.sunny; r(4, 4, hw, 14, light ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 17, hw, 1, '#c89a3a');
   r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
   for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? (light ? '#f0a400' : '#ffd25a') : light ? '#e8c8da' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
-  if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
-  if (G.ff.length) { const fx = 4 + hw + ((wk().eggs || {})[G.level.id] ? 20 : 4), n = Object.keys(G.ls.ff).length; r(fx, 4, 39, 14, 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n) glow(K, fx + 6 + i * 7, 11, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 10, 3, 3, i < n ? '#f4ffb0' : '#3a3054'); } }
+  if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
+  if (G.ff.length) { const fx = 4 + hw + ((wk().eggs || {})[G.level.id] ? 20 : 4), n = Object.keys(G.ls.ff).length; r(fx, 4, 39, 14, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n && !G.level.sunny) glow(K, fx + 6 + i * 7, 11, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 10, 3, 3, i < n ? (G.level.sunny ? WINGS[i] : '#f4ffb0') : G.level.sunny ? '#e8c8da' : '#3a3054'); } }
   G.fly.forEach(f => {
     const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
@@ -411,6 +419,7 @@ function render() {
   K.drawImage(bg, camX, camY, VW, H, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);
   drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
+  G.fx = drawReactions(K, G.fx, L.sunny);
   drawMonster(); drawHeroLayer(); drawFireflies();
   K.restore();
   if (!L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);

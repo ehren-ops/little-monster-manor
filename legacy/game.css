@@ -354,6 +354,7 @@ body.sunny .herobtn b{color:#c02a72}
 body.sunny .seg button{background:#fdeef6;border-color:#e8a8c8;color:#4a2350}
 body.sunny .seg button.on{background:linear-gradient(#ffe38a,#e0a93a)}
 body.sunny #selBtns button.on{outline-color:#e0366f}
+.mazecv.crypt{box-shadow:0 0 0 5px #6e6690,0 0 0 8px #c89a3a,0 0 34px 8px rgba(120,90,200,.45)}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

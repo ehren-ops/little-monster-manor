@@ -124,7 +124,7 @@ export const LEVELS = [
       { id: 'cell', games: ['spell', 'wizard'], p: 'd', hit: [266, 176, 48, 78], cx: 290, glow: [290, 216, 26] },
       { id: 'potions', games: ['basket', 'count'], p: 'd', hit: [348, 186, 44, 68], cx: 370, glow: [370, 222, 22] },
       { id: 'skulls', games: ['count', 'order'], p: 'd', hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
-      { id: 'map', games: ['give', 'add'], p: 'd', hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
+      { id: 'map', games: ['maze', 'maze'], p: 'd', hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
     ],
     monster: { type: 'skeleton', games: ['add', 'minus'], p: 'd', x: 624, y: 222, blockX: 604, dir: 'right', patrol: [330, 632] },
     exit: { kind: 'vine', p: 'd', cx: 650, hit: [630, 110, 40, 144], x: 650, link: 'vine' }

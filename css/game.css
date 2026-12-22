@@ -372,3 +372,4 @@ body.sunny .herobtn b{color:#c02a72}
 body.sunny .seg button{background:#fdeef6;border-color:#e8a8c8;color:#4a2350}
 body.sunny .seg button.on{background:linear-gradient(#ffe38a,#e0a93a)}
 body.sunny #selBtns button.on{outline-color:#e0366f}
+.mazecv.crypt{box-shadow:0 0 0 5px #6e6690,0 0 0 8px #c89a3a,0 0 34px 8px rgba(120,90,200,.45)}
