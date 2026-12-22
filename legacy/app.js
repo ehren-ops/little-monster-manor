@@ -4015,8 +4015,8 @@
     try {
       const vs = speechSynthesis.getVoices();
       voice = vs.find((v) => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) || vs.find((v) => /^en/i.test(v.lang)) || null;
-      const bright = [/Samantha/i, /Karen/i, /Jenny|Aria|Ava|Allison/i, /Google US English|Zira/i, /Moira|Tessa|Kate|Serena|Female/i];
-      cheery = bright.reduce((found, re) => found || vs.find((v) => /^en/i.test(v.lang) && re.test(v.name)), null) || voice;
+      const local = vs.filter((v) => /^en/i.test(v.lang) && v.localService !== false);
+      cheery = [/Kate|Serena|Stephanie/i, /Moira/i, /Karen/i, /Tessa|Fiona|Martha/i, /Samantha/i, /Jenny|Aria|Ava|Allison|Zira|Female/i].reduce((found, re) => found || local.find((v) => re.test(v.name)), null) || voice;
     } catch (e) {
     }
   }
@@ -4042,12 +4042,12 @@
         setTimeout(() => {
           try {
             speechSynthesis.resume();
-            const happy = prefs.world === "sunny", v = happy ? cheery : voice;
+            const v = prefs.world === "sunny" ? cheery : voice;
             const u = new SpeechSynthesisUtterance(text);
             if (v) u.voice = v;
             u.lang = v && v.lang || "en-US";
-            u.rate = (o.rate || 0.85) * (happy ? 1.1 : 1);
-            u.pitch = happy ? 1.3 : 1;
+            u.rate = o.rate || 0.85;
+            u.pitch = 1;
             u.volume = 1;
             let started = false;
             u.onstart = () => {
@@ -7160,7 +7160,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "31918b2a7a";
+  var VERSION = "26441b1260";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

@@ -210,9 +210,11 @@ function pickVoice() {
     voice = vs.find(v => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) ||
       vs.find(v => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) ||
       vs.find(v => /^en/i.test(v.lang)) || null;
-    // the Sunny Kingdom has its own bright storyteller
-    const bright = [/Samantha/i, /Karen/i, /Jenny|Aria|Ava|Allison/i, /Google US English|Zira/i, /Moira|Tessa|Kate|Serena|Female/i];
-    cheery = bright.reduce((found, re) => found || vs.find(v => /^en/i.test(v.lang) && re.test(v.name)), null) || voice;
+    // The Sunny Kingdom has its own storyteller: a woman with a little lilt, using voices stored on the device
+    // (voices fetched over the internet start late and stutter).
+    const local = vs.filter(v => /^en/i.test(v.lang) && v.localService !== false);
+    cheery = [/Kate|Serena|Stephanie/i, /Moira/i, /Karen/i, /Tessa|Fiona|Martha/i, /Samantha/i, /Jenny|Aria|Ava|Allison|Zira|Female/i]
+      .reduce((found, re) => found || local.find(v => re.test(v.name)), null) || voice;
   } catch (e) { /* no speech */ }
 }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* no speech */ }
@@ -229,9 +231,9 @@ export function say(text, o) {
       setTimeout(() => {
         try {
           speechSynthesis.resume();
-          const happy = prefs.world === 'sunny', v = happy ? cheery : voice; // the voice follows the world
+          const v = prefs.world === 'sunny' ? cheery : voice; // the voice follows the world
           const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US';
-          u.rate = (o.rate || 0.85) * (happy ? 1.1 : 1); u.pitch = happy ? 1.3 : 1.0; u.volume = 1;
+          u.rate = o.rate || 0.85; u.pitch = 1.0; u.volume = 1; // same pace and pitch in both worlds: altering them sounds robotic
           let started = false;
           u.onstart = () => { started = true; }; u.onend = fin; u.onerror = fin;
           setTimeout(() => { if (!started) fin(); }, 1100);
