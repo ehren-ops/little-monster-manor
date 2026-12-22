@@ -1,5 +1,7 @@
 // Heroes and monsters, ported from reference/mockup.js (chibi, ghost, bat).
 import { R, spr } from './render.js';
+import { sunChibi, SUN_HEROES, SUN_NAMES, SUN_MON, SUN_WIDE } from './sprites-sunny.js';
+export { SUN_HEROES };
 
 export const CP = {
   vp: { s: '#f2e0e6', ss: '#d6bfcb', h: '#2a1638', hh: '#5a3a7a', o: '#b0183a', os: '#7a0f28', i: '#c8213a' },
@@ -9,7 +11,7 @@ export const CP = {
   wa: { s: '#f2cfae', ss: '#d6ae8c', h: '#d8d8e8', hh: '#ffffff', o: '#233b8a', os: '#182a63', i: '#4a8ae0' }
 };
 export const HEROES = ['vp', 'wi', 'gh', 'co', 'fr', 'wa'];
-export const HERO_NAMES = { vp: 'Vampire Princess', wi: 'Little Witch', gh: 'Ghost Girl', co: 'Little Count', fr: 'Frankie', wa: 'Boy Warlock' };
+export const HERO_NAMES = { vp: 'Vampire Princess', wi: 'Little Witch', gh: 'Ghost Girl', co: 'Little Count', fr: 'Frankie', wa: 'Boy Warlock', ...SUN_NAMES };
 
 export function ghost(r, x, y, f, pose = {}) {
   y += f % 2; const g = '#eef2ff', gs = '#c9d2f2';
@@ -24,6 +26,7 @@ export function ghost(r, x, y, f, pose = {}) {
 
 export function chibi(r, x, y, t, f = 0, pose = {}) {
   if (t === 'gh') return ghost(r, x, y + 2, f, pose);
+  if (SUN_HEROES.includes(t)) return sunChibi(r, x, y, t, f, pose);
   const ls = pose.ls || 0, rs = pose.rs || 0, ll = pose.ll || 0, rl = pose.rl || 0, al = pose.al || 0, ar = pose.ar || 0;
   const p = CP[t];
   if (t === 'co') { r(x - 2, y + 13, 22, 15, '#14101c'); r(x - 1, y + 14, 20, 12, '#8a0f24'); }
@@ -75,7 +78,7 @@ export function drawHero(K, cx, top, t, kind, frame, flip) {
   K.save();
   if (flip) { K.translate(cx * 2, 0); K.scale(-1, 1); }
   const gf = t === 'gh' ? Math.floor(frame / (kind === 'idle' ? 1 : 1)) : frame;
-  spr(K, rr => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose));
+  spr(K, rr => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose), SUN_HEROES.includes(t) ? '#4a2a4a' : undefined);
   K.restore();
 }
 // Big friendly bat monster (2x). wave = faster flap.
@@ -130,10 +133,10 @@ const MON = {
 };
 export function drawMon(K, type, cx, y, f, opt = {}) {
   if (type === 'bat') return drawBatBig(K, cx, y, f);
-  const fn = MON[type]; if (!fn) return;
-  const wide = type === 'dracula' ? 20 : 16;
+  const fn = MON[type] || SUN_MON[type]; if (!fn) return;
+  const wide = type === 'dracula' ? 20 : SUN_WIDE[type] || 16;
   K.save(); K.translate(cx - wide, y); if (opt.flip) { K.translate(wide * 2, 0); K.scale(-1, 1); } K.scale(2, 2);
-  spr(K, rr => fn(rr, 0, 0, f, opt.shades), '#0c0712', 2);
+  spr(K, rr => fn(rr, 0, 0, f, opt.shades), SUN_MON[type] ? '#4a2a4a' : '#0c0712', 2);
   K.restore();
 }
 export { R };

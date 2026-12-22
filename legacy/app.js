@@ -173,6 +173,357 @@
     }
   }
 
+  // ../js/sprites-sunny.js
+  var SUN_HEROES = ["ro", "lu", "cl", "so", "br", "sp"];
+  var SUN_NAMES = { ro: "Princess Rosie", lu: "Fairy Lumi", cl: "Clover the Bunny", so: "Prince Sol", br: "Bruno the Bear", sp: "Sprout the Elf" };
+  var SP = {
+    ro: { s: "#ffd9bd", ss: "#efb796", h: "#8a4a22", hh: "#c47a3a", o: "#ff7fb0", os: "#e05a92", i: "#3a8a5a", leg: "#ffd9bd", shoe: "#d8417a" },
+    lu: { s: "#c98a62", ss: "#a86c48", h: "#8a5ae0", hh: "#b992ff", o: "#5fd8b8", os: "#38b294", i: "#7a4ad0", leg: "#c98a62", shoe: "#8a5ae0" },
+    cl: { s: "#fbf6ee", ss: "#ddd2c4", h: "#fbf6ee", hh: "#ffffff", o: "#ffc83d", os: "#e0a41e", i: "#c04a7a", leg: "#fbf6ee", shoe: "#ddd2c4" },
+    so: { s: "#f6c9a0", ss: "#dca87e", h: "#ffcf3a", hh: "#ffe894", o: "#3f8ce8", os: "#2a6cc0", i: "#2a5aa0", leg: "#f4f0ff", shoe: "#7a4424" },
+    br: { s: "#b0733e", ss: "#8f5a2c", h: "#b0733e", hh: "#cf9258", o: "#ff7a5a", os: "#d85a3c", i: "#3a2412", leg: "#8f5a2c", shoe: "#6a3f1c" },
+    sp: { s: "#f2cfa6", ss: "#d4ab80", h: "#c8501e", hh: "#ee7a3a", o: "#4fbf4a", os: "#35933a", i: "#2a7a3a", leg: "#7a5a30", shoe: "#2f7a34" }
+  };
+  function sunChibi(r, x, y, t, f = 0, pose = {}) {
+    const p = SP[t], ls = pose.ls || 0, rs = pose.rs || 0, ll = pose.ll || 0, rl = pose.rl || 0, al = pose.al || 0, ar = pose.ar || 0;
+    const animal = t === "cl" || t === "br";
+    if (t === "lu") {
+      const w = f % 2;
+      r(x - 5, y + 11 + w, 7, 8, "#dff4ff");
+      r(x + 16, y + 11 + w, 7, 8, "#dff4ff");
+      r(x - 4, y + 18 + w, 5, 5, "#bfe6ff");
+      r(x + 17, y + 18 + w, 5, 5, "#bfe6ff");
+      r(x - 3, y + 13 + w, 2, 2, "#ff9ac8");
+      r(x + 19, y + 13 + w, 2, 2, "#ff9ac8");
+    }
+    if (t === "ro") {
+      r(x, y + 3, 2, 17, p.h);
+      r(x + 16, y + 3, 2, 17, p.h);
+      r(x + 1, y + 18, 2, 2, p.h);
+      r(x + 15, y + 18, 2, 2, p.h);
+    }
+    for (let i = 0; i < 4; i++) {
+      r(x + 6 + ls, y + 21 + i - ll, 2, 1, p.leg);
+      r(x + 10 + rs, y + 21 + i - rl, 2, 1, p.leg);
+    }
+    r(x + 5 + ls, y + 25 - ll, 4, 2, p.shoe);
+    r(x + 10 + rs, y + 25 - rl, 4, 2, p.shoe);
+    r(x + 5, y + 14, 8, 7, p.o);
+    r(x + 11, y + 14, 2, 7, p.os);
+    if (!pose.up) {
+      r(x + 3, y + 15 + al, 2, 5, p.o);
+      r(x + 13, y + 15 + ar, 2, 5, p.os);
+      r(x + 3, y + 20 + al, 2, 1, p.s);
+      r(x + 13, y + 20 + ar, 2, 1, p.s);
+    }
+    if (t === "ro" || t === "cl") {
+      r(x + 3, y + 18, 12, 3, p.o);
+      r(x + 2, y + 21, 14, 2, p.o);
+      r(x + 12, y + 18, 3, 5, p.os);
+      r(x + 2, y + 22, 14, 1, "#fff");
+    }
+    if (t === "ro") {
+      r(x + 8, y + 16, 2, 2, "#ffe14a");
+      r(x + 5, y + 19, 1, 1, "#fff");
+      r(x + 12, y + 20, 1, 1, "#fff");
+    }
+    if (t === "lu") {
+      r(x + 3, y + 19, 12, 3, p.o);
+      r(x + 4, y + 22, 2, 1, p.o);
+      r(x + 8, y + 22, 2, 1, p.o);
+      r(x + 12, y + 22, 2, 1, p.os);
+      r(x + 6, y + 14, 6, 1, "#ffe14a");
+      r(x + 17, y + 8, 1, 14, "#c89a3a");
+      r(x + 16, y + 5, 3, 3, "#ffe14a");
+      r(x + 17, y + 4, 1, 5, "#fff3b0");
+    }
+    if (t === "cl") {
+      r(x + 7, y + 16, 4, 3, "#fff");
+      r(x + 8, y + 17, 2, 1, "#3fb86a");
+    }
+    if (t === "so") {
+      r(x + 6, y + 14, 6, 7, p.o);
+      r(x + 5, y + 18, 8, 1, "#c89a3a");
+      r(x + 8, y + 14, 2, 4, "#e0364f");
+      r(x + 4, y + 14, 2, 3, "#ffe14a");
+      r(x + 12, y + 14, 2, 3, "#ffe14a");
+    }
+    if (t === "br") {
+      r(x + 6, y + 16, 6, 4, "#ffd9a0");
+      r(x + 8, y + 15, 2, 1, "#fff");
+    }
+    if (t === "sp") {
+      r(x + 4, y + 20, 10, 2, p.o);
+      r(x + 5, y + 22, 2, 1, p.o);
+      r(x + 11, y + 22, 2, 1, p.o);
+      r(x + 5, y + 18, 8, 1, "#7a5a30");
+      r(x + 8, y + 18, 2, 1, "#ffe14a");
+    }
+    if (pose.up) {
+      r(x - 1, y + 14, 5, 2, p.o);
+      r(x - 2, y + 5, 2, 11, p.o);
+      r(x - 2, y + 3, 2, 2, p.s);
+      r(x + 14, y + 14, 5, 2, p.os);
+      r(x + 18, y + 5, 2, 11, p.os);
+      r(x + 18, y + 3, 2, 2, p.s);
+    }
+    r(x + 4, y, 10, 1, p.s);
+    r(x + 2, y + 1, 14, 1, p.s);
+    r(x + 1, y + 2, 16, 10, p.s);
+    r(x + 2, y + 12, 14, 1, p.s);
+    r(x + 4, y + 13, 10, 1, p.ss);
+    r(x + 15, y + 3, 2, 9, p.ss);
+    if (!animal) {
+      r(x + 3, y - 1, 12, 1, p.h);
+      r(x + 1, y, 16, 4, p.h);
+      r(x + 4, y, 4, 1, p.hh);
+      r(x + 9, y + 1, 3, 1, p.hh);
+      r(x + 1, y + 4, 3, 2, p.h);
+      r(x + 6, y + 4, 2, 1, p.h);
+      r(x + 10, y + 4, 3, 1, p.h);
+      r(x + 15, y + 4, 2, 3, p.h);
+    }
+    if (t === "cl") {
+      const tw = f % 2;
+      r(x + 3, y - 11 + tw, 4, 13, p.s);
+      r(x + 11, y - 11, 4, 12, p.s);
+      r(x + 4, y - 9 + tw, 2, 8, "#ffb0c8");
+      r(x + 12, y - 9, 2, 8, "#ffb0c8");
+      r(x + 3, y - 2, 4, 3, p.s);
+      r(x + 1, y - 1, 3, 2, "#ff7fb0");
+    }
+    if (t === "br") {
+      r(x + 1, y - 3, 5, 5, p.h);
+      r(x + 12, y - 3, 5, 5, p.h);
+      r(x + 2, y - 2, 3, 3, "#ffd9a0");
+      r(x + 13, y - 2, 3, 3, "#ffd9a0");
+      r(x + 3, y, 12, 1, p.h);
+      r(x + 5, y + 8, 8, 5, "#ffd9a0");
+    }
+    r(x + 4, y + 6, 3, 4, "#2a1a30");
+    r(x + 11, y + 6, 3, 4, "#2a1a30");
+    r(x + 4, y + 8, 3, 2, p.i);
+    r(x + 11, y + 8, 3, 2, p.i);
+    r(x + 4, y + 6, 1, 1, "#fff");
+    r(x + 11, y + 6, 1, 1, "#fff");
+    r(x + 2, y + 10, 2, 1, "#ff8fa8");
+    r(x + 14, y + 10, 2, 1, "#ff8fa8");
+    if (t === "br") {
+      r(x + 8, y + 9, 2, 2, "#3a2412");
+      r(x + 8, y + 12, 2, 1, "#7a3a2a");
+    } else if (t === "cl") {
+      r(x + 8, y + 10, 2, 1, "#ff7fa0");
+      r(x + 8, y + 11, 2, 1, "#6a2236");
+      r(x + 8, y + 12, 2, 1, "#fff");
+    } else r(x + 8, y + 11, 2, 1, "#a0364a");
+    if (t === "ro") {
+      r(x + 5, y - 3, 8, 2, "#ffd25a");
+      r(x + 5, y - 5, 2, 2, "#ffd25a");
+      r(x + 8, y - 6, 2, 3, "#ffd25a");
+      r(x + 11, y - 5, 2, 2, "#ffd25a");
+      r(x + 8, y - 3, 2, 1, "#e0366f");
+    }
+    if (t === "lu") {
+      r(x - 1, y - 1, 4, 5, p.h);
+      r(x + 15, y - 1, 4, 5, p.h);
+      r(x + 6, y - 2, 2, 2, "#ff9ac8");
+      r(x + 10, y - 2, 2, 2, "#ffe14a");
+    }
+    if (t === "so") {
+      r(x + 3, y + 1, 12, 1, "#c89a3a");
+      r(x + 8, y - 1, 2, 2, "#ffe14a");
+      r(x + 8, y + 1, 2, 1, "#e0364f");
+      r(x + 1, y + 4, 2, 4, p.h);
+    }
+    if (t === "sp") {
+      r(x - 2, y + 6, 3, 3, p.s);
+      r(x + 17, y + 6, 3, 3, p.ss);
+      r(x + 2, y - 2, 14, 3, p.o);
+      r(x + 5, y - 6, 9, 4, p.o);
+      r(x + 8, y - 9, 5, 3, p.os);
+      r(x + 11, y - 11, 3, 2, p.os);
+      r(x + 13, y - 12, 4, 2, "#9fe070");
+      r(x + 2, y, 14, 1, p.os);
+    }
+  }
+  var SUN_MON = {
+    flora(r, x, y, f) {
+      const o = f % 2 ? 1 : 0, a = "#ff8ac0", b = "#ffd25a", c = "#7fd0ff";
+      r(x + o, y + 1, 7 - o, 8, a);
+      r(x + 9, y + 1, 7 - o, 8, a);
+      r(x + 1 + o, y + 9, 6 - o, 6, c);
+      r(x + 9, y + 9, 6 - o, 6, c);
+      r(x + 2 + o, y + 3, 3, 3, b);
+      r(x + 11 - o, y + 3, 3, 3, b);
+      r(x + 3, y + 11, 2, 2, "#fff");
+      r(x + 11, y + 11, 2, 2, "#fff");
+      r(x + 7, y + 4, 2, 12, "#6a3a8a");
+      r(x + 6, y + 2, 4, 4, "#8a52b0");
+      r(x + 5, y - 1, 1, 3, "#6a3a8a");
+      r(x + 10, y - 1, 1, 3, "#6a3a8a");
+      r(x + 4, y - 2, 2, 2, b);
+      r(x + 10, y - 2, 2, 2, b);
+      r(x + 6, y + 3, 1, 1, "#fff");
+      r(x + 9, y + 3, 1, 1, "#fff");
+      r(x + 7, y + 5, 2, 1, "#ffd0e4");
+    },
+    chirp(r, x, y, f) {
+      const b = "#4aa8f0", bs = "#2a80c8", w = f % 2;
+      r(x + 4, y + 2, 9, 3, b);
+      r(x + 3, y + 4, 11, 11, b);
+      r(x + 12, y + 5, 2, 9, bs);
+      r(x + 5, y + 10, 7, 5, "#eaf6ff");
+      r(x + 7, y, 3, 3, b);
+      r(x + 9, y - 1, 2, 2, b);
+      r(x + 4, y + 5, 4, 4, "#fff");
+      r(x + 9, y + 5, 4, 4, "#fff");
+      r(x + 5, y + 6, 2, 2, "#1a1028");
+      r(x + 10, y + 6, 2, 2, "#1a1028");
+      r(x + 3, y + 4, 5, 1, "#c89a3a");
+      r(x + 9, y + 4, 5, 1, "#c89a3a");
+      r(x + 3, y + 9, 5, 1, "#c89a3a");
+      r(x + 9, y + 9, 5, 1, "#c89a3a");
+      r(x + 3, y + 5, 1, 4, "#c89a3a");
+      r(x + 13, y + 5, 1, 4, "#c89a3a");
+      r(x + 8, y + 6, 1, 1, "#c89a3a");
+      r(x + 7, y + 9, 3, 2, "#ffb03a");
+      r(x + 8, y + 11, 1, 1, "#ffb03a");
+      r(x + 1, y + 8 + w * 2, 3, 5, bs);
+      r(x + 13, y + 8 + w * 2, 3, 5, bs);
+      r(x + 5, y + 15, 2, 2, "#ffb03a");
+      r(x + 10, y + 15, 2, 2, "#ffb03a");
+    },
+    ladybug(r, x, y, f) {
+      const b = f % 2;
+      r(x + 4, y + 7, 9, 2, "#e8384a");
+      r(x + 2, y + 9, 13, 8, "#e8384a");
+      r(x + 3, y + 17, 11, 1, "#b82436");
+      r(x + 8, y + 7, 1, 11, "#241424");
+      r(x + 4, y + 10, 2, 2, "#241424");
+      r(x + 11, y + 10, 2, 2, "#241424");
+      r(x + 5, y + 14, 2, 2, "#241424");
+      r(x + 11, y + 14, 2, 2, "#241424");
+      r(x + 3, y + 9, 2, 1, "#ff8a92");
+      r(x + 5, y + 2, 7, 6, "#2c1c34");
+      r(x + 6, y + 4, 2, 2, "#fff");
+      r(x + 10, y + 4, 2, 2, "#fff");
+      r(x + 7, y + 7, 3, 1, "#ff9ac0");
+      r(x + 6, y, 5, 2, "#ffd25a");
+      r(x + 8, y - 2, 1, 2, "#ffd25a");
+      r(x + 4, y + 1 - b, 1, 2, "#2c1c34");
+      r(x + 12, y + 1 - b, 1, 2, "#2c1c34");
+      r(x + 3, y + 18, 3, 2, "#241424");
+      r(x + 11, y + 18, 3, 2, "#241424");
+      r(x + 15, y + 8 - b, 1, 10, "#c0c6dc");
+      r(x + 14, y + 17 - b, 3, 1, "#c89a3a");
+    },
+    swan(r, x, y, f) {
+      const w = "#ffffff", ws = "#d6e4f4", b = f % 2;
+      r(x + 1, y + 11, 13, 7, w);
+      r(x + 3, y + 18, 10, 1, ws);
+      r(x, y + 9, 3, 4, w);
+      r(x + 3, y + 10 - b, 8, 5, ws);
+      r(x + 4, y + 10 - b, 6, 3, w);
+      r(x + 11, y + 4, 3, 9, w);
+      r(x + 10, y + 1, 5, 5, w);
+      r(x + 15, y + 4, 3, 2, "#ff9a2a");
+      r(x + 13, y + 2, 1, 2, "#1a1028");
+      r(x + 12, y + 5, 1, 1, "#ff9ac0");
+      r(x + 10, y - 1, 4, 2, "#ff8ac0");
+      r(x + 11, y - 2, 2, 1, "#ffd25a");
+      r(x - 1, y + 19, 6, 1, "#8fd8ff");
+      r(x + 9, y + 19, 7, 1, "#8fd8ff");
+    },
+    unicorn(r, x, y, f) {
+      const w = "#ffffff", ws = "#dccdf2", b = f % 2;
+      r(x + 1, y + 9, 11, 7, w);
+      r(x + 2, y + 15, 10, 1, ws);
+      r(x + 9, y + 4, 4, 8, w);
+      r(x + 9, y + 2, 7, 6, w);
+      r(x + 14, y + 5, 3, 4, w);
+      r(x + 14, y + 8, 3, 1, ws);
+      r(x + 12, y - 4, 2, 6, "#ffd25a");
+      r(x + 13, y - 6, 1, 2, "#ffd25a");
+      r(x + 9, y, 2, 3, w);
+      r(x + 12, y + 4, 2, 2, "#3a2a6a");
+      r(x + 12, y + 4, 1, 1, "#fff");
+      r(x + 14, y + 7, 1, 1, "#ff9ac0");
+      r(x + 7, y + 2, 3, 3, "#ff8ac0");
+      r(x + 6, y + 5, 3, 3, "#ffd25a");
+      r(x + 6, y + 8, 3, 3, "#6fd8b8");
+      r(x, y + 9 + b, 2, 3, "#ff8ac0");
+      r(x - 1, y + 12 + b, 2, 3, "#b992ff");
+      r(x, y + 15 + b, 2, 2, "#7fd0ff");
+      r(x + 2, y + 16, 2, 4, w);
+      r(x + 5, y + 16, 2, 4 - b, ws);
+      r(x + 8, y + 16, 2, 4 - b, ws);
+      r(x + 10, y + 16, 2, 4, w);
+      r(x + 2, y + 20, 2, 1, "#ffd25a");
+      r(x + 10, y + 20, 2, 1, "#ffd25a");
+    },
+    twinkle(r, x, y, f) {
+      const a = "#8fe6ff", b = "#4ab8e8", c = "#e8fbff";
+      r(x + 7, y, 2, 2, a);
+      r(x + 5, y + 2, 6, 2, a);
+      r(x + 3, y + 4, 10, 2, a);
+      r(x + 2, y + 6, 12, 4, a);
+      r(x + 3, y + 10, 10, 3, b);
+      r(x + 5, y + 13, 6, 2, b);
+      r(x + 7, y + 15, 2, 2, b);
+      r(x + 4, y + 4, 2, 2, c);
+      r(x + 6, y + 2, 2, 2, c);
+      r(x + 5, y + 7, 2, 3, "#1a2a4a");
+      r(x + 9, y + 7, 2, 3, "#1a2a4a");
+      r(x + 5, y + 7, 1, 1, "#fff");
+      r(x + 9, y + 7, 1, 1, "#fff");
+      r(x + 4, y + 10, 2, 1, "#ff9ac0");
+      r(x + 10, y + 10, 2, 1, "#ff9ac0");
+      r(x + 7, y + 11, 2, 1, "#1a2a4a");
+      const w = f % 2 ? 0 : 2;
+      r(x - 1, y + 5 + w, 3, 4, "#ffd0ec");
+      r(x + 14, y + 5 + w, 3, 4, "#ffd0ec");
+      if (f % 4 < 2) {
+        r(x, y + 1, 1, 3, "#fff");
+        r(x - 1, y + 2, 3, 1, "#fff");
+      } else {
+        r(x + 15, y + 13, 1, 3, "#fff");
+        r(x + 14, y + 14, 3, 1, "#fff");
+      }
+    },
+    sunbeam(r, x, y, f, crown) {
+      const b = f % 2;
+      r(x + 3, y + 2, 14, 12, "#ffc83d");
+      r(x + 2, y + 8, 3, 10, "#ffc83d");
+      r(x + 15, y + 8, 3, 10, "#e8a81e");
+      r(x + 5, y + 3, 10, 9, "#ffd9bd");
+      r(x + 5, y + 2, 10, 2, "#ffc83d");
+      r(x + 6, y + 6, 3, 2, "#3a2a5a");
+      r(x + 11, y + 6, 3, 2, "#3a2a5a");
+      r(x + 6, y + 6, 1, 1, "#fff");
+      r(x + 11, y + 6, 1, 1, "#fff");
+      r(x + 5, y + 9, 2, 1, "#ff8fa8");
+      r(x + 13, y + 9, 2, 1, "#ff8fa8");
+      r(x + 8, y + 10, 4, 1, "#c0455a");
+      r(x + 7, y + 12, 6, 4, "#ff9a5a");
+      r(x + 5, y + 15, 10, 4, "#ffb46a");
+      r(x + 3, y + 18, 14, 5, "#ffcf80");
+      r(x + 3, y + 22, 14, 1, "#fff");
+      r(x + 9, y + 13, 2, 2, "#fff");
+      r(x + 5, y + 12 + b, 2, 5, "#ffd9bd");
+      r(x + 13, y + 12 - b, 2, 5, "#ffd9bd");
+      r(x + 9, y + 18, 2, 4, "#ff8ac0");
+      r(x + 8, y + 19, 4, 2, "#ff8ac0");
+      if (crown) {
+        r(x + 5, y - 1, 10, 3, "#ffe14a");
+        r(x + 5, y - 4, 2, 3, "#ffe14a");
+        r(x + 9, y - 5, 2, 4, "#ffe14a");
+        r(x + 13, y - 4, 2, 3, "#ffe14a");
+        r(x + 9, y, 2, 2, "#e0366f");
+      }
+    }
+  };
+  var SUN_WIDE = { sunbeam: 20 };
+
   // ../js/sprites.js
   var CP = {
     vp: { s: "#f2e0e6", ss: "#d6bfcb", h: "#2a1638", hh: "#5a3a7a", o: "#b0183a", os: "#7a0f28", i: "#c8213a" },
@@ -182,7 +533,7 @@
     wa: { s: "#f2cfae", ss: "#d6ae8c", h: "#d8d8e8", hh: "#ffffff", o: "#233b8a", os: "#182a63", i: "#4a8ae0" }
   };
   var HEROES = ["vp", "wi", "gh", "co", "fr", "wa"];
-  var HERO_NAMES = { vp: "Vampire Princess", wi: "Little Witch", gh: "Ghost Girl", co: "Little Count", fr: "Frankie", wa: "Boy Warlock" };
+  var HERO_NAMES = { vp: "Vampire Princess", wi: "Little Witch", gh: "Ghost Girl", co: "Little Count", fr: "Frankie", wa: "Boy Warlock", ...SUN_NAMES };
   function ghost(r, x, y, f, pose = {}) {
     y += f % 2;
     const g = "#eef2ff", gs = "#c9d2f2";
@@ -214,6 +565,7 @@
   }
   function chibi(r, x, y, t, f = 0, pose = {}) {
     if (t === "gh") return ghost(r, x, y + 2, f, pose);
+    if (SUN_HEROES.includes(t)) return sunChibi(r, x, y, t, f, pose);
     const ls = pose.ls || 0, rs = pose.rs || 0, ll = pose.ll || 0, rl = pose.rl || 0, al = pose.al || 0, ar = pose.ar || 0;
     const p = CP[t];
     if (t === "co") {
@@ -383,7 +735,7 @@
       K2.scale(-1, 1);
     }
     const gf = t === "gh" ? Math.floor(frame / (kind === "idle" ? 1 : 1)) : frame;
-    spr(K2, (rr) => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose));
+    spr(K2, (rr) => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose), SUN_HEROES.includes(t) ? "#4a2a4a" : void 0);
     K2.restore();
   }
   function drawBatBig(K2, cx, y, f) {
@@ -532,9 +884,9 @@
   };
   function drawMon(K2, type, cx, y, f, opt = {}) {
     if (type === "bat") return drawBatBig(K2, cx, y, f);
-    const fn = MON[type];
+    const fn = MON[type] || SUN_MON[type];
     if (!fn) return;
-    const wide = type === "dracula" ? 20 : 16;
+    const wide = type === "dracula" ? 20 : SUN_WIDE[type] || 16;
     K2.save();
     K2.translate(cx - wide, y);
     if (opt.flip) {
@@ -542,9 +894,1178 @@
       K2.scale(-1, 1);
     }
     K2.scale(2, 2);
-    spr(K2, (rr) => fn(rr, 0, 0, f, opt.shades), "#0c0712", 2);
+    spr(K2, (rr) => fn(rr, 0, 0, f, opt.shades), SUN_MON[type] ? "#4a2a4a" : "#0c0712", 2);
     K2.restore();
   }
+
+  // ../js/rooms-sunny.js
+  var disc = (K2, x, y, rad, c) => {
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.arc(x, y, rad, 0, 7);
+    K2.fill();
+  };
+  var flower = (r, x, y, c, mid) => {
+    r(x + 1, y, 2, 1, c);
+    r(x, y + 1, 4, 2, c);
+    r(x + 1, y + 3, 2, 1, c);
+    r(x + 1, y + 1, 2, 2, mid || "#ffe14a");
+  };
+  var PETALS = ["#ff7fb0", "#ffd25a", "#b992ff", "#ff9a5a", "#7fd0ff"];
+  var bunch = (r, x, y, n) => {
+    for (let i = 0; i < n; i++) {
+      const fx = x + i % 4 * 5 + (i > 3 ? 2 : 0), fy = y + Math.floor(i / 4) * 4 + i % 2 * 2;
+      r(fx + 1, fy + 4, 1, 5, "#3f9a4a");
+      flower(r, fx, fy, PETALS[i % 5]);
+    }
+  };
+  var vase = (r, x, y, c) => {
+    r(x + 2, y, 10, 3, c);
+    r(x + 3, y + 3, 8, 2, c);
+    r(x + 1, y + 5, 12, 9, c);
+    r(x + 3, y + 14, 8, 2, c);
+    r(x + 3, y + 7, 2, 5, "rgba(255,255,255,0.55)");
+  };
+  var cloud = (K2, x, y, s) => {
+    K2.fillStyle = "#ffffff";
+    [[0, 0, 7], [8, -4, 9], [18, -1, 8], [26, 1, 5]].forEach(([dx, dy, rr]) => {
+      K2.beginPath();
+      K2.arc(x + dx * s, y + dy * s, rr * s, 0, 7);
+      K2.fill();
+    });
+  };
+  var BOOKS = ["#ff7fb0", "#4aa8f0", "#ffc83d", "#8a62e0", "#3fbf7a", "#ff8a4a"];
+  function books(r, x, y, w, h, seed) {
+    for (let bx = x, j = 0; bx < x + w - 2; bx += 3, j++) {
+      const hh = h - 2 - (j + seed) % 3 * 2;
+      r(bx, y + h - hh, 2, hh, BOOKS[(j + seed) % 6]);
+    }
+  }
+  var balloon = (K2, r, x, y, c) => {
+    r(x, y + 7, 1, 12, "#9a8a9a");
+    disc(K2, x, y, 7, c);
+    r(x - 4, y - 4, 2, 3, "#fff");
+  };
+  var DRAW = {
+    banner(r, K2, d) {
+      const x = d.x;
+      r(x, 5, 22, 2, "#c89a3a");
+      r(x + 3, 7, 16, 44, "#ff8ac0");
+      r(x + 15, 7, 4, 44, "#e86aa4");
+      r(x + 3, 51, 6, 4, "#ff8ac0");
+      r(x + 13, 51, 6, 4, "#e86aa4");
+      r(x + 3, 8, 16, 1, "#ffd25a");
+      disc(K2, x + 11, 26, 6, "#ffd25a");
+      disc(K2, x + 11, 26, 3, "#fff3b0");
+    },
+    window(r, K2, d) {
+      const x = d.x, y = d.y == null ? 14 : d.y, h = d.h || 70, by = y + h;
+      K2.fillStyle = "rgba(255,240,150,0.28)";
+      K2.beginPath();
+      K2.moveTo(x, by);
+      K2.lineTo(x + 32, by);
+      K2.lineTo(x + 86, by + 46);
+      K2.lineTo(x + 30, by + 46);
+      K2.fill();
+      arch(r, x, y, 32, h, "#ffffff", 3);
+      const ah = arch(r, x, y, 32, h, "#8fd4ff", 0);
+      disc(K2, x + 22, y + ah - 8, 5, "#ffe14a");
+      cloud(K2, x + 6, y + ah + 8, 0.55);
+      r(x, by - 16, 32, 16, "#8fdc7a");
+      disc(K2, x + 8, by - 16, 6, "#8fdc7a");
+      [[5, 9], [15, 6], [25, 11]].forEach(([dx, dy], i) => flower(r, x + dx, by - dy, PETALS[i]));
+      r(x + 15, y + 2, 2, h - 2, "#ffffff");
+      r(x, y + ah + 12, 32, 2, "#ffffff");
+      r(x - 5, by, 42, 4, "#ffffff");
+      r(x - 5, by + 3, 42, 1, "#d8c0a8");
+    },
+    sconce(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x, y + 8, 4, 8, "#c89a3a");
+      r(x - 4, y + 2, 12, 7, "#ff9a5a");
+      r(x - 4, y + 2, 12, 2, "#ffb884");
+      flower(r, x - 4, y - 2, "#ff7fb0");
+      flower(r, x + 3, y - 3, "#b992ff");
+      flower(r, x, y - 5, "#ffd25a");
+    },
+    cat(r, K2, d) {
+      const x = d.x;
+      r(x, 19, 36, 46, "#e0a93a");
+      r(x + 2, 21, 32, 42, "#ffd25a");
+      r(x + 4, 23, 28, 38, "#bfe8ff");
+      r(x + 4, 48, 28, 13, "#9fe08a");
+      r(x + 11, 32, 14, 16, "#ffc83d");
+      r(x + 13, 34, 10, 10, "#ffd9bd");
+      r(x + 13, 33, 10, 2, "#ffc83d");
+      r(x + 15, 38, 2, 2, "#3a2a5a");
+      r(x + 20, 38, 2, 2, "#3a2a5a");
+      r(x + 16, 42, 4, 1, "#c0455a");
+      r(x + 12, 46, 12, 15, "#ff9a5a");
+      r(x + 13, 28, 10, 4, "#e0a93a");
+      r(x + 13, 26, 2, 3, "#e0a93a");
+      r(x + 17, 25, 2, 4, "#e0a93a");
+      r(x + 21, 26, 2, 3, "#e0a93a");
+      r(x + 17, 30, 2, 2, "#e0366f");
+      r(x + 14, 8, 8, 5, "#ff7fb0");
+      r(x + 17, 11, 2, 5, "#3f9a4a");
+      r(x + 11, 16, 14, 3, "#ffffff");
+    },
+    shelf(r, K2, d) {
+      const x = d.x;
+      r(x, 32, 34, 68, "#ffffff");
+      [36, 52, 68, 84].forEach((sy, si) => {
+        r(x + 2, sy, 30, 14, "#ffe9c8");
+        books(r, x + 3, sy, 30, 14, si);
+        r(x, sy + 14, 34, 2, "#e8d0b0");
+      });
+      vase(r, x + 10, 17, "#4aa8f0");
+      flower(r, x + 12, 12, "#ff7fb0");
+      flower(r, x + 19, 13, "#ffd25a");
+    },
+    candelabra(r, K2, d) {
+      const x = d.x;
+      r(x, 96, 26, 3, "#ffffff");
+      r(x + 3, 99, 3, 11, "#d8c0a8");
+      r(x + 20, 99, 3, 11, "#d8c0a8");
+      vase(r, x + 6, 80, "#ff8ac0");
+      bunch(r, x + 1, 58, 12);
+    },
+    armor(r, K2, d) {
+      const x = d.x;
+      r(x + 2, 98, 16, 3, "#ffffff");
+      r(x + 8, 60, 4, 38, "#c89a3a");
+      r(x + 3, 62, 14, 18, "#ff8ac0");
+      r(x + 1, 80, 18, 12, "#ff8ac0");
+      r(x, 92, 20, 3, "#fff");
+      r(x + 6, 62, 8, 3, "#fff");
+      r(x + 9, 68, 2, 2, "#ffe14a");
+      r(x + 9, 74, 2, 2, "#ffe14a");
+      r(x + 3, 50, 14, 4, "#ffd25a");
+      r(x + 6, 45, 8, 6, "#ffd25a");
+      r(x + 3, 52, 14, 1, "#e0366f");
+    },
+    door(r, K2, d) {
+      const x = d.x;
+      arch(r, x, 38, 30, 62, "#ffffff", 3);
+      arch(r, x, 38, 30, 62, "#ff9a8a", 0);
+      [x + 7, x + 14, x + 21].forEach((px) => r(px, 46, 1, 54, "#e87a70"));
+      r(x + 18, 70, 5, 5, "#ffd25a");
+      flower(r, x + 13, 56, "#ffffff");
+    },
+    lamp(r, K2, d) {
+      const x = d.x;
+      r(x + 2, 60, 3, 50, "#ffffff");
+      r(x - 3, 108, 13, 2, "#d8c0a8");
+      r(x - 4, 50, 15, 10, "#ffd25a");
+      r(x - 2, 46, 11, 4, "#ffd25a");
+      r(x - 4, 58, 15, 2, "#e0a93a");
+    },
+    bigshelf(r, K2, d) {
+      const x = d.x;
+      r(x, 22, 66, 86, "#ffffff");
+      r(x, 20, 66, 3, "#ff8ac0");
+      [28, 48, 68, 88].forEach((sy, i) => {
+        r(x + 3, sy, 60, 16, "#ffe9c8");
+        books(r, x + 4, sy, 58, 16, i * 2);
+        r(x + 2, sy + 16, 62, 2, "#e8d0b0");
+      });
+      r(x + 36, 49, 4, 2, "#e8eef8");
+      r(x + 30, 69, 3, 10, "#ffd25a");
+    },
+    globe(r, K2, d) {
+      const x = d.x;
+      r(x + 20, 100, 4, 8, "#c89a3a");
+      r(x + 12, 106, 20, 4, "#c89a3a");
+      disc(K2, x + 22, 82, 15, "#4aa8f0");
+      r(x + 16, 74, 8, 5, "#6fd06a");
+      r(x + 24, 84, 6, 8, "#6fd06a");
+      r(x + 14, 87, 5, 4, "#6fd06a");
+      r(x + 8, 79, 2, 8, "#c89a3a");
+      r(x + 34, 79, 2, 8, "#c89a3a");
+      r(x + 14, 72, 5, 2, "#fff");
+    },
+    loft(r, K2, d) {
+      const x = d.x, w = d.w, y = d.y;
+      r(x, y + 8, w, 5, "#ffffff");
+      r(x, y + 13, w, 1, "#d8c0a8");
+      r(x + 4, y + 14, 5, 110 - y - 14, "#ffffff");
+      r(x + w - 9, y + 14, 5, 110 - y - 14, "#ffffff");
+      for (let px = x + 12; px < x + w - 10; px += 20) flower(r, px, y + 15, PETALS[(px / 20 | 0) % 5]);
+    },
+    fireplace(r, K2, d) {
+      const x = d.x;
+      r(x, 74, 64, 36, "#ff9a8a");
+      r(x + 4, 70, 56, 5, "#ffffff");
+      r(x + 8, 84, 48, 26, "#6a3a3a");
+      r(x + 12, 104, 40, 5, "#8a5a34");
+      for (let i = 0; i < 3; i++) {
+        flower(r, x + 6 + i * 24, 66, PETALS[i]);
+      }
+    },
+    desk(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x, y - 14, 44, 4, "#ffffff");
+      r(x + 2, y - 10, 4, 10, "#d8c0a8");
+      r(x + 38, y - 10, 4, 10, "#d8c0a8");
+      r(x + 14, y - 22, 14, 8, "#fff8e8");
+      r(x + 17, y - 20, 8, 1, "#8a8a9a");
+      r(x + 17, y - 17, 6, 1, "#8a8a9a");
+      r(x + 27, y - 27, 2, 13, "#ff7fb0");
+      r(x + 26, y - 30, 4, 4, "#b992ff");
+      vase(r, x + 1, y - 29, "#7fd0ff");
+    },
+    shelfdoor(r, K2, d) {
+      const x = d.x;
+      r(x, 54, 28, 56, "#ffffff");
+      [58, 76, 94].forEach((sy, i) => {
+        r(x + 2, sy, 24, 14, "#ffe9c8");
+        books(r, x + 3, sy, 22, 14, i);
+      });
+      r(x + 22, 84, 3, 5, "#ffd25a");
+    },
+    portraits(r, K2, d) {
+      const x = d.x, y = d.y, cols = ["#bfe8ff", "#ffd6ec", "#d8f5c8"], who = ["#8a4a22", "#ffcf3a", "#b0733e"];
+      [0, 1, 2].forEach((i) => {
+        const px = x + i * 48;
+        r(px, y, 38, 46, "#e0a93a");
+        r(px + 3, y + 3, 32, 40, cols[i]);
+        r(px + 11, y + 10, 16, 8, who[i]);
+        r(px + 12, y + 14, 14, 13, i === 2 ? "#b0733e" : "#ffd9bd");
+        r(px + 14, y + 18, 3, 3, "#2a1a30");
+        r(px + 21, y + 18, 3, 3, "#2a1a30");
+        r(px + 16, y + 24, 6, 1, "#a0364a");
+        r(px + 9, y + 28, 20, 15, ["#ff7fb0", "#4aa8f0", "#ffc83d"][i]);
+      });
+    },
+    chandelier(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x + 34, y - 8, 2, 14, "#c89a3a");
+      r(x + 4, y + 6, 62, 4, "#ffd25a");
+      r(x + 10, y + 10, 50, 3, "#e0a93a");
+      r(x + 31, y + 10, 8, 14, "#ffd25a");
+      [x + 5, x + 21, x + 49, x + 63].forEach((cx, i) => {
+        flower(r, cx - 1, y, PETALS[i]);
+        r(cx, y + 4, 2, 3, "#3f9a4a");
+      });
+      [14, 26, 42, 54].forEach((dx) => {
+        r(x + dx, y + 13, 2, 4, "#bfe8ff");
+      });
+    },
+    tapestry(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x - 2, y - 2, 46, 3, "#c89a3a");
+      r(x, y, 42, 64, "#b992ff");
+      r(x + 3, y + 3, 36, 58, "#d8c4ff");
+      const rb = ["#ff6a8a", "#ffa84a", "#ffe14a", "#6fd06a", "#4aa8f0"];
+      rb.forEach((c, i) => {
+        K2.strokeStyle = c;
+        K2.lineWidth = 3;
+        K2.beginPath();
+        K2.arc(x + 21, y + 36, 17 - i * 3, Math.PI, 0);
+        K2.stroke();
+      });
+      cloud(K2, x + 6, y + 37, 0.4);
+      cloud(K2, x + 26, y + 37, 0.4);
+      r(x, y + 64, 8, 4, "#b992ff");
+      r(x + 17, y + 64, 8, 4, "#b992ff");
+      r(x + 34, y + 64, 8, 4, "#b992ff");
+    },
+    mirror(r, K2, d) {
+      const x = d.x, y = d.y;
+      K2.fillStyle = "#ffd25a";
+      K2.beginPath();
+      K2.ellipse(x + 18, y + 32, 20, 33, 0, 0, 7);
+      K2.fill();
+      K2.fillStyle = "#cfeeff";
+      K2.beginPath();
+      K2.ellipse(x + 18, y + 32, 16, 29, 0, 0, 7);
+      K2.fill();
+      K2.fillStyle = "rgba(255,255,255,0.85)";
+      K2.fillRect(x + 8, y + 12, 3, 18);
+      K2.fillRect(x + 12, y + 8, 2, 6);
+      flower(r, x + 16, y - 3, "#ff7fb0");
+    },
+    lantern(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x + 7, y - 20, 1, 20, "#c89a3a");
+      r(x + 2, y, 12, 3, "#ff8ac0");
+      r(x + 3, y + 3, 10, 12, "#fff3b0");
+      r(x + 3, y + 3, 1, 12, "#ff8ac0");
+      r(x + 12, y + 3, 1, 12, "#ff8ac0");
+      r(x + 2, y + 15, 12, 2, "#ff8ac0");
+    },
+    flags(r, K2, d) {
+      const x = d.x;
+      r(x, 26, 3, 84, "#ffffff");
+      r(x + 58, 26, 3, 84, "#ffffff");
+      for (let i = 0; i < 5; i++) {
+        const fx = x + 4 + i * 11, fy = 32 + Math.round(Math.sin(i / 4 * Math.PI) * 10), c = PETALS[i];
+        r(fx, fy, 1, 1, "#9a8a9a");
+        r(fx, fy, 10, 3, c);
+        r(fx + 1, fy + 3, 8, 3, c);
+        r(fx + 2, fy + 6, 6, 3, c);
+        r(fx + 4, fy + 9, 2, 3, c);
+      }
+      bunch(r, x - 4, 92, 4);
+      bunch(r, x + 48, 92, 4);
+    },
+    cannon(r, K2, d) {
+      const x = d.x;
+      r(x - 16, 88, 30, 12, "#c8884a");
+      r(x - 16, 88, 30, 3, "#e8a86a");
+      r(x - 13, 98, 6, 6, "#8a5a34");
+      r(x + 4, 98, 6, 6, "#8a5a34");
+      bunch(r, x - 14, 76, 8);
+      [[0, 0], [12, 0], [24, 0], [6, -9], [18, -9], [12, -18]].forEach(([dx, dy], i) => {
+        disc(K2, x + 20 + dx, 95 + dy, 6, PETALS[i % 5]);
+        r(x + 17 + dx, 92 + dy, 2, 2, "#fff");
+      });
+    },
+    vane(r, K2, d) {
+      const x = d.x;
+      r(x + 17, 40, 3, 70, "#ffffff");
+      r(x + 8, 36, 22, 14, "#ff8ac0");
+      r(x + 5, 40, 28, 6, "#ff8ac0");
+      r(x + 16, 40, 6, 6, "#3a2a4a");
+      r(x + 8, 34, 22, 3, "#ffd25a");
+      r(x + 14, 30, 10, 4, "#ffd25a");
+      r(x + 14, 100, 10, 10, "#d8c0a8");
+    },
+    nest(r, K2, d) {
+      const x = d.x;
+      r(x + 20, 30, 4, 70, "#a86a3a");
+      disc(K2, x + 22, 30, 18, "#5fc85a");
+      disc(K2, x + 10, 40, 11, "#6fd06a");
+      disc(K2, x + 35, 40, 11, "#4fb84a");
+      [[8, 22], [26, 18], [36, 36], [6, 40], [20, 34]].forEach(([dx, dy], i) => flower(r, x + dx, dy, PETALS[i]));
+      r(x + 2, 100, 40, 3, "#c8884a");
+    },
+    gapsign(r, K2, d) {
+      const x = d.x;
+      r(x + 6, 80, 2, 20, "#a86a3a");
+      r(x, 66, 14, 14, "#fff3b0");
+      r(x + 3, 70, 8, 2, "#e0366f");
+      r(x + 7, 68, 2, 6, "#e0366f");
+    },
+    pendulum(r, K2, d) {
+      const x = d.x;
+      r(x - 28, 152, 56, 8, "#ffffff");
+      r(x - 24, 160, 5, 94, "#ffffff");
+      r(x + 19, 160, 5, 94, "#ffffff");
+      for (let y = 168; y < 250; y += 18) {
+        flower(r, x - 24, y, PETALS[(y / 18 | 0) % 5]);
+        flower(r, x + 19, y + 8, PETALS[(y / 18 | 0 + 2) % 5]);
+      }
+    },
+    clockface(r, K2, d) {
+      const cx = d.x, cy = d.y + 2;
+      disc(K2, cx, cy, 36, "#2f8a3a");
+      disc(K2, cx, cy, 31, "#8fdc7a");
+      K2.strokeStyle = "#2f8a3a";
+      K2.lineWidth = 3;
+      [[0, 0, 22], [0, 0, 11]].forEach(([, , rr], i) => {
+        K2.beginPath();
+        K2.arc(cx, cy, rr, i * 2.2, i * 2.2 + 4.8);
+        K2.stroke();
+      });
+      K2.beginPath();
+      K2.moveTo(cx, cy - 31);
+      K2.lineTo(cx, cy - 22);
+      K2.moveTo(cx + 11, cy);
+      K2.lineTo(cx + 22, cy);
+      K2.stroke();
+      flower(r, cx - 2, cy - 2, "#ff7fb0");
+      flower(r, cx + 14, cy + 20, "#ffd25a");
+    },
+    bellrope(r, K2, d) {
+      const x = d.x;
+      r(x - 4, 96, 22, 14, "#ffd25a");
+      r(x, 100, 14, 10, "#e0a93a");
+      r(x + 5, 110, 4, 3, "#c89a3a");
+      r(x + 6, 113, 2, 50, "#3f9a4a");
+      for (let y = 118; y < 160; y += 9) r(x + 2 + y % 2 * 6, y, 4, 3, "#5fc85a");
+      flower(r, x + 4, 160, "#ff7fb0");
+      flower(r, x + 2, 167, "#b992ff");
+      flower(r, x + 7, 170, "#ffd25a");
+    },
+    gearbox(r, K2, d) {
+      const x = d.x;
+      r(x, 82, 44, 28, "#c8884a");
+      r(x, 82, 44, 3, "#e8a86a");
+      for (let i = 4; i < 44; i += 9) r(x + i, 86, 1, 22, "#a86a3a");
+      bunch(r, x + 3, 70, 8);
+      r(x + 18, 90, 8, 8, "#c0c6dc");
+      r(x + 20, 92, 4, 6, "#c8884a");
+    },
+    gearwall(r, K2, d) {
+      disc(K2, d.x, d.y, 24, "#4fb84a");
+      disc(K2, d.x - 14, d.y + 8, 14, "#5fc85a");
+      disc(K2, d.x + 16, d.y + 6, 13, "#3fa84a");
+      [[-14, -6], [6, -14], [12, 8], [-4, 10], [-20, 12]].forEach(([dx, dy], i) => flower(r, d.x + dx, d.y + dy, PETALS[i]));
+    },
+    liftdoor(r, K2, d) {
+      const x = d.x;
+      arch(r, x - 4, 50, 32, 60, "#2f8a3a", 2);
+      arch(r, x, 56, 24, 54, "#bfe8ff", 0);
+      for (let i = 0; i < 6; i++) r(x + 2 + i * 4, 76, 1, 34, "#ffffff");
+      r(x, 86, 24, 1, "#ffffff");
+      flower(r, x + 10, 50, "#ff7fb0");
+    },
+    torch(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x, y + 8, 4, 8, "#c89a3a");
+      r(x - 2, y + 4, 8, 5, "#ffffff");
+      r(x - 1, y - 2, 6, 7, "#8fe6ff");
+      r(x + 1, y - 5, 2, 3, "#8fe6ff");
+      r(x, y - 1, 2, 3, "#fff");
+    },
+    cell(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x - 2, y - 2, 50, 80, "#ffffff");
+      r(x + 2, y + 2, 42, 74, "#ffd6ec");
+      for (let i = 0; i < 8; i++) r(x + 4 + i * 5, y + 2, 2, 74, "#ffd25a");
+      r(x + 2, y + 20, 42, 2, "#ffd25a");
+      r(x + 2, y + 52, 42, 2, "#ffd25a");
+      r(x + 36, y + 36, 6, 8, "#ff7fb0");
+      r(x + 14, y + 62, 14, 10, "#4aa8f0");
+      r(x + 17, y + 56, 8, 7, "#4aa8f0");
+      r(x + 18, y + 58, 2, 2, "#fff");
+      r(x + 25, y + 59, 4, 2, "#ffb03a");
+    },
+    potions(r, K2, d) {
+      const x = d.x, y = d.y, cs = ["#ff7fb0", "#6fd06a", "#ffd25a", "#4aa8f0", "#b992ff"];
+      r(x, y, 44, 68, "#ffffff");
+      [y + 20, y + 42, y + 64].forEach((sy, i) => {
+        r(x + 2, sy, 40, 3, "#e8d0b0");
+        for (let j = 0; j < 4; j++) {
+          const bx = x + 5 + j * 10, c = cs[(i + j) % 5];
+          r(bx, sy - 12, 6, 12, c);
+          r(bx + 1, sy - 15, 4, 4, "#c89a3a");
+          r(bx + 1, sy - 11, 1, 6, "#fff");
+        }
+      });
+    },
+    skullcandles(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x + 2, y + 40, 32, 14, "#c8b4f0");
+      r(x + 6, y + 34, 24, 6, "#b09ae0");
+      [[x + 2, y + 16, "#ff8ac0"], [x + 22, y + 18, "#4fd0c0"], [x + 11, y + 2, "#ffd25a"]].forEach(([sx, sy, c]) => {
+        r(sx + 4, sy, 4, 4, c);
+        r(sx + 2, sy + 4, 8, 6, c);
+        r(sx + 1, sy + 10, 10, 8, c);
+        r(sx + 4, sy + 5, 2, 8, "#fff");
+      });
+    },
+    dmap(r, K2, d) {
+      const x = d.x, y = d.y;
+      r(x - 2, y - 2, 48, 3, "#c89a3a");
+      r(x, y, 44, 38, "#fff3d0");
+      r(x + 2, y + 2, 40, 34, "#ffe9b8");
+      for (let i = 0; i < 7; i++) r(x + 8 + i * 4, y + 10 + i % 3 * 7, 2, 2, "#e0366f");
+      r(x + 30, y + 6, 8, 8, "#6fd06a");
+      flower(r, x + 30, y + 26, "#ff7fb0");
+      r(x + 6, y + 26, 8, 6, "#4aa8f0");
+    },
+    well(r, K2, d) {
+      const x = d.x;
+      r(x + 20, 80, 3, 30, "#a86a3a");
+      r(x + 44, 80, 3, 30, "#a86a3a");
+      r(x + 16, 76, 34, 6, "#ff7fb0");
+      r(x + 18, 70, 30, 6, "#ff9ac8");
+      r(x + 33, 82, 1, 18, "#c89a3a");
+      r(x + 30, 100, 8, 7, "#c8884a");
+      r(x + 8, 100, 50, 10, "#e8eef8");
+      r(x + 8, 100, 50, 2, "#ffffff");
+      for (let px = x + 14; px < x + 56; px += 10) r(px, 102, 1, 8, "#c8d0e0");
+    },
+    chimney(r, K2, d) {
+      const x = d.x;
+      r(x, 50, 48, 60, "#ffffff");
+      r(x - 4, 46, 56, 5, "#ffd25a");
+      r(x + 6, 32, 36, 14, "#ff8ac0");
+      r(x + 14, 22, 20, 10, "#ff8ac0");
+      r(x + 22, 14, 4, 8, "#ffd25a");
+      arch(r, x + 14, 66, 20, 30, "#8fd4ff", 0);
+      r(x + 23, 66, 2, 30, "#fff");
+      r(x + 12, 96, 24, 3, "#ffd25a");
+    },
+    weathercat(r, K2, d) {
+      const x = d.x;
+      r(x + 15, 66, 3, 32, "#ffffff");
+      r(x + 4, 74, 26, 2, "#ffd25a");
+      disc(K2, x + 18, 54, 12, "#ffd25a");
+      r(x + 10, 40, 5, 6, "#ffd25a");
+      r(x + 22, 40, 5, 6, "#ffd25a");
+      r(x + 12, 51, 3, 3, "#3a2a4a");
+      r(x + 21, 51, 3, 3, "#3a2a4a");
+      r(x + 17, 56, 3, 2, "#ff7fa0");
+      r(x + 26, 60, 9, 3, "#e0a93a");
+    },
+    moondial(r, K2, d) {
+      const x = d.x;
+      r(x + 14, 82, 16, 16, "#ffffff");
+      r(x + 10, 96, 24, 3, "#d8c0a8");
+      disc(K2, x + 22, 72, 14, "#ffd25a");
+      disc(K2, x + 22, 72, 9, "#fff3b0");
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        r(Math.round(x + 22 + Math.sin(a) * 11) - 1, Math.round(72 - Math.cos(a) * 11) - 1, 2, 2, "#c87a1a");
+      }
+      r(x + 21, 65, 2, 8, "#e0366f");
+    },
+    telescope(r, K2, d) {
+      const x = d.x;
+      K2.save();
+      K2.translate(x + 22, 74);
+      K2.rotate(-0.55);
+      r(-20, -5, 40, 8, "#4aa8f0");
+      r(-20, -5, 40, 2, "#8fd4ff");
+      r(14, -7, 10, 12, "#ffd25a");
+      r(-26, -4, 6, 6, "#2a5aa0");
+      K2.restore();
+      r(x + 20, 76, 3, 34, "#c89a3a");
+      r(x + 10, 108, 24, 2, "#c89a3a");
+      r(x + 8, 96, 3, 14, "#c89a3a");
+      r(x + 32, 96, 3, 14, "#c89a3a");
+    },
+    batchoir(r, K2, d) {
+      const x = d.x;
+      r(x, 34, 64, 4, "#ffffff");
+      r(x + 2, 38, 3, 72, "#ffffff");
+      r(x + 58, 38, 3, 72, "#ffffff");
+      for (let px = x + 4; px < x + 60; px += 10) flower(r, px, 32, PETALS[(px / 10 | 0) % 5]);
+      for (let i = 0; i < 4; i++) {
+        const bx = x + 8 + i * 14, c = PETALS[[0, 4, 2, 1][i]];
+        r(bx + 3, 38, 1, 6, "#c89a3a");
+        r(bx, 44, 8, 8, c);
+        r(bx - 2, 47, 3, 5, c);
+        r(bx + 7, 47, 3, 5, c);
+        r(bx + 1, 45, 2, 2, "#2a1a30");
+        r(bx + 5, 45, 2, 2, "#2a1a30");
+        r(bx + 3, 48, 2, 2, "#ffb03a");
+      }
+    },
+    sunrise(r, K2, d) {
+      balloon(K2, r, d.x + 4, 56, "#ff7fb0");
+      balloon(K2, r, d.x + 16, 46, "#ffd25a");
+      balloon(K2, r, d.x + 24, 60, "#4aa8f0");
+    }
+  };
+  var TH = {
+    "sun-hall": { slab: "#ff9ac0", trim: "#ffffff" },
+    "sun-library": { slab: "#c8884a", trim: "#ffffff" },
+    "sun-stair": { slab: "#e8a0b8", trim: "#ffffff" },
+    "sun-pond": { slab: "#c8884a", trim: "#e8a86a" },
+    "sun-maze": { slab: "#3fa84a", trim: "#8fdc7a" },
+    "sun-grotto": { slab: "#9a82d8", trim: "#e8dcff" },
+    "sun-balcony": { slab: "#e8d8c8", trim: "#ffffff" }
+  };
+  function sky(K2, w, h) {
+    const g = K2.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#7ecbff");
+    g.addColorStop(1, "#e8f7ff");
+    K2.fillStyle = g;
+    K2.fillRect(0, 0, w, h);
+  }
+  function stripes(r, w, h, a, b) {
+    r(0, 0, w, h, a);
+    for (let x = 6; x < w; x += 24) r(x, 0, 10, h, b);
+  }
+  function band(r, p, th) {
+    const w = p.x2 - p.x1 + 6, x = p.x1 - 3;
+    r(x, p.y - 1, w, 11, th.slab);
+    r(x, p.y - 1, w, 2, th.trim);
+    r(x, p.y + 9, w, 2, "rgba(90,40,80,0.22)");
+    for (let xx = x + 4; xx < x + w - 4; xx += 16) r(xx + 1, p.y + 3, 2, 3, "rgba(255,255,255,0.45)");
+  }
+  function hills(K2, w, base) {
+    for (let x = 20; x < w + 60; x += 90) disc(K2, x, base + 26, 48, "#b8ec9a");
+    for (let x = 65; x < w + 60; x += 90) disc(K2, x, base + 34, 46, "#9fe08a");
+  }
+  function link(r, K2, lk, A, B) {
+    const ax = lk.a.x, ay = A.y, bx = lk.b.x, by = B.y;
+    if (lk.type === "ladder") {
+      const top = Math.min(ay, by), bot = Math.max(ay, by);
+      r(ax - 7, top, 3, bot - top, "#ffffff");
+      r(ax + 5, top, 3, bot - top, "#ffffff");
+      r(ax - 4, top, 1, bot - top, "#d8c0a8");
+      r(ax + 8, top, 1, bot - top, "#d8c0a8");
+      for (let y = top + 5; y < bot; y += 8) r(ax - 7, y, 15, 2, "#ff8ac0");
+    } else if (lk.type === "stairs") {
+      const n = 12;
+      for (let i = 0; i <= n; i++) {
+        const x = ax + (bx - ax) * i / n, y = ay + (by - ay) * i / n;
+        r(Math.round(x) - 5, Math.round(y), 10, 8, i % 2 ? "#ffffff" : "#fdf0e0");
+        r(Math.round(x) - 5, Math.round(y), 10, 2, "#ff9ac0");
+      }
+      K2.strokeStyle = "#e0a93a";
+      K2.lineWidth = 2;
+      K2.beginPath();
+      K2.moveTo(ax, ay - 16);
+      K2.lineTo(bx, by - 16);
+      K2.stroke();
+    } else if (lk.type === "ride") {
+      K2.strokeStyle = "#3f9a4a";
+      K2.lineWidth = 3;
+      K2.beginPath();
+      K2.moveTo(ax, ay - 2);
+      K2.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 24, bx, by - 2);
+      K2.stroke();
+      for (let i = 1; i < 6; i++) {
+        const t = i / 6, u = 1 - t, x = u * u * ax + 2 * u * t * (ax + bx) / 2 + t * t * bx, y = u * u * ay + 2 * u * t * ((ay + by) / 2 + 24) + t * t * by;
+        flower(r, Math.round(x) - 2, Math.round(y) - 4, PETALS[i % 5]);
+      }
+    }
+  }
+  function buildSunny(level) {
+    const w = level.w, h = level.h || H, cv2 = document.createElement("canvas");
+    cv2.width = w;
+    cv2.height = h;
+    const K2 = cv2.getContext("2d"), r = R(K2), t = level.theme, th = TH[t], pl = (id) => level.platforms.find((p) => p.id === id);
+    if (t === "sun-hall") {
+      stripes(r, w, 101, "#fff1b8", "#ffe89a");
+      r(0, 84, w, 17, "#ffffff");
+      r(0, 84, w, 2, "#ffd25a");
+      for (let x = 8; x < w; x += 22) r(x, 90, 14, 8, "#fdf0e0");
+      r(0, 101, w, 43, "#f4dcc0");
+      for (let y = 101; y < 144; y += 11) {
+        const o = y % 2 ? 12 : 0;
+        for (let x = -24; x < w; x += 24) r(x + o, y, 1, 11, "#e0c2a0");
+        r(0, y, w, 1, "#e0c2a0");
+      }
+      r(0, 108, w, 12, "#ff9ac0");
+      r(0, 108, w, 1, "#ffffff");
+      r(0, 119, w, 1, "#ffffff");
+      for (let x = 20; x < w; x += 46) flower(r, x, 111 + (x % 92 ? 3 : 0), "#ffffff", "#ffd25a");
+    } else if (t === "sun-library") {
+      stripes(r, w, 101, "#c8f0dc", "#baeacf");
+      r(0, 96, w, 6, "#ffffff");
+      r(0, 101, w, 43, "#d8a870");
+      for (let x = 0; x < w; x += 20) r(x, 110, 1, 34, "#b88850");
+      r(0, 108, w, 2, "#ffffff");
+      level.platforms.filter((q2) => q2.id !== "f").forEach((q2) => band(r, q2, th));
+    } else if (t === "sun-stair") {
+      stripes(r, w, h, "#ffdbe6", "#ffd0de");
+      for (let y = 40; y < h; y += 72) {
+        r(0, y, w, 3, "#ffffff");
+      }
+      level.platforms.forEach((p) => band(r, p, th));
+    } else if (t === "sun-pond") {
+      sky(K2, w, h);
+      cloud(K2, 40, 24, 1);
+      cloud(K2, 300, 18, 1.2);
+      cloud(K2, 540, 28, 0.9);
+      hills(K2, w, 70);
+      r(0, 108, w, 36, "#5ac0ee");
+      for (let y = 114; y < 144; y += 8) for (let x = y % 16; x < w; x += 34) r(x, y, 10, 1, "#c8efff");
+      level.platforms.forEach((p) => {
+        r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, "#6fd06a");
+        r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, "#a8ec8a");
+        r(p.x1 - 3, p.y + 12, p.x2 - p.x1 + 6, 133 - p.y, "#c8884a");
+        for (let x = p.x1 + 8; x < p.x2 - 4; x += 26) flower(r, x, p.y + 5, PETALS[(x / 26 | 0) % 5]);
+      });
+      for (let x = 222; x < w; x += 170) {
+        disc(K2, x, 128, 8, "#3fa85a");
+        flower(r, x - 2, 122, "#ff8ac0");
+      }
+    } else if (t === "sun-maze") {
+      sky(K2, w, h);
+      cloud(K2, 80, 30, 1);
+      cloud(K2, 420, 20, 1.1);
+      cloud(K2, 250, 14, 0.8);
+      for (let x = 0; x < w; x += 16) {
+        disc(K2, x + 8, 96 + (x % 32 ? 0 : 6), 12, "#6fc85a");
+      }
+      r(0, 98, w, h - 98, "#5ab84a");
+      for (let y = 106; y < h; y += 14) for (let x = (y / 14 | 0) % 2 ? 13 : 0; x < w; x += 27) r(x, y, 6, 4, "#53ae43");
+      level.platforms.forEach((p) => band(r, p, th));
+    } else if (t === "sun-grotto") {
+      r(0, 0, w, h, "#b8e4ec");
+      for (let y = 0; y < h; y += 16) for (let x = (y / 16 % 2 ? 14 : 0) - 28; x < w; x += 28) {
+        disc(K2, x + 14, y + 8, 11, (x + y >> 3) % 5 === 0 ? "#c8d8f8" : "#a8dae6");
+      }
+      r(0, 0, 214, 124, "#8fd4ff");
+      cloud(K2, 30, 30, 1);
+      cloud(K2, 120, 20, 0.8);
+      hills(K2, 214, 74);
+      r(214, 0, w - 214, 100, "rgba(184,228,236,0)");
+      r(0, 108, 214, 20, "#6fd06a");
+      r(0, 108, 214, 2, "#a8ec8a");
+      r(0, 126, 214, h - 126, "#c8884a");
+      r(200, 106, 30, 160, "#4a3a6a");
+      r(198, 106, 2, 150, "#ffffff");
+      r(230, 106, 2, 150, "#ffffff");
+      level.platforms.filter((p) => p.id !== "t").forEach((p) => band(r, p, th));
+      for (let x = 250; x < w - 60; x += 74) {
+        r(x, 120, 6, 12, "#ff9ac8");
+        r(x + 2, 115, 2, 5, "#ff9ac8");
+        r(x + 8, 124, 5, 8, "#8fe6ff");
+      }
+    } else {
+      sky(K2, w, h);
+      ["#ff8aa0", "#ffb86a", "#ffe47a", "#9fe08a", "#8fd4ff"].forEach((c, i) => {
+        K2.strokeStyle = c;
+        K2.lineWidth = 5;
+        K2.beginPath();
+        K2.arc(w * 0.62, 150, 128 - i * 5, Math.PI, 0);
+        K2.stroke();
+      });
+      cloud(K2, 60, 30, 1.1);
+      cloud(K2, 420, 24, 1);
+      cloud(K2, 610, 46, 0.8);
+      level.platforms.forEach((p) => {
+        r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, "#fdf0e0");
+        r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, "#ffd25a");
+        for (let x = p.x1 + 2; x < p.x2 - 4; x += 14) {
+          r(x, p.y + 6, 6, 22, "#ffffff");
+          r(x + 6, p.y + 6, 1, 22, "#d8c0a8");
+        }
+        r(p.x1 - 3, p.y + 28, p.x2 - p.x1 + 6, 4, "#ff9ac0");
+      });
+    }
+    level.links.forEach((lk) => link(r, K2, lk, pl(lk.a.p), pl(lk.b.p)));
+    const first = ["window", "banner", "gearwall", "portraits", "tapestry"];
+    level.decor.filter((d) => first.includes(d.t)).forEach((d) => DRAW[d.t] && DRAW[d.t](r, K2, d));
+    level.decor.filter((d) => !first.includes(d.t)).forEach((d) => DRAW[d.t] && DRAW[d.t](r, K2, d));
+    return cv2;
+  }
+  function critters(K2, t, x0, x1, y0) {
+    const r = R(K2);
+    for (let i = 0, x = x0; x < x1; x += 190, i++) {
+      const kind = i % 3, cx = x + 70 + Math.sin(t / 130 + i * 2) * 46, cy = y0 + 22 + i % 2 * 14 + Math.sin(t / 34 + i) * 6, f = Math.floor(t / 10 + i) % 2;
+      if (kind === 0) {
+        const c = PETALS[i % 5], s = f ? 2 : 3;
+        r(cx - s, cy - 2, s, 4, c);
+        r(cx + 1, cy - 2, s, 4, c);
+        r(cx, cy - 2, 1, 5, "#6a3a6a");
+      } else if (kind === 1) {
+        r(cx - 3, cy, 7, 4, "#4aa8f0");
+        r(cx + 3, cy - 2, 3, 3, "#4aa8f0");
+        r(cx + 6, cy - 1, 2, 1, "#ffb03a");
+        r(cx + 4, cy - 1, 1, 1, "#1a1028");
+        r(cx - 2, f ? cy - 3 : cy + 2, 3, 3, "#2a80c8");
+      } else {
+        r(cx - 2, cy, 5, 4, "#ffd25a");
+        r(cx - 1, cy, 1, 4, "#3a2a2a");
+        r(cx + 1, cy, 1, 4, "#3a2a2a");
+        r(cx - 2, cy - (f ? 2 : 3), 2, 2, "#ffffff");
+        r(cx + 1, cy - (f ? 3 : 2), 2, 2, "#ffffff");
+      }
+    }
+  }
+  function sunnyMotion(K2, level, t) {
+    const r = R(K2);
+    level.links.forEach((lk) => {
+      if (lk.type !== "ride") return;
+      const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2, sw = Math.sin(t / 40 + mx) * 6;
+      r(mx - 9 + sw, my + 8, 18, 4, "#c8884a");
+      r(mx - 8 + sw * 0.6, my - 6, 1, 14, "#3f9a4a");
+      r(mx + 7 + sw * 0.6, my - 6, 1, 14, "#3f9a4a");
+      flower(r, mx - 3 + sw, my + 11, "#ff7fb0");
+    });
+    level.decor.forEach((d) => {
+      if (d.t === "window") {
+        const y = (d.y == null ? 14 : d.y) + (d.h || 70);
+        for (let i = 0; i < 4; i++) {
+          const p = (t + i * 70) % 280 / 280;
+          r(d.x + 20 + p * 44, y + p * 34 + Math.sin(t / 30 + i) * 3, 1, 1, "rgba(255,255,255," + (Math.sin(p * Math.PI) * 0.9).toFixed(2) + ")");
+        }
+      }
+      if (d.t === "torch") glow(K2, d.x + 2, d.y + 1, 14, "rgba(160,240,255," + (0.18 + Math.sin(t / 30 + d.x) * 0.06).toFixed(3) + ")");
+      if (d.t === "fireplace") for (let i = 0; i < 3; i++) flower(r, d.x + 16 + i * 14, 92 + Math.round(Math.sin(t / 40 + i)), PETALS[i + 1]);
+    });
+    const h = level.h || H;
+    for (let y = 0; y + H <= h; y += H - 8) critters(K2, t + y * 7, 0, level.w, y + (level.theme === "sun-grotto" && y ? 20 : 0));
+  }
+
+  // ../js/levels.js
+  var LEVELS = [
+    {
+      id: 1,
+      theme: "hall",
+      name: "Moonlit Hall",
+      item: "Moon Key",
+      w: 512,
+      h: 144,
+      start: { p: "a", x: 40 },
+      story: "Grandpa Dracula is in a grumpy mood. The sun comes up soon and he cannot find his sunglasses! Find the pieces of the Moon Key to open the way.",
+      egg: { id: "note", p: "a", hit: [262, 64, 18, 20], cx: 271, clue: "A tiny note is hidden in the wall: Grandpa was last seen reading in the library.", riddle: 1 },
+      intro: "Welcome to my manor, little one! Tap the glowing things to find the pieces of the Moon Key.",
+      platforms: [{ id: "a", x1: 10, x2: 502, y: 110 }],
+      links: [],
+      decor: [
+        { t: "banner", x: 13 },
+        { t: "window", x: 64 },
+        { t: "sconce", x: 44, y: 44 },
+        { t: "cat", x: 113 },
+        { t: "sconce", x: 158, y: 44 },
+        { t: "shelf", x: 176 },
+        { t: "candelabra", x: 232 },
+        { t: "sconce", x: 276, y: 44 },
+        { t: "window", x: 300 },
+        { t: "sconce", x: 346, y: 44 },
+        { t: "armor", x: 356 },
+        { t: "banner", x: 392 },
+        { t: "sconce", x: 428, y: 44 },
+        { t: "door", x: 440 },
+        { t: "sconce", x: 484, y: 44 }
+      ],
+      hotspots: [
+        { id: "cat", games: ["stars", "spell"], p: "a", hit: [108, 14, 46, 54], cx: 131, glow: [131, 42, 28] },
+        { id: "book", games: ["spell", "wizard"], p: "a", hit: [176, 30, 34, 70], cx: 193, glow: [192, 48, 12] },
+        { id: "candles", games: ["count", "order"], p: "a", hit: [228, 52, 34, 50], cx: 244, glow: [244, 70, 20] },
+        { id: "armor", games: ["order", "count"], p: "a", hit: [352, 48, 28, 54], cx: 366, glow: [366, 76, 22] }
+      ],
+      monster: { type: "bat", games: ["basket", "add"], p: "a", x: 416, y: 62, blockX: 394, dir: "right", size: 2, patrol: [270, 470] },
+      exit: { kind: "door", p: "a", cx: 455, hit: [436, 36, 38, 66], x: 440 }
+    },
+    {
+      id: 2,
+      theme: "library",
+      name: "Library",
+      item: "Book Key",
+      w: 640,
+      h: 144,
+      start: { p: "f", x: 40 },
+      story: "The Moon Key worked! Grandpa Dracula loves to read at night, so the sunglasses might be somewhere in the library. Make the Book Key to move on.",
+      egg: { id: "bookmark", p: "f", hit: [186, 88, 20, 22], cx: 196, clue: "A bookmark slips out of a book: He ran up the grand stairs, chased by a hungry bookworm!", riddle: 2 },
+      intro: "Shh, this is my library! Find the pieces of the Book Key. Climb the ladder to reach the desk.",
+      platforms: [{ id: "f", x1: 10, x2: 630, y: 110 }, { id: "l", x1: 360, x2: 600, y: 62 }],
+      links: [{ id: "lad", type: "ladder", a: { p: "f", x: 380 }, b: { p: "l", x: 380 }, auto: false }],
+      decor: [
+        { t: "lamp", x: 40 },
+        { t: "bigshelf", x: 80 },
+        { t: "lamp", x: 168 },
+        { t: "globe", x: 222 },
+        { t: "lamp", x: 300 },
+        { t: "loft", x: 360, w: 240, y: 62 },
+        { t: "fireplace", x: 446 },
+        { t: "desk", x: 500, y: 62 },
+        { t: "shelfdoor", x: 604 }
+      ],
+      hotspots: [
+        { id: "shelf", games: ["wizard", "stars"], p: "f", hit: [78, 22, 66, 84], cx: 111, glow: [111, 58, 20] },
+        { id: "globe", games: ["add", "count"], p: "f", hit: [214, 62, 44, 48], cx: 236, glow: [236, 84, 18] },
+        { id: "fire", games: ["count", "add"], p: "f", hit: [444, 72, 64, 38], cx: 476, glow: [476, 94, 22] },
+        { id: "ink", games: ["spell", "wizard"], p: "l", hit: [496, 34, 46, 28], cx: 520, glow: [520, 50, 16] }
+      ],
+      monster: { type: "worm", games: ["stars", "wizard"], p: "f", x: 586, y: 96, blockX: 566, dir: "right", patrol: [340, 600] },
+      exit: { kind: "door", p: "f", cx: 616, hit: [600, 54, 34, 56], x: 604 }
+    },
+    {
+      id: 3,
+      theme: "stair",
+      name: "Grand Stairwell",
+      item: "Lantern",
+      w: 640,
+      h: 288,
+      start: { p: "f1", x: 40 },
+      story: "Up the grand stairs we go! A bookworm chased Grandpa up here, and he may have dropped his sunglasses. Find the pieces of the Lantern.",
+      egg: { id: "whisper", p: "f3", hit: [214, 84, 22, 22], cx: 225, clue: "A portrait whispers: He went out to the ramparts to look at the moon.", riddle: 3 },
+      intro: "Up we go! Climb the grand stairs and find the pieces of the Lantern.",
+      platforms: [{ id: "f1", x1: 10, x2: 250, y: 254 }, { id: "f2", x1: 370, x2: 630, y: 182 }, { id: "f3", x1: 10, x2: 510, y: 110 }],
+      links: [
+        { id: "s1", type: "stairs", a: { p: "f1", x: 250 }, b: { p: "f2", x: 370 }, auto: true },
+        { id: "s2", type: "stairs", a: { p: "f2", x: 630 }, b: { p: "f3", x: 510 }, auto: true }
+      ],
+      decor: [
+        { t: "window", x: 30, y: 150, h: 96 },
+        { t: "portraits", x: 70, y: 196 },
+        { t: "chandelier", x: 446, y: 128 },
+        { t: "window", x: 400, y: 70, h: 100 },
+        { t: "tapestry", x: 556, y: 116 },
+        { t: "window", x: 100, y: 10, h: 90 },
+        { t: "mirror", x: 280, y: 36 },
+        { t: "lantern", x: 20, y: 70 },
+        { t: "door", x: 24 },
+        { t: "sconce", x: 200, y: 44 },
+        { t: "sconce", x: 380, y: 44 }
+      ],
+      hotspots: [
+        { id: "portraits", games: ["order", "add"], p: "f1", hit: [66, 190, 150, 60], cx: 140, glow: [140, 220, 46] },
+        { id: "chandelier", games: ["minus", "count"], p: "f2", hit: [446, 120, 70, 44], cx: 480, glow: [480, 142, 26] },
+        { id: "tapestry", games: ["wizard", "stars"], p: "f2", hit: [552, 112, 50, 70], cx: 578, glow: [578, 146, 22] },
+        { id: "mirror", games: ["oddOneOut", "order"], p: "f3", hit: [276, 32, 46, 70], cx: 300, glow: [300, 66, 26] }
+      ],
+      monster: { type: "knight", games: ["give", "minus"], p: "f3", x: 146, y: 82, blockX: 172, dir: "left", patrol: [90, 300] },
+      exit: { kind: "door", p: "f3", cx: 40, hit: [18, 36, 44, 74], x: 24, style: "landing" }
+    },
+    {
+      id: 4,
+      theme: "ramparts",
+      name: "Ramparts",
+      item: "Bat Wings",
+      w: 704,
+      h: 144,
+      start: { p: "p1", x: 40 },
+      story: "The cold night air! Grandpa came out to the ramparts to look at the moon. Hop along the wall and find the Bat Wings.",
+      egg: { id: "crow", p: "p3", hit: [496, 88, 22, 22], cx: 507, clue: "A friendly crow caws: He dropped something near the old clock tower!", riddle: 4 },
+      intro: "Fresh night air! Hop along the castle walls and find the Bat Wings.",
+      platforms: [{ id: "p1", x1: 10, x2: 210, y: 110 }, { id: "p2", x1: 240, x2: 380, y: 100 }, { id: "p3", x1: 410, x2: 530, y: 110 }, { id: "p4", x1: 560, x2: 692, y: 100 }],
+      links: [
+        { id: "h1", type: "hop", a: { p: "p1", x: 210 }, b: { p: "p2", x: 240 }, auto: true },
+        { id: "h2", type: "hop", a: { p: "p2", x: 380 }, b: { p: "p3", x: 410 }, auto: true },
+        { id: "h3", type: "hop", a: { p: "p3", x: 530 }, b: { p: "p4", x: 560 }, auto: true }
+      ],
+      decor: [{ t: "flags", x: 84, y: 110 }, { t: "cannon", x: 270, y: 100 }, { t: "vane", x: 452, y: 110 }, { t: "nest", x: 584, y: 100 }, { t: "gapsign", x: 664, y: 100 }],
+      hotspots: [
+        { id: "flags", games: ["pattern", "count"], p: "p1", hit: [84, 24, 62, 58], cx: 112, glow: [114, 46, 28] },
+        { id: "balls", games: ["add", "minus"], p: "p2", hit: [272, 68, 52, 32], cx: 296, glow: [298, 86, 18] },
+        { id: "vane", games: ["stars", "wizard"], p: "p3", hit: [452, 28, 38, 82], cx: 470, glow: [470, 56, 18] },
+        { id: "nest", games: ["count", "order"], p: "p4", hit: [582, 16, 50, 84], cx: 606, glow: [606, 40, 20] }
+      ],
+      monster: { type: "gargoyle", games: ["spell", "stars"], p: "p4", x: 650, y: 72, blockX: 640, dir: "right", patrol: [578, 676] },
+      exit: { kind: "glide", p: "p4", cx: 684, hit: [664, 40, 40, 60], x: 672 }
+    },
+    {
+      id: 5,
+      theme: "clock",
+      name: "Clock Tower",
+      item: "Brass Gear",
+      w: 672,
+      h: 288,
+      start: { p: "a", x: 40 },
+      story: "Tick tock! Grandpa passed through the clock tower, and something fell here. Ride the gears up and find the Brass Gear.",
+      egg: { id: "cog", p: "a", hit: [132, 230, 22, 24], cx: 143, clue: "A tiny gear box clicks open: The glasses fell down the old well when the clock struck!", riddle: 5 },
+      intro: "Tick tock! Ride the gears up the tower and find the Brass Gear pieces.",
+      platforms: [{ id: "a", x1: 10, x2: 170, y: 254 }, { id: "b", x1: 250, x2: 440, y: 182 }, { id: "c", x1: 520, x2: 660, y: 110 }],
+      links: [
+        { id: "r1", type: "ride", a: { p: "a", x: 170 }, b: { p: "b", x: 250 }, auto: true },
+        { id: "r2", type: "ride", a: { p: "b", x: 440 }, b: { p: "c", x: 520 }, auto: true }
+      ],
+      decor: [{ t: "pendulum", x: 90, y: 160 }, { t: "clockface", x: 330, y: 138 }, { t: "bellrope", x: 410, y: 100 }, { t: "gearbox", x: 554, y: 96 }, { t: "gearwall", x: 60, y: 60 }, { t: "gearwall", x: 470, y: 230 }, { t: "liftdoor", x: 636, y: 110 }],
+      hotspots: [
+        { id: "pendulum", games: ["order", "add"], p: "a", hit: [64, 160, 52, 94], cx: 90, glow: [90, 214, 24] },
+        { id: "clock", games: ["clock", "order"], p: "b", hit: [296, 106, 68, 68], cx: 330, glow: [330, 140, 32] },
+        { id: "rope", games: ["minus", "count"], p: "b", hit: [398, 104, 26, 78], cx: 410, glow: [410, 150, 14] },
+        { id: "gearbox", games: ["pattern", "oddOneOut"], p: "c", hit: [548, 70, 44, 40], cx: 570, glow: [570, 92, 18] }
+      ],
+      monster: { type: "owl", games: ["wizard", "stars"], p: "c", x: 628, y: 78, blockX: 610, dir: "right", patrol: [536, 646] },
+      exit: { kind: "lift", p: "c", cx: 646, hit: [630, 60, 34, 50], x: 636 }
+    },
+    {
+      id: 6,
+      theme: "dungeon",
+      name: "Dungeon",
+      item: "Moon Potion",
+      w: 704,
+      h: 288,
+      start: { p: "t", x: 40 },
+      story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
+      egg: { id: "bone", p: "d", hit: [486, 232, 20, 22], cx: 496, clue: "A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!", riddle: 6 },
+      intro: "Down the well we go! Find the pieces of the Moon Potion to grow the vine ladder.",
+      platforms: [{ id: "t", x1: 10, x2: 200, y: 110 }, { id: "d", x1: 230, x2: 650, y: 254 }, { id: "v", x1: 650, x2: 692, y: 110 }],
+      links: [
+        { id: "well", type: "well", a: { p: "t", x: 200 }, b: { p: "d", x: 230 }, auto: true },
+        { id: "vine", type: "vine", a: { p: "d", x: 650 }, b: { p: "v", x: 650 }, auto: false, locked: true }
+      ],
+      decor: [{ t: "well", x: 150 }, { t: "torch", x: 50, y: 60 }, { t: "cell", x: 268, y: 176 }, { t: "potions", x: 350, y: 188 }, { t: "skullcandles", x: 444, y: 200 }, { t: "dmap", x: 520, y: 178 }, { t: "torch", x: 300, y: 190 }, { t: "torch", x: 600, y: 190 }],
+      hotspots: [
+        { id: "cell", games: ["spell", "wizard"], p: "d", hit: [266, 176, 48, 78], cx: 290, glow: [290, 216, 26] },
+        { id: "potions", games: ["basket", "count"], p: "d", hit: [348, 186, 44, 68], cx: 370, glow: [370, 222, 22] },
+        { id: "skulls", games: ["count", "order"], p: "d", hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
+        { id: "map", games: ["give", "add"], p: "d", hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
+      ],
+      monster: { type: "skeleton", games: ["add", "minus"], p: "d", x: 624, y: 222, blockX: 604, dir: "right", patrol: [330, 632] },
+      exit: { kind: "vine", p: "d", cx: 650, hit: [630, 110, 40, 144], x: 650, link: "vine" }
+    },
+    {
+      id: 7,
+      theme: "roof",
+      name: "Rooftop",
+      item: "Sunglasses",
+      w: 672,
+      h: 144,
+      start: { p: "r1", x: 40 },
+      story: "The rooftop at last, and the sky is turning pink! Grandpa Dracula is waiting. Find the clues, then solve his sunglasses puzzle before the sun comes up.",
+      egg: { id: "sunkey", p: "r1", hit: [172, 90, 22, 22], cx: 183, clue: "A tiny sun charm: Grandpa hid his glasses so the sun could not find him. Silly Grandpa!", riddle: 7 },
+      intro: "The rooftop! Grandpa Dracula lost his sunglasses. Help him find them before sunrise.",
+      platforms: [{ id: "r1", x1: 10, x2: 200, y: 110 }, { id: "r2", x1: 230, x2: 380, y: 98 }, { id: "r3", x1: 410, x2: 650, y: 110 }],
+      links: [
+        { id: "h1", type: "hop", a: { p: "r1", x: 200 }, b: { p: "r2", x: 230 }, auto: true },
+        { id: "h2", type: "hop", a: { p: "r2", x: 380 }, b: { p: "r3", x: 410 }, auto: true }
+      ],
+      decor: [{ t: "chimney", x: 118, y: 110 }, { t: "weathercat", x: 262, y: 98 }, { t: "moondial", x: 334, y: 98 }, { t: "telescope", x: 430, y: 110 }, { t: "batchoir", x: 500, y: 110 }, { t: "sunrise", x: 620, y: 110 }],
+      hotspots: [
+        { id: "chimney", games: ["count", "order"], p: "r1", hit: [114, 44, 52, 66], cx: 140, glow: [140, 70, 24] },
+        { id: "cat", games: ["stars", "wizard"], p: "r2", hit: [256, 46, 40, 52], cx: 276, glow: [276, 70, 18] },
+        { id: "dial", games: ["clock", "order"], p: "r2", hit: [330, 58, 44, 40], cx: 352, glow: [352, 80, 18] },
+        { id: "scope", games: ["oddOneOut", "pattern"], p: "r3", hit: [426, 50, 46, 60], cx: 450, glow: [450, 80, 20] },
+        { id: "choir", games: ["spell", "wizard"], p: "r3", hit: [496, 26, 60, 84], cx: 526, glow: [526, 56, 26] }
+      ],
+      monster: { type: "dracula", games: [["bossSun", "count", "glasses"]], p: "r3", x: 606, y: 70, blockX: 584, dir: "right", boss: true, patrol: [432, 628] },
+      exit: { kind: "ending", p: "r3", cx: 630, hit: [600, 40, 50, 70], x: 620 }
+    }
+  ];
+
+  // ../js/levels-sunny.js
+  var TXT = [
+    {
+      theme: "sun-hall",
+      name: "Sunshine Hallway",
+      item: "Sun Key",
+      story: "Good morning! Princess Sunbeam cannot find her crown, and the Flower Festival starts today. Follow the petals down the sunny hallway and find the pieces of the Sun Key.",
+      intro: "Good morning! Tap the glowing things to find the pieces of the Sun Key.",
+      egg: { id: "acorn", clue: "A golden acorn hides behind the flower vase! A note says: the petals went past the library window." },
+      games: { cat: ["count", "basket"], book: ["add", "count"], candles: ["basket", "add"], armor: ["order", "count"] },
+      mid: "A petal landed right on Flora\u2019s nose. She says the princess was smelling flowers here.",
+      thanks: "Flora flutters happily: Good luck, friend!",
+      monster: { type: "flora", games: ["basket", "add"] }
+    },
+    {
+      theme: "sun-library",
+      name: "Window Library",
+      item: "Storybook Key",
+      story: "The hall door opened! Professor Chirp saw something shiny from the library window. Find the pieces of the Storybook Key.",
+      intro: "Tweet tweet! Find the pieces of the Storybook Key. Climb the white ladder to the reading nook.",
+      egg: { id: "silver", clue: "A silver bookmark slides out of a storybook. It says: the petals floated up the stairs!" },
+      games: { shelf: ["wizard", "stars"], globe: ["stars", "spell"], fire: ["stars", "wizard"], ink: ["spell", "wizard"] },
+      mid: "Professor Chirp flips a page: the crown was last seen sparkling near the stairs.",
+      thanks: "Tweet! Professor Chirp gives you a gold star for reading.",
+      monster: { type: "chirp", y: 78, games: ["stars", "wizard"] }
+    },
+    {
+      theme: "sun-stair",
+      name: "Grand Sunny Stairs",
+      item: "Lantern",
+      story: "Up we go! The petals lead up the stairs. Sir Ladybug needs help with the party plates. Find the pieces of the Lantern.",
+      intro: "At your service! Climb the sunny stairs and find the pieces of the Lantern.",
+      egg: { id: "pearl", clue: "A pearl button was under the top step! Sir Ladybug says: the petals blew out to the garden." },
+      games: { portraits: ["order", "add"], chandelier: ["minus", "count"], tapestry: ["give", "minus"], mirror: ["oddOneOut", "order"] },
+      mid: "Sir Ladybug bows: The party plates are nearly ready!",
+      thanks: "Sir Ladybug salutes: Well done, brave friend!",
+      monster: { type: "ladybug", y: 82, games: ["give", "minus"] }
+    },
+    {
+      theme: "sun-pond",
+      name: "Lily Pond Garden",
+      item: "Garden Key",
+      story: "Out into the garden! Lily the Swan saw the petals cross the pond. Hop over and find the pieces of the Garden Key.",
+      intro: "Splish, splash! Hop over the water and find the pieces of the Garden Key.",
+      egg: { id: "ring", clue: "A tiny ring sparkles under a lily pad! Lily says: try the hedge maze next." },
+      games: { flags: ["spell", "stars"], balls: ["stars", "wizard"], vane: ["wizard", "spell"], nest: ["pattern", "count"] },
+      mid: "Ripples on the pond! Lily saw something gold hop by.",
+      thanks: "Lily the Swan flaps: You hop almost as well as a frog!",
+      monster: { type: "swan", y: 72, games: ["spell", "stars"] }
+    },
+    {
+      theme: "sun-maze",
+      name: "Hedge Maze",
+      item: "Rose Compass",
+      story: "The hedge maze is tall and twisty. Starlight the Unicorn knows the way, if you can help find it. Find the pieces of the Rose Compass.",
+      intro: "Neigh! Follow me! Ride the flower swings and find the pieces of the Rose Compass.",
+      egg: { id: "horseshoe", clue: "A lucky horseshoe was waiting in a dead end! Starlight says: a petal fell down the wishing well." },
+      games: { pendulum: ["stars", "spell"], clock: ["maze", "maze"], rope: ["wizard", "stars"], gearbox: ["pattern", "oddOneOut"] },
+      mid: "Starlight stamps a hoof: the flowers in the maze are pointing the way!",
+      thanks: "Starlight tosses her mane: You found the way!",
+      monster: { type: "unicorn", y: 78, games: ["maze"] }
+    },
+    {
+      theme: "sun-grotto",
+      name: "Wishing Well Grotto",
+      item: "Sunbeam Potion",
+      story: "A petal fell down the wishing well! Find the pieces of the Sunbeam Potion to grow a flower vine back up.",
+      intro: "Ting, ting! Find the pieces of the Sunbeam Potion to grow the flower vine.",
+      egg: { id: "coin", clue: "A wishing coin glints beside the well! Twinkle says: the princess is waiting at the top of the castle." },
+      games: { cell: ["add", "minus"], potions: ["basket", "count"], skulls: ["count", "order"], map: ["minus", "add"] },
+      mid: "Twinkle glows: the well water is sparkling. We are close!",
+      thanks: "Twinkle chimes: Ting, ting! Up you go!",
+      monster: { type: "twinkle", y: 222, games: ["add", "minus"] }
+    },
+    {
+      theme: "sun-balcony",
+      name: "Princess Balcony",
+      item: "Crown",
+      story: "The top of the castle at last! Princess Sunbeam is waiting. Solve her crown puzzle so the Flower Festival can begin.",
+      intro: "The balcony! Princess Sunbeam needs her crown. Help her before the festival starts.",
+      egg: { id: "locket", clue: "A heart locket hangs on the railing! Inside is a picture of all your new friends." },
+      games: { chimney: ["count", "order"], cat: ["stars", "wizard"], dial: ["clock", "order"], scope: ["oddOneOut", "pattern"], choir: ["spell", "wizard"] },
+      mid: "Princess Sunbeam smiles: I can hear the festival music starting!",
+      thanks: "Princess Sunbeam says: My crown! Thank you, my friend!",
+      monster: { type: "sunbeam", y: 70, games: [["bossCrown", "count", "crowns"]] }
+    }
+  ];
+  var SUNNY = LEVELS.map((L, i) => {
+    const t = TXT[i];
+    return Object.assign({}, L, {
+      sunny: true,
+      theme: t.theme,
+      name: t.name,
+      item: t.item,
+      story: t.story,
+      intro: t.intro,
+      mid: t.mid,
+      thanks: t.thanks,
+      egg: Object.assign({}, L.egg, t.egg, { riddle: L.id }),
+      hotspots: L.hotspots.map((h) => Object.assign({}, h, { games: t.games[h.id] })),
+      monster: Object.assign({}, L.monster, t.monster)
+    });
+  });
+
+  // ../js/save.js
+  var KEY = "lmm-save";
+  var newKid = () => ({ name: "", hero: null, diff: "easy", lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
+  var fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "waltz", world: "dark", vz: 3 });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d && Array.isArray(d.kids) && d.kids.length) {
+        d.kids = d.kids.map((k) => Object.assign(newKid(), k));
+        if (!(d.vz >= 2)) d.voice = false;
+        if (!(d.vz >= 3)) d.track = "waltz";
+        d.vz = 3;
+        return Object.assign(fresh(), d);
+      }
+    } catch (e) {
+    }
+    return fresh();
+  }
+  var data = load();
+  var kid = () => data.kids[data.cur] || data.kids[0];
+  function world() {
+    return rec();
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+    }
+  }
+  var rec = () => {
+    const k = kid();
+    if (data.world !== "sunny") return k;
+    return k.sunny || (k.sunny = { hero: null, lvl: 1, x: null, p: null, levels: {}, eggs: {} });
+  };
+  function levelState(id) {
+    const k = rec();
+    const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false, plays: 0 });
+    return s;
+  }
+  var pieces = (id) => Object.keys(levelState(id).hs).length;
+  function resetLevel(id) {
+    const k = rec(), old = k.levels[id] || {}, plays = (old.plays || 0) + 1;
+    k.levels[id] = { hs: {}, monster: false, done: false, plays, best: old.best || 0 };
+    k.x = null;
+    save();
+  }
+  var MAX_KIDS = 2;
+  function addKid() {
+    if (data.kids.length >= MAX_KIDS) return false;
+    data.kids.push(newKid());
+    data.cur = data.kids.length - 1;
+    save();
+    return true;
+  }
+  function switchKid(i) {
+    if (data.kids[i]) {
+      data.cur = i;
+      save();
+    }
+  }
+
+  // ../js/world.js
+  var sunny = () => data.world === "sunny";
+  var wk = world;
 
   // ../js/rooms.js
   function makeCanvas(w, h) {
@@ -553,7 +2074,7 @@
     c.height = h;
     return c;
   }
-  var DRAW = {
+  var DRAW2 = {
     banner(r, K2, d) {
       const x = d.x;
       r(x, 5, 22, 2, "#c89a3a");
@@ -673,13 +2194,13 @@
     if (hi) r(x, y, w, 1, hi);
   };
   var BOOKC = ["#6a1a2a", "#1f4a5a", "#5a4a1a", "#3a2a6a", "#2a4a2a", "#8a4a1a"];
-  function books(r, x, y, w, h, seed) {
+  function books2(r, x, y, w, h, seed) {
     for (let bx = x, j = 0; bx < x + w - 2; bx += 3, j++) {
       const hh = h - 2 - (j + seed) % 3 * 2;
       r(bx, y + h - hh, 2, hh, BOOKC[(j + seed) % 6]);
     }
   }
-  Object.assign(DRAW, {
+  Object.assign(DRAW2, {
     lamp(r, K2, d) {
       const x = d.x;
       r(x + 2, 52, 3, 58, "#7a6a40");
@@ -692,7 +2213,7 @@
       bk(r, x, 22, 66, 86, "#3a2418", "#5a3a24");
       [28, 48, 68, 88].forEach((sy, i) => {
         r(x + 3, sy, 60, 16, "#20140c");
-        books(r, x + 4, sy, 58, 16, i * 2);
+        books2(r, x + 4, sy, 58, 16, i * 2);
         r(x + 2, sy + 16, 62, 2, "#5a3a24");
       });
       r(x + 36, 49, 4, 2, "#4ab0d0");
@@ -745,7 +2266,7 @@
       bk(r, x, 54, 28, 56, "#3a2418", "#5a3a24");
       [58, 76, 94].forEach((sy, i) => {
         r(x + 2, sy, 24, 14, "#20140c");
-        books(r, x + 3, sy, 22, 14, i);
+        books2(r, x + 3, sy, 22, 14, i);
       });
       r(x + 22, 84, 3, 5, "#c89a3a");
     },
@@ -1074,7 +2595,7 @@
     K2.fill();
     K2.restore();
   }
-  var TH = {
+  var TH2 = {
     hall: { wall: ["#2b2448", "#362e58", "#231d3d", "#3a3260"], slab: "#5a1424", trim: "#c89a3a" },
     library: { wall: ["#33201c", "#40291f", "#2a1a16", "#4a3024"], slab: "#6a4424", trim: "#c89a3a" },
     stair: { wall: ["#2b2448", "#362e58", "#231d3d", "#3a3260"], slab: "#4a4268", trim: "#8a82b0" },
@@ -1083,7 +2604,7 @@
     dungeon: { wall: ["#1a2630", "#222f3a", "#141e26", "#2a3a48"], slab: "#3a4a58", trim: "#7a8898" },
     roof: { wall: ["#3a2a4a", "#46345a", "#2e2040", "#52406a"], slab: "#46345a", trim: "#7a5a8a" }
   };
-  function sky(K2, w, h, a, b, stars) {
+  function sky2(K2, w, h, a, b, stars) {
     const g = K2.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, a);
     g.addColorStop(1, b);
@@ -1153,7 +2674,8 @@
     }
   }
   function buildRoom(level) {
-    const w = level.w, h = level.h || H, cv2 = makeCanvas(w, h), K2 = cv2.getContext("2d"), r = R(K2), th = TH[level.theme || "hall"], pl = (id) => level.platforms.find((p) => p.id === id);
+    if (level.sunny) return buildSunny(level);
+    const w = level.w, h = level.h || H, cv2 = makeCanvas(w, h), K2 = cv2.getContext("2d"), r = R(K2), th = TH2[level.theme || "hall"], pl = (id) => level.platforms.find((p) => p.id === id);
     const t = level.theme || "hall";
     if (t === "hall") {
       r(0, 0, w, h, "#16122a");
@@ -1175,7 +2697,7 @@
         r(x, 113, 4, 2, "#8a2a3a");
       }
     } else if (t === "ramparts") {
-      sky(K2, w, h, "#0e0c24", "#2a2450", 70);
+      sky2(K2, w, h, "#0e0c24", "#2a2450", 70);
       moon(r, 140, 18);
       r(0, 80, w, 30, "#1c1838");
       for (let x = 0; x < w; x += 40) {
@@ -1194,7 +2716,7 @@
         r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, th.trim);
       });
     } else if (t === "roof") {
-      sky(K2, w, h, "#14103a", "#7a4a6a", 80);
+      sky2(K2, w, h, "#14103a", "#7a4a6a", 80);
       const g = K2.createRadialGradient(w - 40, 112, 4, w - 40, 112, 150);
       g.addColorStop(0, "rgba(255,170,90,0.55)");
       g.addColorStop(1, "rgba(255,170,90,0)");
@@ -1219,7 +2741,7 @@
         r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, th.trim);
       });
     } else if (t === "dungeon") {
-      sky(K2, w, 124, "#0e0c24", "#2a2450", 50);
+      sky2(K2, w, 124, "#0e0c24", "#2a2450", 50);
       moon(r, 60, 14);
       for (let x = 0; x < w; x += 44) r(x, 70 + (x % 88 ? 8 : 0), 26, 50, "#16122e");
       r(0, 124, w, h - 124, "#141e26");
@@ -1260,8 +2782,8 @@
     } else level.platforms.forEach((p) => floorBand(r, p, th));
     level.links.forEach((lk) => drawLink(r, K2, level, lk, pl, th));
     const order = ["window", "banner", "gearwall", "portraits", "tapestry"];
-    level.decor.filter((d) => order.includes(d.t)).forEach((d) => DRAW[d.t] && DRAW[d.t](r, K2, d));
-    level.decor.filter((d) => !order.includes(d.t)).forEach((d) => DRAW[d.t] && DRAW[d.t](r, K2, d));
+    level.decor.filter((d) => order.includes(d.t)).forEach((d) => DRAW2[d.t] && DRAW2[d.t](r, K2, d));
+    level.decor.filter((d) => !order.includes(d.t)).forEach((d) => DRAW2[d.t] && DRAW2[d.t](r, K2, d));
     if (t === "hall") {
       cobweb(K2, false, 0);
       cobweb(K2, true, w - 256);
@@ -1274,8 +2796,9 @@
     r(x, y - 2, 1, 1, "#fff3b0");
   };
   function drawDynamic(K2, level, st) {
-    const r = R(K2), f = Math.floor(st.t / 18), t = st.t;
-    level.decor.forEach((d) => {
+    const r = R(K2), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny;
+    if (sun) sunnyMotion(K2, level, t);
+    (sun ? [] : level.decor).forEach((d) => {
       switch (d.t) {
         case "sconce":
           flame(K2, r, d.x, d.y, f + (d.x >> 3));
@@ -1377,15 +2900,15 @@
     level.hotspots.forEach((h) => {
       if (st.doneHs[h.id]) return;
       const [gx, gy, gr] = h.glow;
-      glow(K2, gx, gy, gr + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
-      K2.strokeStyle = "rgba(255,226,140," + (0.35 + pulse * 0.55).toFixed(3) + ")";
-      K2.lineWidth = 1;
+      glow(K2, gx, gy, gr + pulse * 5, (sun ? "rgba(255,90,160," : "rgba(255,224,138,") + (sun ? 0.04 + pulse * 0.08 : 0.1 + pulse * 0.16).toFixed(3) + ")");
+      K2.strokeStyle = (sun ? "rgba(214,40,120," : "rgba(255,226,140,") + (0.35 + pulse * 0.55).toFixed(3) + ")";
+      K2.lineWidth = sun ? 2 : 1;
       const [hx, hy, hw, hh] = h.hit;
       K2.strokeRect(hx + 4.5, hy + 4.5, hw - 9, hh - 9);
       const sp = Math.floor(t / 9) % 4;
       const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
-      r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, "#fff3b0");
-      r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, "#fff3b0");
+      r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, sun ? "#d6287a" : "#fff3b0");
+      r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, sun ? "#d6287a" : "#fff3b0");
     });
     level.links.forEach((lk) => {
       if (lk.type === "vine") {
@@ -1402,9 +2925,11 @@
       }
       if (lk.type === "ride") {
         const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2;
-        gear(K2, mx, my, 14, t / 40, "#a07a1a", "#6a4a1a");
-        gear(K2, lk.a.x + 6, A.y - 2, 6, -t / 25, "#a07a1a", "#6a4a1a");
-        gear(K2, lk.b.x - 6, B.y - 2, 6, t / 25, "#a07a1a", "#6a4a1a");
+        if (!sun) {
+          gear(K2, mx, my, 14, t / 40, "#a07a1a", "#6a4a1a");
+          gear(K2, lk.a.x + 6, A.y - 2, 6, -t / 25, "#a07a1a", "#6a4a1a");
+          gear(K2, lk.b.x - 6, B.y - 2, 6, t / 25, "#a07a1a", "#6a4a1a");
+        }
       }
       if (lk.type === "ladder") {
         const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p);
@@ -1414,9 +2939,10 @@
     if (st.egg && level.egg) {
       const [hx, hy, hw, hh] = level.egg.hit, ph = t % 150 / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0, cx = hx + hw / 2, cy = hy + hh / 2;
       if (a > 0) {
-        glow(K2, cx, cy, 6 + a * 4, "rgba(255,220,255," + (a * 0.35).toFixed(2) + ")");
-        r(cx - 1, cy - 4, 2, 8, "rgba(255,240,255," + a.toFixed(2) + ")");
-        r(cx - 4, cy - 1, 8, 2, "rgba(255,240,255," + a.toFixed(2) + ")");
+        const c = sun ? "rgba(150,60,200," : "rgba(255,240,255,";
+        glow(K2, cx, cy, 6 + a * 4, (sun ? "rgba(190,100,255," : "rgba(255,220,255,") + (a * 0.35).toFixed(2) + ")");
+        r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ")");
+        r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ")");
       }
     }
     const ex = level.exit, ep = level.platforms.find((p) => p.id === ex.p);
@@ -1424,7 +2950,7 @@
       const p = 0.6 + 0.4 * Math.sin(t / 12), [hx, hy, hw] = ex.hit, mid = hx + hw / 2;
       if (ex.kind === "door") {
         const dy = ep.y - 72;
-        arch(r, ex.x, dy, 30, 62, "#2a2048", 2);
+        arch(r, ex.x, dy, 30, 62, sun ? "#ffffff" : "#2a2048", 2);
         arch(r, ex.x + 2, dy + 2, 26, 58, "#ffe9a8", 0);
         glow(K2, ex.x + 15, dy + 38, 30 + p * 4, "rgba(255,233,168,0.12)");
         r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, "#fff");
@@ -1432,232 +2958,13 @@
         r(ex.x + 22, dy + 42, 1, 1, "#fff");
       } else glow(K2, mid, hy + 30, 34 + p * 5, "rgba(255,233,168,0.18)");
       const by = hy - 16 + Math.round(Math.sin(t / 8) * 3);
-      r(mid - 4, by, 8, 3, "#ffd25a");
-      r(mid - 3, by + 3, 6, 3, "#ffd25a");
-      r(mid - 2, by + 6, 4, 2, "#ffd25a");
-      r(mid - 1, by + 8, 2, 2, "#ffd25a");
+      const ac2 = sun ? "#d6287a" : "#ffd25a";
+      r(mid - 4, by, 8, 3, ac2);
+      r(mid - 3, by + 3, 6, 3, ac2);
+      r(mid - 2, by + 6, 4, 2, ac2);
+      r(mid - 1, by + 8, 2, 2, ac2);
     }
   }
-
-  // ../js/levels.js
-  var LEVELS = [
-    {
-      id: 1,
-      theme: "hall",
-      name: "Moonlit Hall",
-      item: "Moon Key",
-      w: 512,
-      h: 144,
-      start: { p: "a", x: 40 },
-      story: "Grandpa Dracula is in a grumpy mood. The sun comes up soon and he cannot find his sunglasses! Find the pieces of the Moon Key to open the way.",
-      egg: { id: "note", p: "a", hit: [262, 64, 18, 20], cx: 271, clue: "A tiny note is hidden in the wall: Grandpa was last seen reading in the library.", riddle: 1 },
-      intro: "Welcome to my manor, little one! Tap the glowing things to find the pieces of the Moon Key.",
-      platforms: [{ id: "a", x1: 10, x2: 502, y: 110 }],
-      links: [],
-      decor: [
-        { t: "banner", x: 13 },
-        { t: "window", x: 64 },
-        { t: "sconce", x: 44, y: 44 },
-        { t: "cat", x: 113 },
-        { t: "sconce", x: 158, y: 44 },
-        { t: "shelf", x: 176 },
-        { t: "candelabra", x: 232 },
-        { t: "sconce", x: 276, y: 44 },
-        { t: "window", x: 300 },
-        { t: "sconce", x: 346, y: 44 },
-        { t: "armor", x: 356 },
-        { t: "banner", x: 392 },
-        { t: "sconce", x: 428, y: 44 },
-        { t: "door", x: 440 },
-        { t: "sconce", x: 484, y: 44 }
-      ],
-      hotspots: [
-        { id: "cat", games: ["stars", "spell"], p: "a", hit: [108, 14, 46, 54], cx: 131, glow: [131, 42, 28] },
-        { id: "book", games: ["spell", "wizard"], p: "a", hit: [176, 30, 34, 70], cx: 193, glow: [192, 48, 12] },
-        { id: "candles", games: ["count", "order"], p: "a", hit: [228, 52, 34, 50], cx: 244, glow: [244, 70, 20] },
-        { id: "armor", games: ["order", "count"], p: "a", hit: [352, 48, 28, 54], cx: 366, glow: [366, 76, 22] }
-      ],
-      monster: { type: "bat", games: ["basket", "add"], p: "a", x: 416, y: 62, blockX: 394, dir: "right", size: 2, patrol: [270, 470] },
-      exit: { kind: "door", p: "a", cx: 455, hit: [436, 36, 38, 66], x: 440 }
-    },
-    {
-      id: 2,
-      theme: "library",
-      name: "Library",
-      item: "Book Key",
-      w: 640,
-      h: 144,
-      start: { p: "f", x: 40 },
-      story: "The Moon Key worked! Grandpa Dracula loves to read at night, so the sunglasses might be somewhere in the library. Make the Book Key to move on.",
-      egg: { id: "bookmark", p: "f", hit: [186, 88, 20, 22], cx: 196, clue: "A bookmark slips out of a book: He ran up the grand stairs, chased by a hungry bookworm!", riddle: 2 },
-      intro: "Shh, this is my library! Find the pieces of the Book Key. Climb the ladder to reach the desk.",
-      platforms: [{ id: "f", x1: 10, x2: 630, y: 110 }, { id: "l", x1: 360, x2: 600, y: 62 }],
-      links: [{ id: "lad", type: "ladder", a: { p: "f", x: 380 }, b: { p: "l", x: 380 }, auto: false }],
-      decor: [
-        { t: "lamp", x: 40 },
-        { t: "bigshelf", x: 80 },
-        { t: "lamp", x: 168 },
-        { t: "globe", x: 222 },
-        { t: "lamp", x: 300 },
-        { t: "loft", x: 360, w: 240, y: 62 },
-        { t: "fireplace", x: 446 },
-        { t: "desk", x: 500, y: 62 },
-        { t: "shelfdoor", x: 604 }
-      ],
-      hotspots: [
-        { id: "shelf", games: ["wizard", "stars"], p: "f", hit: [78, 22, 66, 84], cx: 111, glow: [111, 58, 20] },
-        { id: "globe", games: ["add", "count"], p: "f", hit: [214, 62, 44, 48], cx: 236, glow: [236, 84, 18] },
-        { id: "fire", games: ["count", "add"], p: "f", hit: [444, 72, 64, 38], cx: 476, glow: [476, 94, 22] },
-        { id: "ink", games: ["spell", "wizard"], p: "l", hit: [496, 34, 46, 28], cx: 520, glow: [520, 50, 16] }
-      ],
-      monster: { type: "worm", games: ["stars", "wizard"], p: "f", x: 586, y: 96, blockX: 566, dir: "right", patrol: [340, 600] },
-      exit: { kind: "door", p: "f", cx: 616, hit: [600, 54, 34, 56], x: 604 }
-    },
-    {
-      id: 3,
-      theme: "stair",
-      name: "Grand Stairwell",
-      item: "Lantern",
-      w: 640,
-      h: 288,
-      start: { p: "f1", x: 40 },
-      story: "Up the grand stairs we go! A bookworm chased Grandpa up here, and he may have dropped his sunglasses. Find the pieces of the Lantern.",
-      egg: { id: "whisper", p: "f3", hit: [214, 84, 22, 22], cx: 225, clue: "A portrait whispers: He went out to the ramparts to look at the moon.", riddle: 3 },
-      intro: "Up we go! Climb the grand stairs and find the pieces of the Lantern.",
-      platforms: [{ id: "f1", x1: 10, x2: 250, y: 254 }, { id: "f2", x1: 370, x2: 630, y: 182 }, { id: "f3", x1: 10, x2: 510, y: 110 }],
-      links: [
-        { id: "s1", type: "stairs", a: { p: "f1", x: 250 }, b: { p: "f2", x: 370 }, auto: true },
-        { id: "s2", type: "stairs", a: { p: "f2", x: 630 }, b: { p: "f3", x: 510 }, auto: true }
-      ],
-      decor: [
-        { t: "window", x: 30, y: 150, h: 96 },
-        { t: "portraits", x: 70, y: 196 },
-        { t: "chandelier", x: 446, y: 128 },
-        { t: "window", x: 400, y: 70, h: 100 },
-        { t: "tapestry", x: 556, y: 116 },
-        { t: "window", x: 100, y: 10, h: 90 },
-        { t: "mirror", x: 280, y: 36 },
-        { t: "lantern", x: 20, y: 70 },
-        { t: "door", x: 24 },
-        { t: "sconce", x: 200, y: 44 },
-        { t: "sconce", x: 380, y: 44 }
-      ],
-      hotspots: [
-        { id: "portraits", games: ["order", "add"], p: "f1", hit: [66, 190, 150, 60], cx: 140, glow: [140, 220, 46] },
-        { id: "chandelier", games: ["minus", "count"], p: "f2", hit: [446, 120, 70, 44], cx: 480, glow: [480, 142, 26] },
-        { id: "tapestry", games: ["wizard", "stars"], p: "f2", hit: [552, 112, 50, 70], cx: 578, glow: [578, 146, 22] },
-        { id: "mirror", games: ["oddOneOut", "order"], p: "f3", hit: [276, 32, 46, 70], cx: 300, glow: [300, 66, 26] }
-      ],
-      monster: { type: "knight", games: ["give", "minus"], p: "f3", x: 146, y: 82, blockX: 172, dir: "left", patrol: [90, 300] },
-      exit: { kind: "door", p: "f3", cx: 40, hit: [18, 36, 44, 74], x: 24, style: "landing" }
-    },
-    {
-      id: 4,
-      theme: "ramparts",
-      name: "Ramparts",
-      item: "Bat Wings",
-      w: 704,
-      h: 144,
-      start: { p: "p1", x: 40 },
-      story: "The cold night air! Grandpa came out to the ramparts to look at the moon. Hop along the wall and find the Bat Wings.",
-      egg: { id: "crow", p: "p3", hit: [496, 88, 22, 22], cx: 507, clue: "A friendly crow caws: He dropped something near the old clock tower!", riddle: 4 },
-      intro: "Fresh night air! Hop along the castle walls and find the Bat Wings.",
-      platforms: [{ id: "p1", x1: 10, x2: 210, y: 110 }, { id: "p2", x1: 240, x2: 380, y: 100 }, { id: "p3", x1: 410, x2: 530, y: 110 }, { id: "p4", x1: 560, x2: 692, y: 100 }],
-      links: [
-        { id: "h1", type: "hop", a: { p: "p1", x: 210 }, b: { p: "p2", x: 240 }, auto: true },
-        { id: "h2", type: "hop", a: { p: "p2", x: 380 }, b: { p: "p3", x: 410 }, auto: true },
-        { id: "h3", type: "hop", a: { p: "p3", x: 530 }, b: { p: "p4", x: 560 }, auto: true }
-      ],
-      decor: [{ t: "flags", x: 84, y: 110 }, { t: "cannon", x: 270, y: 100 }, { t: "vane", x: 452, y: 110 }, { t: "nest", x: 584, y: 100 }, { t: "gapsign", x: 664, y: 100 }],
-      hotspots: [
-        { id: "flags", games: ["pattern", "count"], p: "p1", hit: [84, 24, 62, 58], cx: 112, glow: [114, 46, 28] },
-        { id: "balls", games: ["add", "minus"], p: "p2", hit: [272, 68, 52, 32], cx: 296, glow: [298, 86, 18] },
-        { id: "vane", games: ["stars", "wizard"], p: "p3", hit: [452, 28, 38, 82], cx: 470, glow: [470, 56, 18] },
-        { id: "nest", games: ["count", "order"], p: "p4", hit: [582, 16, 50, 84], cx: 606, glow: [606, 40, 20] }
-      ],
-      monster: { type: "gargoyle", games: ["spell", "stars"], p: "p4", x: 650, y: 72, blockX: 640, dir: "right", patrol: [578, 676] },
-      exit: { kind: "glide", p: "p4", cx: 684, hit: [664, 40, 40, 60], x: 672 }
-    },
-    {
-      id: 5,
-      theme: "clock",
-      name: "Clock Tower",
-      item: "Brass Gear",
-      w: 672,
-      h: 288,
-      start: { p: "a", x: 40 },
-      story: "Tick tock! Grandpa passed through the clock tower, and something fell here. Ride the gears up and find the Brass Gear.",
-      egg: { id: "cog", p: "a", hit: [132, 230, 22, 24], cx: 143, clue: "A tiny gear box clicks open: The glasses fell down the old well when the clock struck!", riddle: 5 },
-      intro: "Tick tock! Ride the gears up the tower and find the Brass Gear pieces.",
-      platforms: [{ id: "a", x1: 10, x2: 170, y: 254 }, { id: "b", x1: 250, x2: 440, y: 182 }, { id: "c", x1: 520, x2: 660, y: 110 }],
-      links: [
-        { id: "r1", type: "ride", a: { p: "a", x: 170 }, b: { p: "b", x: 250 }, auto: true },
-        { id: "r2", type: "ride", a: { p: "b", x: 440 }, b: { p: "c", x: 520 }, auto: true }
-      ],
-      decor: [{ t: "pendulum", x: 90, y: 160 }, { t: "clockface", x: 330, y: 138 }, { t: "bellrope", x: 410, y: 100 }, { t: "gearbox", x: 554, y: 96 }, { t: "gearwall", x: 60, y: 60 }, { t: "gearwall", x: 470, y: 230 }, { t: "liftdoor", x: 636, y: 110 }],
-      hotspots: [
-        { id: "pendulum", games: ["order", "add"], p: "a", hit: [64, 160, 52, 94], cx: 90, glow: [90, 214, 24] },
-        { id: "clock", games: ["clock", "order"], p: "b", hit: [296, 106, 68, 68], cx: 330, glow: [330, 140, 32] },
-        { id: "rope", games: ["minus", "count"], p: "b", hit: [398, 104, 26, 78], cx: 410, glow: [410, 150, 14] },
-        { id: "gearbox", games: ["pattern", "oddOneOut"], p: "c", hit: [548, 70, 44, 40], cx: 570, glow: [570, 92, 18] }
-      ],
-      monster: { type: "owl", games: ["wizard", "stars"], p: "c", x: 628, y: 78, blockX: 610, dir: "right", patrol: [536, 646] },
-      exit: { kind: "lift", p: "c", cx: 646, hit: [630, 60, 34, 50], x: 636 }
-    },
-    {
-      id: 6,
-      theme: "dungeon",
-      name: "Dungeon",
-      item: "Moon Potion",
-      w: 704,
-      h: 288,
-      start: { p: "t", x: 40 },
-      story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
-      egg: { id: "bone", p: "d", hit: [486, 232, 20, 22], cx: 496, clue: "A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!", riddle: 6 },
-      intro: "Down the well we go! Find the pieces of the Moon Potion to grow the vine ladder.",
-      platforms: [{ id: "t", x1: 10, x2: 200, y: 110 }, { id: "d", x1: 230, x2: 650, y: 254 }, { id: "v", x1: 650, x2: 692, y: 110 }],
-      links: [
-        { id: "well", type: "well", a: { p: "t", x: 200 }, b: { p: "d", x: 230 }, auto: true },
-        { id: "vine", type: "vine", a: { p: "d", x: 650 }, b: { p: "v", x: 650 }, auto: false, locked: true }
-      ],
-      decor: [{ t: "well", x: 150 }, { t: "torch", x: 50, y: 60 }, { t: "cell", x: 268, y: 176 }, { t: "potions", x: 350, y: 188 }, { t: "skullcandles", x: 444, y: 200 }, { t: "dmap", x: 520, y: 178 }, { t: "torch", x: 300, y: 190 }, { t: "torch", x: 600, y: 190 }],
-      hotspots: [
-        { id: "cell", games: ["spell", "wizard"], p: "d", hit: [266, 176, 48, 78], cx: 290, glow: [290, 216, 26] },
-        { id: "potions", games: ["basket", "count"], p: "d", hit: [348, 186, 44, 68], cx: 370, glow: [370, 222, 22] },
-        { id: "skulls", games: ["count", "order"], p: "d", hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
-        { id: "map", games: ["give", "add"], p: "d", hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
-      ],
-      monster: { type: "skeleton", games: ["add", "minus"], p: "d", x: 624, y: 222, blockX: 604, dir: "right", patrol: [330, 632] },
-      exit: { kind: "vine", p: "d", cx: 650, hit: [630, 110, 40, 144], x: 650, link: "vine" }
-    },
-    {
-      id: 7,
-      theme: "roof",
-      name: "Rooftop",
-      item: "Sunglasses",
-      w: 672,
-      h: 144,
-      start: { p: "r1", x: 40 },
-      story: "The rooftop at last, and the sky is turning pink! Grandpa Dracula is waiting. Find the clues, then solve his sunglasses puzzle before the sun comes up.",
-      egg: { id: "sunkey", p: "r1", hit: [172, 90, 22, 22], cx: 183, clue: "A tiny sun charm: Grandpa hid his glasses so the sun could not find him. Silly Grandpa!", riddle: 7 },
-      intro: "The rooftop! Grandpa Dracula lost his sunglasses. Help him find them before sunrise.",
-      platforms: [{ id: "r1", x1: 10, x2: 200, y: 110 }, { id: "r2", x1: 230, x2: 380, y: 98 }, { id: "r3", x1: 410, x2: 650, y: 110 }],
-      links: [
-        { id: "h1", type: "hop", a: { p: "r1", x: 200 }, b: { p: "r2", x: 230 }, auto: true },
-        { id: "h2", type: "hop", a: { p: "r2", x: 380 }, b: { p: "r3", x: 410 }, auto: true }
-      ],
-      decor: [{ t: "chimney", x: 118, y: 110 }, { t: "weathercat", x: 262, y: 98 }, { t: "moondial", x: 334, y: 98 }, { t: "telescope", x: 430, y: 110 }, { t: "batchoir", x: 500, y: 110 }, { t: "sunrise", x: 620, y: 110 }],
-      hotspots: [
-        { id: "chimney", games: ["count", "order"], p: "r1", hit: [114, 44, 52, 66], cx: 140, glow: [140, 70, 24] },
-        { id: "cat", games: ["stars", "wizard"], p: "r2", hit: [256, 46, 40, 52], cx: 276, glow: [276, 70, 18] },
-        { id: "dial", games: ["clock", "order"], p: "r2", hit: [330, 58, 44, 40], cx: 352, glow: [352, 80, 18] },
-        { id: "scope", games: ["oddOneOut", "pattern"], p: "r3", hit: [426, 50, 46, 60], cx: 450, glow: [450, 80, 20] },
-        { id: "choir", games: ["spell", "wizard"], p: "r3", hit: [496, 26, 60, 84], cx: 526, glow: [526, 56, 26] }
-      ],
-      monster: { type: "dracula", games: [["bossSun", "count", "glasses"]], p: "r3", x: 606, y: 70, blockX: 584, dir: "right", boss: true, patrol: [432, 628] },
-      exit: { kind: "ending", p: "r3", cx: 630, hit: [600, 40, 50, 70], x: 620 }
-    }
-  ];
 
   // ../js/engine.js
   function fitCanvas(canvas, well2) {
@@ -1744,25 +3051,25 @@
       input.left = input.right = false;
     });
   }
-  function holdButton(el3, key) {
+  function holdButton(el4, key) {
     const on = (e) => {
       e.preventDefault();
       try {
-        el3.setPointerCapture(e.pointerId);
+        el4.setPointerCapture(e.pointerId);
       } catch (x) {
       }
       input[key] = true;
-      el3.classList.add("down");
+      el4.classList.add("down");
     };
     const off = (e) => {
       input[key] = false;
-      el3.classList.remove("down");
+      el4.classList.remove("down");
     };
-    el3.addEventListener("pointerdown", on);
-    el3.addEventListener("pointerup", off);
-    el3.addEventListener("pointercancel", off);
-    el3.addEventListener("lostpointercapture", off);
-    el3.addEventListener("contextmenu", (e) => e.preventDefault());
+    el4.addEventListener("pointerdown", on);
+    el4.addEventListener("pointerup", off);
+    el4.addEventListener("pointercancel", off);
+    el4.addEventListener("lostpointercapture", off);
+    el4.addEventListener("contextmenu", (e) => e.preventDefault());
   }
 
   // ../js/puzzles/art.js
@@ -2112,6 +3419,11 @@
       noise(0, 0.06, 0.012, "lowpass", 500 + rnd(300));
     },
     creak() {
+      if (prefs.world === "sunny") {
+        bell(880, 0, 0.4, 0.04);
+        bell(1175, 0.1, 0.5, 0.035);
+        return;
+      }
       const a = au();
       if (!a || !prefs.sound || a.state !== "running") return;
       const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
@@ -2240,8 +3552,35 @@
       [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * 0.07, 0.35, "triangle", 0.08));
       bell(1976, 0.4, 0.6, 0.04);
       tone(110, 0.36, 0.3, "sine", 0.12);
-    }
+    },
     // spell and a thump
+    ro() {
+      [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.1, 0.6, 0.06));
+    },
+    // crown chime
+    lu() {
+      [1760, 2349, 1976, 2637, 2217].forEach((f, i) => tone(f, i * 0.09, 0.5, "sine", 0.045));
+    },
+    // wind chime
+    cl() {
+      glide(0, 0.28, [[0, 220], [1, 700]], "sine", 0.13);
+      [0, 1, 2].forEach((i) => glide(0.34 + i * 0.11, 0.08, [[0, 900 - i * 60], [1, 1150 - i * 60]], "sine", 0.07));
+    },
+    // boing and giggle
+    so() {
+      [[523, 0, 0.12], [523, 0.14, 0.12], [659, 0.28, 0.12], [784, 0.42, 0.5]].forEach(([f, t, d]) => tone(f, t, d, "sawtooth", 0.06));
+    },
+    // trumpet
+    br() {
+      glide(0, 0.5, [[0, 160], [0.4, 240], [1, 150]], "sawtooth", 0.09, 600, [11, 14]);
+    },
+    // happy growl
+    sp() {
+      glide(0, 0.09, [[0, 500], [1, 1100]], "sine", 0.12);
+      glide(0.13, 0.09, [[0, 700], [1, 1400]], "sine", 0.1);
+      bell(1568, 0.28, 0.4, 0.05);
+    }
+    // leafy pop
   };
   var MON_SND = {
     bat() {
@@ -2273,6 +3612,34 @@
     },
     dracula() {
       for (let i = 0; i < 3; i++) glide(i * 0.27, 0.22, [[0, 260 - i * 30], [1, 190 - i * 25]], "sawtooth", 0.07, 900, [9, 6]);
+    },
+    flora() {
+      [1319, 1568, 1319, 1760, 2093].forEach((f, i) => tone(f, i * 0.08, 0.2, "sine", 0.06));
+    },
+    // flutter
+    chirp() {
+      [0, 0.16, 0.42].forEach((t) => glide(t, 0.1, [[0, 1900], [1, 2700]], "sine", 0.08));
+    },
+    ladybug() {
+      [523, 659, 784].forEach((f, i) => tone(f, i * 0.12, 0.2, "triangle", 0.1));
+      tone(1047, 0.4, 0.35, "triangle", 0.09);
+    },
+    // a little salute
+    swan() {
+      glide(0, 0.35, [[0, 620], [0.4, 700], [1, 520]], "triangle", 0.11, 1800);
+      noise(0.4, 0.25, 0.07, "bandpass", 1500);
+    },
+    // honk and a splash
+    unicorn() {
+      glide(0, 0.7, [[0, 700], [0.2, 1050], [1, 520]], "triangle", 0.08, null, [16, 40]);
+      bell(1976, 0.55, 0.6, 0.04);
+    },
+    // a soft whinny
+    twinkle() {
+      [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * 0.09, 0.45, 0.045));
+    },
+    sunbeam() {
+      [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.14, 0.7, 0.07));
     }
   };
   sfx.mon = (t) => {
@@ -2342,12 +3709,12 @@
       CH: [[48, 55, 64], [52, 55, 59], [53, 57, 60], [48, 55, 64], [57, 60, 64], [50, 57, 62], [55, 59, 62], [48, 55, 64]],
       MEL: [[79, 0, 76, 0, 72, 0], [76, 0, 79, 0, 71, 0], [77, 0, 72, 0, 69, 0], [76, 0, 72, 0, 67, 0], [81, 0, 76, 0, 72, 0], [77, 0, 74, 0, 69, 0], [74, 0, 79, 0, 83, 0], [79, 0, 0, 0, 0, 0]],
       step(t, n) {
-        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C2 = this.CH[bar];
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
         if (s === 0) {
-          C2.forEach((m2) => mnote(hz(m2 + 12), t, E2 * 6.5, "sine", 0.04, 0.8));
-          mnote(hz(C2[0] - 12), t, E2 * 6, "sine", 0.08, 0.3);
+          C3.forEach((m2) => mnote(hz(m2 + 12), t, E2 * 6.5, "sine", 0.04, 0.8));
+          mnote(hz(C3[0] - 12), t, E2 * 6, "sine", 0.08, 0.3);
         }
-        if (s === 2 || s === 4) mnote(hz(C2[s === 2 ? 1 : 2] + 12), t, 1.4, "sine", 0.028, 0.01);
+        if (s === 2 || s === 4) mnote(hz(C3[s === 2 ? 1 : 2] + 12), t, 1.4, "sine", 0.028, 0.01);
         const m = this.MEL[bar][s];
         if (m) {
           mnote(hz(m), t, 1.9, "sine", 0.07, 0.01);
@@ -2364,10 +3731,10 @@
       CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
       MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
       step(t, n) {
-        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C2 = this.CH[bar];
-        if (s === 0) mnote(hz(C2[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
-        if (s === 3) mnote(hz(C2[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
-        if (s === 2 || s === 4 || s === 5) C2.forEach((m2) => mnote(hz(m2), t, E2 * 1.5, "triangle", 0.022, 0.015));
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
+        if (s === 0) mnote(hz(C3[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
+        if (s === 3) mnote(hz(C3[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
+        if (s === 2 || s === 4 || s === 5) C3.forEach((m2) => mnote(hz(m2), t, E2 * 1.5, "triangle", 0.022, 0.015));
         const m = this.MEL[bar][s];
         if (m) {
           mnote(hz(m), t, 1.2, "sine", 0.085, 5e-3);
@@ -2571,7 +3938,7 @@
     await RUN.onRight(node, phrase);
   }
   var T = () => ({ castP: "Tap the magic wand to cast the spell!", castS: "Abracadabra! " });
-  var OBJL = () => ["bat", "star", "gem", "crown", "heart", "flower"].map((n) => ART[n]).filter(Boolean);
+  var OBJL = () => [document.body.classList.contains("sunny") ? "flower" : "bat", "star", "gem", "crown", "heart", "flower"].map((n) => ART[n]).filter(Boolean);
   var WANDI = () => ART.wand;
   var hasArt = (p) => p.startsWith("svg:") || !!E2A[nz(p)];
   var P = (p) => {
@@ -2900,9 +4267,9 @@
   var SIGHT = [["the", 1], ["a", 1], ["I", 1], ["is", 1], ["to", 1], ["go", 1], ["no", 1], ["my", 1], ["we", 1], ["me", 1], ["he", 1], ["and", 1], ["she", 2], ["you", 2], ["was", 2], ["are", 2], ["for", 2], ["of", 2], ["see", 2], ["said", 3], ["have", 3], ["they", 3], ["like", 3], ["come", 3], ["here", 3], ["with", 3], ["there", 4], ["what", 4], ["where", 4], ["when", 4], ["little", 5], ["could", 5], ["can", 2], ["do", 2], ["will", 3], ["this", 3], ["that", 3], ["look", 3], ["play", 4], ["want", 4], ["good", 4], ["put", 4]];
   var RECENT = {};
   var seenN = (k) => S.seen && S.seen[k] || 0;
-  function fresh(pool, key, bucket) {
+  function fresh2(pool, key, bucket) {
     const kf = typeof key === "function" ? key : ((x) => x);
-    const rec = RECENT[bucket] || (RECENT[bucket] = []), sset = /* @__PURE__ */ new Set(), uniq = [];
+    const rec2 = RECENT[bucket] || (RECENT[bucket] = []), sset = /* @__PURE__ */ new Set(), uniq = [];
     pool.forEach((x) => {
       const k2 = kf(x);
       if (!sset.has(k2)) {
@@ -2911,15 +4278,15 @@
       }
     });
     const keep = Math.min(12, Math.floor(uniq.length / 2));
-    let c = uniq.filter((x) => !rec.slice(-keep).includes(kf(x)));
+    let c = uniq.filter((x) => !rec2.slice(-keep).includes(kf(x)));
     if (!c.length) c = uniq;
     let min = 1e9;
     c.forEach((x) => {
       min = Math.min(min, seenN(bucket + ":" + kf(x)));
     });
     const pk = pick(c.filter((x) => seenN(bucket + ":" + kf(x)) <= min + 1)), k = kf(pk);
-    rec.push(k);
-    if (rec.length > 40) rec.shift();
+    rec2.push(k);
+    if (rec2.length > 40) rec2.shift();
     S.seen = S.seen || {};
     S.seen[bucket + ":" + k] = seenN(bucket + ":" + k) + 1;
     return pk;
@@ -2951,7 +4318,7 @@
       const useEnd = L >= 4 && Math.random() < 0.45;
       if (useEnd) {
         const pool = words().filter((w2) => w2.L <= L && w2.L >= 3 && !VT.includes(w2.t[w2.t.length - 1]) && SND[w2.t[w2.t.length - 1]]);
-        const w = fresh(pool, (x) => x.word, "stars-end");
+        const w = fresh2(pool, (x) => x.word, "stars-end");
         cur.last = w.word;
         const t = w.t[w.t.length - 1];
         const seen = /* @__PURE__ */ new Set([snd(t)]), others = [];
@@ -2969,9 +4336,9 @@
         spoken = "Which one ends with " + SND[t] + "?";
       } else {
         const letters = LET[L].filter((l) => pics().some((p) => p[0] === l));
-        const t = fresh(letters, (x) => x, "stars-l");
+        const t = fresh2(letters, (x) => x, "stars-l");
         cur.last = t;
-        item = fresh(pics().filter((p) => p[0] === t), (p) => p[1], "stars-p");
+        item = fresh2(pics().filter((p) => p[0] === t), (p) => p[1], "stars-p");
         const seen = /* @__PURE__ */ new Set([snd(t)]), others = [];
         shuffle(pics().filter((p) => letters.includes(p[0]))).forEach((p) => {
           if (others.length < nOpt - 1 && !seen.has(snd(p[0]))) {
@@ -3007,7 +4374,7 @@
       setPrompt(prompt, spoken);
     } },
     spell: { w: "reading", make(L, tok) {
-      const w = fresh(wordPool(L), (x) => x.word, "spell");
+      const w = fresh2(wordPool(L), (x) => x.word, "spell");
       cur.last = w.word;
       const toks = w.t, n = toks.length;
       const pool = (L >= 5 ? [...LET[5], ...DIST5] : LET[L]).filter((l) => !toks.includes(l));
@@ -3083,7 +4450,7 @@
       setPrompt("Build the word. Tap the sounds in order.", "Let us build the word. Tap the first sound.");
     } },
     wizard: { w: "reading", make(L, tok) {
-      const w = fresh(wordPool(L), (x) => x.word, "wizard");
+      const w = fresh2(wordPool(L), (x) => x.word, "wizard");
       cur.last = w.word;
       const nOth = L >= 4 ? 3 : 2;
       const cand = words().filter((x) => x.L <= L && x.word !== w.word && x.pic !== w.pic);
@@ -3141,7 +4508,7 @@
     } },
     count: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
+      const N = fresh2(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const em = pick(OBJL());
       let counted = 0;
@@ -3183,7 +4550,7 @@
     } },
     basket: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
+      const N = fresh2(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const opts = numChoices(N, 1, Math.min(20, max + 2), L >= 4 ? 4 : 3);
       const em = pick(OBJL());
@@ -3211,7 +4578,7 @@
     } },
     give: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
+      const N = fresh2(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
       cur.last = N;
       const em = pick(OBJL());
       const total2 = Math.min(20, Math.max(5, N + 3));
@@ -3273,7 +4640,7 @@
       let a, b, key;
       const prs = [];
       for (let x = 1; x <= Math.min(cap, max - 1); x++) for (let y = 1; y <= Math.min(cap, max - x); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q2) => Math.min(q2[0], q2[1]) + "+" + Math.max(q2[0], q2[1]), "add");
+      const pr = fresh2(prs, (q2) => Math.min(q2[0], q2[1]) + "+" + Math.max(q2[0], q2[1]), "add");
       a = pr[0];
       b = pr[1];
       if (Math.random() < 0.5) {
@@ -3340,7 +4707,7 @@
       let a, b, key;
       const prs = [];
       for (let x = 2; x <= max; x++) for (let y = 1; y <= Math.min(x - 1, 10); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q2) => q2[0] + "-" + q2[1], "minus");
+      const pr = fresh2(prs, (q2) => q2[0] + "-" + q2[1], "minus");
       a = pr[0];
       b = pr[1];
       key = a + "-" + b;
@@ -3395,7 +4762,7 @@
       let start, mi, key;
       const prs = [];
       for (let x = 1; x <= max - len + 1; x++) for (let y = L === 1 ? 1 : 0; y < (L === 1 ? 2 : len); y++) prs.push([x, y]);
-      const pr = fresh(prs, (q2) => q2[0] + "/" + q2[1], "order" + L);
+      const pr = fresh2(prs, (q2) => q2[0] + "/" + q2[1], "order" + L);
       start = pr[0];
       mi = pr[1];
       key = start + "/" + mi;
@@ -3428,10 +4795,237 @@
       setPrompt("Which number is missing?", "Count along the path. Which number is missing?");
     } }
   };
-  var HX = { el, rnd: rnd2, pick, shuffle, sleep: sleep2, setPrompt, slip, win: win2, stage, say: say2, sfx, burst, fresh, NW, numChoices, IC, tokCls, SND, P, ART, jig, rowsOf, SIGHT, WORDS, words, tokHTML };
+  var HX = { el, rnd: rnd2, pick, shuffle, sleep: sleep2, setPrompt, slip, win: win2, stage, say: say2, sfx, burst, fresh: fresh2, NW, numChoices, IC, tokCls, SND, P, ART, jig, rowsOf, SIGHT, WORDS, words, tokHTML };
+
+  // ../js/puzzles/maze.js
+  var { el: el2, rnd: rnd3, shuffle: shuffle2, setPrompt: setPrompt2, win: win3, stage: stage2, sfx: sfx2 } = HX;
+  var SIZES = { easy: [4, 3], medium: [5, 4], hard: [7, 5], expert: [8, 6] };
+  var DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+  var C2 = 34;
+  function carve(cols, rows) {
+    const open = Array.from({ length: cols * rows }, () => [false, false, false, false]), seen = /* @__PURE__ */ new Set([0]), st = [0];
+    while (st.length) {
+      const c = st[st.length - 1], x = c % cols, y = Math.floor(c / cols);
+      const next = shuffle2([0, 1, 2, 3]).find((d) => {
+        const nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+        return nx >= 0 && ny >= 0 && nx < cols && ny < rows && !seen.has(ny * cols + nx);
+      });
+      if (next === void 0) {
+        st.pop();
+        continue;
+      }
+      const n = c + DIRS[next][0] + DIRS[next][1] * cols;
+      open[c][next] = true;
+      open[n][(next + 2) % 4] = true;
+      seen.add(n);
+      st.push(n);
+    }
+    return open;
+  }
+  var maze = {
+    w: "math",
+    make(L, tok) {
+      const diff = kid().diff, [cols, rows] = SIZES[diff] || SIZES.easy, open = carve(cols, rows);
+      const step = (c, d) => open[c][d] ? c + DIRS[d][0] + DIRS[d][1] * cols : -1;
+      const path = (from, to) => {
+        const prev = /* @__PURE__ */ new Map([[from, from]]), q2 = [from];
+        while (q2.length) {
+          const c = q2.shift();
+          if (c === to) break;
+          for (let d = 0; d < 4; d++) {
+            const n = step(c, d);
+            if (n >= 0 && !prev.has(n)) {
+              prev.set(n, c);
+              q2.push(n);
+            }
+          }
+        }
+        const out = [];
+        for (let c = to; c !== from; c = prev.get(c)) out.unshift(c);
+        return out;
+      };
+      const goal = cols * rows - 1;
+      const ends = shuffle2(open.map((o, i) => i).filter((i) => i !== 0 && i !== goal && open[i].filter(Boolean).length === 1));
+      let key = diff === "expert" ? ends.length ? ends.shift() : cols - 1 : -1, hasKey = key < 0;
+      const petals = new Set(ends.slice(0, 2));
+      let at = 0, face = 1, walking = false, bumps = 0, idle = 0, hint = [], flash = 0, done = false, got = 0;
+      const trail = /* @__PURE__ */ new Set([0]);
+      const cv2 = el2("canvas", "mazecv");
+      cv2.width = cols * C2 + 4;
+      cv2.height = rows * C2 + 4;
+      cv2.setAttribute("aria-label", "Hedge maze. Walk to the flower.");
+      const K2 = cv2.getContext("2d"), r = R(K2);
+      const pad = el2("div", "mazepad");
+      [["up", 0, "M12 5l8 13H4z"], ["left", 3, "M5 12l13-8v16z"], ["right", 1, "M19 12L6 20V4z"], ["down", 2, "M12 19L4 6h16z"]].forEach(([n, d, p]) => {
+        const b = el2("button", "mz " + n, '<svg viewBox="0 0 24 24"><path d="' + p + '"/></svg>');
+        b.setAttribute("aria-label", "Go " + n);
+        b.onclick = () => move(d);
+        pad.appendChild(b);
+      });
+      const box = el2("div", "mazebox");
+      box.append(cv2, pad);
+      const size = () => {
+        const s = stage2().getBoundingClientRect();
+        if (!s.width) return;
+        const padW = pad.getBoundingClientRect().width + 24, k = Math.min((s.width - padW - 40) / cv2.width, (s.height - 12) / cv2.height);
+        cv2.style.width = Math.floor(cv2.width * k) + "px";
+        cv2.style.height = Math.floor(cv2.height * k) + "px";
+      };
+      const flower2 = (x, y, c) => {
+        [[-6, 0], [6, 0], [0, -6], [0, 6]].forEach(([dx, dy]) => {
+          K2.fillStyle = c;
+          K2.beginPath();
+          K2.arc(x + dx, y + dy, 5, 0, 7);
+          K2.fill();
+        });
+        K2.fillStyle = "#ffe14a";
+        K2.beginPath();
+        K2.arc(x, y, 4, 0, 7);
+        K2.fill();
+      };
+      const mid = (c) => [2 + c % cols * C2 + C2 / 2, 2 + Math.floor(c / cols) * C2 + C2 / 2];
+      let t = 0;
+      const draw = () => {
+        r(0, 0, cv2.width, cv2.height, "#fdf0c8");
+        trail.forEach((c) => {
+          const [x, y] = mid(c);
+          r(x - 3, y + 6, 6, 4, "#ff9ac0");
+        });
+        hint.forEach((c, i) => {
+          const [x, y] = mid(c), a = 0.35 + 0.3 * Math.sin(t / 3 - i);
+          K2.fillStyle = "rgba(255,190,40," + a.toFixed(2) + ")";
+          K2.beginPath();
+          K2.arc(x, y, 11, 0, 7);
+          K2.fill();
+        });
+        petals.forEach((c) => {
+          const [x, y] = mid(c);
+          r(x - 5, y - 3, 6, 7, "#ff7fb0");
+          r(x + 1, y - 5, 5, 6, "#b992ff");
+        });
+        if (!hasKey) {
+          const [x, y] = mid(key);
+          r(x - 8, y - 4, 8, 8, "#c87a1a");
+          r(x - 6, y - 2, 4, 4, "#fdf0c8");
+          r(x, y - 1, 10, 3, "#c87a1a");
+          r(x + 6, y + 2, 3, 4, "#c87a1a");
+        }
+        const [gx, gy] = mid(goal);
+        flower2(gx, gy, hasKey ? "#ff5a9a" : "#b8b0b8");
+        const hedge = (x, y, w, h) => {
+          r(x - 2, y - 2, w + 4, h + 4, "#3a9a3a");
+          r(x - 1, y - 1, w + 2, 2, "#7fd86a");
+        };
+        for (let c = 0; c < cols * rows; c++) {
+          const x = 2 + c % cols * C2, y = 2 + Math.floor(c / cols) * C2;
+          if (!open[c][0]) hedge(x, y, C2, 0);
+          if (!open[c][3]) hedge(x, y, 0, C2);
+          if (c % cols === cols - 1) hedge(x + C2, y, 0, C2);
+          if (c >= cols * (rows - 1)) hedge(x, y + C2, C2, 0);
+        }
+        const [hx, hy] = mid(at), shake = flash > 0 ? flash % 4 < 2 ? 2 : -2 : 0;
+        drawHero(K2, Math.round(hx + shake), Math.round(hy - 14), wk().hero || "ro", walking ? "walk" : done ? "cheer" : "idle", walking ? t % 4 : Math.floor(t / 6), face < 0);
+      };
+      const arrive = (c) => {
+        at = c;
+        trail.add(c);
+        hint = hint.filter((h) => h !== c);
+        if (petals.delete(c)) {
+          got++;
+          sfx2.ping(6 + got * 2);
+        }
+        if (c === key && !hasKey) {
+          hasKey = true;
+          hint = [];
+          sfx2.piece();
+          setPrompt2("You found the key! Now find the flower.", "You found the key! Now walk to the flower.");
+        }
+        if (c === goal) {
+          if (hasKey) {
+            done = true;
+            win3(cv2, got ? "You found the flower, and " + got + (got === 1 ? " petal" : " petals") : "You found the flower");
+          } else setPrompt2("Find the key first!", "The flower is locked. Find the key first.");
+        }
+        draw();
+      };
+      const walk = (cells) => {
+        walking = true;
+        idle = 0;
+        const next = () => {
+          if (tok !== cur.tok) return;
+          if (!cells.length || done) {
+            walking = false;
+            draw();
+            return;
+          }
+          const c = cells.shift();
+          face = c % cols < at % cols ? -1 : c % cols > at % cols ? 1 : face;
+          sfx2.step();
+          arrive(c);
+          setTimeout(next, 130);
+        };
+        next();
+      };
+      const bump = () => {
+        bumps++;
+        flash = 8;
+        sfx2.soft();
+        if (bumps >= 6) showHint();
+      };
+      const showHint = () => {
+        bumps = 0;
+        hint = path(at, hasKey ? goal : key).slice(0, 3);
+      };
+      const move = (d) => {
+        if (walking || done || cur.locked) return;
+        const n = step(at, d);
+        if (n < 0) {
+          bump();
+          return;
+        }
+        if (d === 3) face = -1;
+        if (d === 1) face = 1;
+        walk([n]);
+      };
+      cv2.onclick = (e) => {
+        if (walking || done || cur.locked) return;
+        const rc = cv2.getBoundingClientRect(), x = Math.floor(((e.clientX - rc.left) / rc.width * cv2.width - 2) / C2), y = Math.floor(((e.clientY - rc.top) / rc.height * cv2.height - 2) / C2);
+        if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+        const to = y * cols + x;
+        if (to === at) return;
+        const way = path(at, to), straight = way.every((c) => c % cols === at % cols) || way.every((c) => Math.floor(c / cols) === Math.floor(at / cols));
+        if (straight || way.length <= 3) walk(way);
+        else bump();
+      };
+      cv2.route = () => path(at, hasKey ? goal : key);
+      stage2().append(box);
+      setPrompt2(hasKey ? "Walk to the flower!" : "Find the key, then the flower!", hasKey ? "Help me through the hedge maze. Walk to the flower." : "Find the key in the maze, then walk to the flower.");
+      size();
+      draw();
+      requestAnimationFrame(() => {
+        size();
+        draw();
+      });
+      const timer2 = setInterval(() => {
+        if (tok !== cur.tok || !cv2.parentNode) {
+          clearInterval(timer2);
+          removeEventListener("resize", size);
+          return;
+        }
+        t++;
+        if (flash > 0) flash -= 2;
+        if (!walking && !done && ++idle > 100) {
+          idle = 0;
+          showHint();
+        }
+        draw();
+      }, 120);
+      addEventListener("resize", size);
+    }
+  };
 
   // ../js/puzzles/manor.js
-  var { el: el2, rnd: rnd3, pick: pick2, shuffle: shuffle2, sleep: sleep3, setPrompt: setPrompt2, slip: slip2, win: win3, stage: stage2, say: say3, sfx: sfx2, burst: burst2, fresh: fresh2, NW: NW2, numChoices: numChoices2, tokCls: tokCls2, SND: SND2, SIGHT: SIGHT2 } = HX;
+  var { el: el3, rnd: rnd4, pick: pick2, shuffle: shuffle3, sleep: sleep3, setPrompt: setPrompt3, slip: slip2, win: win4, stage: stage3, say: say3, sfx: sfx3, burst: burst2, fresh: fresh3, NW: NW2, numChoices: numChoices2, tokCls: tokCls2, SND: SND2, SIGHT: SIGHT2 } = HX;
   var numWord = (n) => {
     if (n <= 20) return NW2[n];
     const T2 = ["", "", "twenty", "thirty", "forty"], t = Math.floor(n / 10), o = n % 10;
@@ -3440,7 +5034,7 @@
   var COLORS = ["#e0364f", "#3a7ad0", "#ffd25a", "#3fb86a", "#a05ae0", "#ff8a3a"];
   var SHAPES = ["circle", "star", "square", "moon"];
   function shapeEl(shape, color, size) {
-    const e = el2("span", "pshape " + shape);
+    const e = el3("span", "pshape " + shape);
     e.style.background = color;
     if (size) e.style.setProperty("--sz", size);
     return e;
@@ -3449,7 +5043,7 @@
   var tokEl = (t) => shapeEl(t.shape, t.color);
   var NAME = { "#e0364f": "red", "#3a7ad0": "blue", "#ffd25a": "yellow", "#3fb86a": "green", "#a05ae0": "purple", "#ff8a3a": "orange" };
   function distinctToks(n, byShape) {
-    const cs = shuffle2(COLORS), ss = shuffle2(SHAPES), out = [];
+    const cs = shuffle3(COLORS), ss = shuffle3(SHAPES), out = [];
     for (let i = 0; i < n; i++) out.push({ shape: byShape ? ss[i] : "circle", color: cs[i] });
     return out;
   }
@@ -3462,31 +5056,31 @@
         seq = [];
         for (let i = 0; i < n; i++) seq.push({ grow: start + i, t });
         const next = start + n;
-        stage2().append(el2("div", "patrow"));
-        const row2 = stage2().lastChild;
+        stage3().append(el3("div", "patrow"));
+        const row2 = stage3().lastChild;
         seq.forEach((s) => {
-          const g = el2("div", "pgroup");
+          const g = el3("div", "pgroup");
           for (let i = 0; i < s.grow; i++) g.appendChild(tokEl(s.t));
           row2.appendChild(g);
         });
-        row2.appendChild(el2("div", "pgroup q", "?"));
-        const ch2 = el2("div", "choices");
+        row2.appendChild(el3("div", "pgroup q", "?"));
+        const ch2 = el3("div", "choices");
         numChoices2(next, 1, 9, 3).forEach((k) => {
-          const b = el2("button", "choice");
-          const g = el2("div", "pgroup");
+          const b = el3("button", "choice");
+          const g = el3("div", "pgroup");
           for (let i = 0; i < k; i++) g.appendChild(tokEl(t));
           b.appendChild(g);
           if (k === next) b.dataset.ok = "1";
           b.setAttribute("aria-label", NW2[k]);
           b.onclick = () => {
             if (cur.locked) return;
-            if (k === next) win3(b, "It grows by one. " + NW2[k]);
+            if (k === next) win4(b, "It grows by one. " + NW2[k]);
             else slip2(b);
           };
           ch2.appendChild(b);
         });
-        stage2().append(ch2);
-        setPrompt2("How many come next?", "The pattern grows. How many come next?");
+        stage3().append(ch2);
+        setPrompt3("How many come next?", "The pattern grows. How many come next?");
         return;
       }
       if (L >= 6) {
@@ -3497,29 +5091,29 @@
           for (let i = 0; i < 5; i++) seq6.push(a * Math.pow(2, i));
         } else {
           st = pick2([2, 3, 4, 5, 10]);
-          a = kind === "add" ? 1 + rnd3(20) : 40 + rnd3(30);
+          a = kind === "add" ? 1 + rnd4(20) : 40 + rnd4(30);
           for (let i = 0; i < 5; i++) seq6.push(kind === "add" ? a + st * i : a - st * i);
         }
-        const ans = seq6[4], row2 = el2("div", "patrow");
-        seq6.slice(0, 4).forEach((n) => row2.appendChild(el2("div", "pgroup num", String(n))));
-        row2.appendChild(el2("div", "pgroup q", "?"));
-        const ch2 = el2("div", "choices"), step = seq6[1] - seq6[0];
+        const ans = seq6[4], row2 = el3("div", "patrow");
+        seq6.slice(0, 4).forEach((n) => row2.appendChild(el3("div", "pgroup num", String(n))));
+        row2.appendChild(el3("div", "pgroup q", "?"));
+        const ch2 = el3("div", "choices"), step = seq6[1] - seq6[0];
         const set = /* @__PURE__ */ new Set([ans]);
         [ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans * 2].forEach((v) => {
           if (set.size < 4 && v > 0) set.add(v);
         });
-        shuffle2([...set]).forEach((n) => {
-          const b = el2("button", "choice num", String(n));
+        shuffle3([...set]).forEach((n) => {
+          const b = el3("button", "choice num", String(n));
           if (n === ans) b.dataset.ok = "1";
           b.onclick = () => {
             if (cur.locked) return;
-            if (n === ans) win3(b, "Yes! " + numWord(ans));
+            if (n === ans) win4(b, "Yes! " + numWord(ans));
             else slip2(b);
           };
           ch2.appendChild(b);
         });
-        stage2().append(row2, ch2);
-        setPrompt2("What number comes next?", "Find the rule. What number comes next?");
+        stage3().append(row2, ch2);
+        setPrompt3("What number comes next?", "Find the rule. What number comes next?");
         return;
       }
       let unit;
@@ -3548,55 +5142,57 @@
         const x = { shape: byShape || L >= 5 ? pick2(SHAPES) : "circle", color: pick2(COLORS) };
         if (!opts.some((p) => sameTok(p, x))) opts.push(x);
       }
-      opts = shuffle2(opts);
-      const row = el2("div", "patrow");
+      opts = shuffle3(opts);
+      const row = el3("div", "patrow");
       seq.forEach((s) => {
-        const g = el2("div", "pgroup");
+        const g = el3("div", "pgroup");
         g.appendChild(tokEl(s));
         row.appendChild(g);
       });
-      row.appendChild(el2("div", "pgroup q", "?"));
-      const ch = el2("div", "choices");
+      row.appendChild(el3("div", "pgroup q", "?"));
+      const ch = el3("div", "choices");
       opts.forEach((o) => {
-        const b = el2("button", "choice");
+        const b = el3("button", "choice");
         b.appendChild(tokEl(o));
         const ok = sameTok(o, answer);
         if (ok) b.dataset.ok = "1";
         b.setAttribute("aria-label", NAME[o.color] + " " + o.shape);
         b.onclick = () => {
           if (cur.locked) return;
-          if (ok) win3(b, "Yes, the pattern keeps going.");
+          if (ok) win4(b, "Yes, the pattern keeps going.");
           else slip2(b);
         };
         ch.appendChild(b);
       });
-      stage2().append(row, ch);
-      setPrompt2(prompt, "Look at the pattern. What comes next?");
+      stage3().append(row, ch);
+      setPrompt3(prompt, "Look at the pattern. What comes next?");
     }
   };
   var ODD = [["\u{1F987}", "\u{1F577}\uFE0F"], ["\u{1F319}", "\u2B50"], ["\u{1F383}", "\u{1F47B}"], ["\u{1F34E}", "\u{1F34C}"], ["\u{1F431}", "\u{1F436}"], ["\u{1F511}", "\u{1F514}"], ["\u{1F56F}\uFE0F", "\u{1F52E}"], ["\u{1F344}", "\u{1F339}"]];
-  function oddGame(L, pairs, prompt, spoken) {
-    const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick2(L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
-    const idx = rnd3(n), ch = el2("div", "choices odd");
+  function oddGame(L, pairs, prompt, spoken, fixed) {
+    const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick2(fixed ? pairs : sunny() ? L >= 6 ? SUN_SIMILAR : SUN_ODD : L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
+    const idx = rnd4(n), ch = el3("div", "choices odd");
     for (let i = 0; i < n; i++) {
-      const isOdd = i === idx, b = el2("button", "choice", isOdd ? diff : same);
+      const isOdd = i === idx, b = el3("button", "choice", isOdd ? diff : same);
       if (isOdd) b.dataset.ok = "1";
       b.onclick = () => {
         if (cur.locked) return;
-        if (isOdd) win3(b, "That one is different!");
+        if (isOdd) win4(b, "That one is different!");
         else slip2(b);
       };
       ch.appendChild(b);
     }
-    stage2().append(ch);
-    setPrompt2(prompt, spoken || prompt);
+    stage3().append(ch);
+    setPrompt3(prompt, spoken || prompt);
   }
   var SIMILAR = [["\u{1F339}", "\u{1F337}"], ["\u{1F34E}", "\u{1F345}"], ["\u{1F319}", "\u{1F31B}"], ["\u{1F514}", "\u{1F6CE}\uFE0F"], ["\u{1F987}", "\u{1F989}"], ["\u2B50", "\u{1F31F}"], ["\u{1F383}", "\u{1F34A}"]];
+  var SUN_ODD = [["\u{1F98B}", "\u{1F41D}"], ["\u2600\uFE0F", "\u2B50"], ["\u{1F338}", "\u{1F33B}"], ["\u{1F34E}", "\u{1F34C}"], ["\u{1F431}", "\u{1F436}"], ["\u{1F511}", "\u{1F514}"], ["\u{1F41E}", "\u{1F422}"], ["\u{1F353}", "\u{1F347}"]];
+  var SUN_SIMILAR = [["\u{1F339}", "\u{1F337}"], ["\u{1F34E}", "\u{1F345}"], ["\u{1F338}", "\u{1F33A}"], ["\u{1F33B}", "\u{1F33C}"], ["\u{1F424}", "\u{1F425}"], ["\u2B50", "\u{1F31F}"], ["\u{1F353}", "\u{1F352}"]];
   var oddOneOut = { w: "math", make(L) {
     oddGame(L, ODD, "Which one is different?");
   } };
   var glasses = { w: "math", make(L) {
-    oddGame(5, [["\u{1F576}\uFE0F", "\u{1F453}"], ["\u{1F453}", "\u{1F576}\uFE0F"]], "Which glasses are different?");
+    oddGame(5, [["\u{1F576}\uFE0F", "\u{1F453}"], ["\u{1F453}", "\u{1F576}\uFE0F"]], "Which glasses are different?", null, true);
   } };
   function clockSvg(h, m) {
     const ha = (h % 12 + m / 60) * 30, ma = m * 6, num = [];
@@ -3613,37 +5209,37 @@
     w: "math",
     make(L, tok) {
       const mins = L <= 2 ? [0] : L <= 4 ? [0, 30] : L === 5 ? [0, 15, 30, 45] : [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
-      const key = fresh2(Array.from({ length: 12 }, (_, i) => i + 1).flatMap((h2) => mins.map((m2) => [h2, m2])), (q2) => q2[0] + ":" + q2[1], "clock" + L);
+      const key = fresh3(Array.from({ length: 12 }, (_, i) => i + 1).flatMap((h2) => mins.map((m2) => [h2, m2])), (q2) => q2[0] + ":" + q2[1], "clock" + L);
       const [h, m] = key;
       cur.last = fmt(h, m);
       const opts = [[h, m]];
-      const tries = shuffle2([...L >= 6 && m % 5 === 0 ? [[Math.max(1, m / 5 || 12), h * 5 % 60]] : [], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, m === 0 ? 30 : 0], [h, 30 - m < 0 ? 0 : 30], [(h + 1) % 12 + 1, m], [h, m === 45 ? 15 : 45]]);
+      const tries = shuffle3([...L >= 6 && m % 5 === 0 ? [[Math.max(1, m / 5 || 12), h * 5 % 60]] : [], [h % 12 + 1, m], [(h + 10) % 12 + 1, m], [h, m === 0 ? 30 : 0], [h, 30 - m < 0 ? 0 : 30], [(h + 1) % 12 + 1, m], [h, m === 45 ? 15 : 45]]);
       const nOpt = L >= 3 ? 4 : 3;
       tries.forEach((t) => {
         if (opts.length < nOpt && !opts.some((o) => o[0] === t[0] && o[1] === t[1])) opts.push(t);
       });
-      const face = el2("div", "clockbox", clockSvg(h, m));
-      const ch = el2("div", "choices");
-      shuffle2(opts).forEach((o) => {
-        const ok = o[0] === h && o[1] === m, b = el2("button", "choice time", fmt(o[0], o[1]));
+      const face = el3("div", "clockbox", clockSvg(h, m));
+      const ch = el3("div", "choices");
+      shuffle3(opts).forEach((o) => {
+        const ok = o[0] === h && o[1] === m, b = el3("button", "choice time", fmt(o[0], o[1]));
         if (ok) b.dataset.ok = "1";
         b.onclick = () => {
           if (cur.locked) return;
-          if (ok) win3(b, "It is " + sayTime(h, m) + ".");
+          if (ok) win4(b, "It is " + sayTime(h, m) + ".");
           else slip2(b);
         };
         ch.appendChild(b);
       });
-      stage2().append(face, ch);
-      setPrompt2("What time is it?", L <= 2 ? "The short hand points to the hour. What time is it?" : "What time is it?");
+      stage3().append(face, ch);
+      setPrompt3("What time is it?", L <= 2 ? "The short hand points to the hour. What time is it?" : "What time is it?");
     }
   };
   function frames(n, color) {
-    const box = el2("div", "tfs");
+    const box = el3("div", "tfs");
     for (let left = n; left > 0; left -= 10) {
-      const f = el2("div", "tf"), c = Math.min(10, left);
+      const f = el3("div", "tf"), c = Math.min(10, left);
       for (let i = 0; i < 10; i++) {
-        const d = el2("i", i < c ? "on" : "");
+        const d = el3("i", i < c ? "on" : "");
         if (i < c) d.style.background = color;
         f.appendChild(d);
       }
@@ -3659,12 +5255,12 @@
         let a, b, ans, k;
         for (let t = 0; t < 30; t++) {
           if (plus) {
-            a = 10 + rnd3(11);
-            b = 1 + rnd3(9);
+            a = 10 + rnd4(11);
+            b = 1 + rnd4(9);
             ans = a + b;
           } else {
-            a = 11 + rnd3(15);
-            b = 1 + rnd3(9);
+            a = 11 + rnd4(15);
+            b = 1 + rnd4(9);
             if (Math.random() < 0.5 && a % 10 >= b) b = a % 10 + 1 > 9 ? 9 : a % 10 + 1;
             ans = a - b;
           }
@@ -3674,42 +5270,42 @@
         recentQ.push(k);
         if (recentQ.length > 6) recentQ.shift();
         cur.last = k;
-        const eq = el2("div", "small eqline", a + (plus ? " + " : " \u2212 ") + b + " = ?");
-        const vis = el2("div", "tfrow");
-        vis.append(frames(a, "#ffd25a"), el2("span", "sym", plus ? "+" : "\u2212"), frames(b, plus ? "#7fe0ff" : "#ff9ac0"));
-        const ch = el2("div", "choices far");
+        const eq = el3("div", "small eqline", a + (plus ? " + " : " \u2212 ") + b + " = ?");
+        const vis = el3("div", "tfrow");
+        vis.append(frames(a, "#ffd25a"), el3("span", "sym", plus ? "+" : "\u2212"), frames(b, plus ? "#7fe0ff" : "#ff9ac0"));
+        const ch = el3("div", "choices far");
         numChoices2(ans, 1, 40, 4).forEach((n) => {
-          const bt = el2("button", "choice num", String(n));
+          const bt = el3("button", "choice num", String(n));
           if (n === ans) bt.dataset.ok = "1";
           bt.onclick = () => {
             if (cur.locked) return;
-            if (n === ans) win3(bt, numWord(a) + (plus ? " plus " : " minus ") + numWord(b) + " is " + numWord(ans));
+            if (n === ans) win4(bt, numWord(a) + (plus ? " plus " : " minus ") + numWord(b) + " is " + numWord(ans));
             else slip2(bt);
           };
           ch.appendChild(bt);
         });
-        stage2().append(eq, vis, ch);
-        setPrompt2(plus ? "How many altogether?" : "How many are left?", numWord(a) + (plus ? " plus " : " minus ") + numWord(b) + ". What is the answer?");
+        stage3().append(eq, vis, ch);
+        setPrompt3(plus ? "How many altogether?" : "How many are left?", numWord(a) + (plus ? " plus " : " minus ") + numWord(b) + ". What is the answer?");
       }
     };
   }
   function spellWord(word, pic, L, tok, prompt) {
     const toks = word.split(""), n = toks.length, abc = "abcdefghijklmnopqrstuvwxyz".split("").filter((c) => !toks.includes(c.toLowerCase()));
-    const tiles = shuffle2([...toks, ...shuffle2(abc).slice(0, 3)]);
-    const card = el2("button", "wordcard" + (n >= 4 ? " long" : ""), pic ? pic : toks.map((t) => '<b class="' + tokCls2(t) + '">' + t + "</b>").join(""));
+    const tiles = shuffle3([...toks, ...shuffle3(abc).slice(0, 3)]);
+    const card = el3("button", "wordcard" + (n >= 4 ? " long" : ""), pic ? pic : toks.map((t) => '<b class="' + tokCls2(t) + '">' + t + "</b>").join(""));
     card.setAttribute("aria-label", "Hear the word");
     card.onclick = () => say3(word, { rate: 0.75 });
-    const slots2 = el2("div", "slots");
+    const slots2 = el3("div", "slots");
     slots2.style.setProperty("--n", n);
     const sl = toks.map(() => {
-      const s = el2("div", "slot");
+      const s = el3("div", "slot");
       slots2.appendChild(s);
       return s;
     });
-    const tray = el2("div", "tray");
+    const tray = el3("div", "tray");
     let pos = 0;
     tiles.forEach((l) => {
-      const b = el2("button", "tile " + tokCls2(l), l);
+      const b = el3("button", "tile " + tokCls2(l), l);
       b.dataset.l = l;
       b.onclick = async () => {
         if (cur.locked || pos >= n || b.disabled) return;
@@ -3720,7 +5316,7 @@
           b.disabled = true;
           b.classList.remove("hint");
           pos++;
-          sfx2.pop();
+          sfx3.pop();
           const rc = s.getBoundingClientRect();
           burst2(rc.left + rc.width / 2, rc.top + rc.height / 2, 3, 0.3);
           if (pos === n) {
@@ -3728,7 +5324,7 @@
             await say3(word, { rate: 0.8 });
             if (tok !== cur.tok) return;
             cur.locked = false;
-            win3(card, "");
+            win4(card, "");
           }
         } else {
           slip2(b);
@@ -3743,11 +5339,11 @@
       };
       tray.appendChild(b);
     });
-    stage2().append(card, slots2, tray);
-    setPrompt2(prompt || "Spell the word. Tap the letters in order.", "Let us spell " + word + ". Tap the first letter.");
+    stage3().append(card, slots2, tray);
+    setPrompt3(prompt || "Spell the word. Tap the letters in order.", "Let us spell " + word + ". Tap the first letter.");
   }
   var sight = { w: "reading", make(L, tok) {
-    const w = fresh2(SIGHT2.filter((s) => s[1] <= 4 && s[0].length >= 2), (s) => s[0], "sight");
+    const w = fresh3(SIGHT2.filter((s) => s[1] <= 4 && s[0].length >= 2), (s) => s[0], "sight");
     cur.last = w[0];
     spellWord(w[0].toLowerCase(), null, L, tok);
   } };
@@ -3756,10 +5352,10 @@
   } };
   var near = (ans, lo, hi) => {
     const set = /* @__PURE__ */ new Set([ans]);
-    shuffle2([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]).forEach((v) => {
+    shuffle3([ans + 1, ans - 1, ans + 10, ans - 10, ans + 2, ans - 2, ans + 5, ans - 5]).forEach((v) => {
       if (set.size < 4 && v >= lo && v <= hi) set.add(v);
     });
-    return shuffle2([...set]);
+    return shuffle3([...set]);
   };
   function numberQuiz(make, far) {
     const recent = [];
@@ -3768,41 +5364,63 @@
       while (cur.last != null && recent.includes(cur.last) && tries++ < 30) q2 = make();
       recent.push(cur.last);
       if (recent.length > 6) recent.shift();
-      const ch = el2("div", far ? "choices far" : "choices");
+      const ch = el3("div", far ? "choices far" : "choices");
       near(q2.ans, 0, 199).forEach((n) => {
-        const b = el2("button", "choice num", String(n));
+        const b = el3("button", "choice num", String(n));
         if (n === q2.ans) b.dataset.ok = "1";
         b.onclick = () => {
           if (cur.locked) return;
-          if (n === q2.ans) win3(b, q2.say);
+          if (n === q2.ans) win4(b, q2.say);
           else slip2(b);
         };
         ch.appendChild(b);
       });
-      stage2().append(el2("div", "small eqline", q2.line), ch);
-      setPrompt2(q2.prompt, q2.spoken);
+      stage3().append(el3("div", "small eqline", q2.line), ch);
+      setPrompt3(q2.prompt, q2.spoken);
     } };
   }
   var skip = numberQuiz(() => {
-    const st = pick2([2, 3, 4, 5, 10]), a = st * (1 + rnd3(4)), seq = [0, 1, 2, 3].map((i) => a + st * i), ans = a + st * 4;
+    const st = pick2([2, 3, 4, 5, 10]), a = st * (1 + rnd4(4)), seq = [0, 1, 2, 3].map((i) => a + st * i), ans = a + st * 4;
     cur.last = st + ":" + a;
     return { ans, line: seq.join(", ") + ", ?", prompt: "Count by " + numWord(st) + "s. What comes next?", spoken: "Count by " + numWord(st) + "s. What comes next?", say: "Yes, " + numWord(ans) };
   });
   var add3 = numberQuiz(() => {
-    const a = 12 + rnd3(50), b = 11 + rnd3(Math.min(39, 98 - a));
+    const a = 12 + rnd4(50), b = 11 + rnd4(Math.min(39, 98 - a));
     cur.last = a + "+" + b;
     return { ans: a + b, line: a + " + " + b + " = ?", prompt: "What is the sum?", spoken: numWord(a) + " plus " + numWord(b) + ". What is the sum?", say: numWord(a) + " plus " + numWord(b) + " is " + numWord(a + b) };
   }, true);
   var minus3 = numberQuiz(() => {
-    const a = 40 + rnd3(60), b = 11 + rnd3(a - 20);
+    const a = 40 + rnd4(60), b = 11 + rnd4(a - 20);
     cur.last = a + "-" + b;
     return { ans: a - b, line: a + " \u2212 " + b + " = ?", prompt: "What is the difference?", spoken: numWord(a) + " minus " + numWord(b) + ". What is the answer?", say: numWord(a) + " minus " + numWord(b) + " is " + numWord(a - b) };
   }, true);
   var TRICKY = ["because", "friend", "people", "enough", "thought", "through", "laugh", "whole", "mother", "father", "sister", "brother", "castle", "tonight", "together", "different", "favorite", "beautiful", "monster", "shadow"];
   var sight2 = { w: "reading", make(L, tok) {
-    const w = fresh2(TRICKY, (x) => x, "tricky");
+    const w = fresh3(TRICKY, (x) => x, "tricky");
     cur.last = w;
     spellWord(w, null, L, tok);
+  } };
+  var bossCrown = { w: "reading", make(L, tok) {
+    const w = kid().diff === "easy" ? "sun" : "crown";
+    spellWord(w, '<span class="bigemoji">' + (w === "sun" ? "\u2600\uFE0F" : "\u{1F451}") + "</span>", L, tok, "Spell " + w.toUpperCase() + " for the princess.");
+  } };
+  var crownSvg = (gem, pts) => '<svg viewBox="0 0 60 50" class="crown"><path d="' + (pts === 3 ? "M6 42V10l14 16L30 6l10 20 14-16v32z" : "M6 42V10l8 14 7-18 9 18 9-18 7 18 8-14v32z") + '" fill="#ffd25a" stroke="#c87a1a" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="33" r="6" fill="' + gem + '"/></svg>';
+  var crowns = { w: "math", make(L) {
+    const n = L <= 2 ? 3 : L <= 4 ? 4 : 6, idx = rnd4(n), [a, b] = shuffle3(["#e0366f", "#2a80c8", "#2f9a4a"]), byPoints = L >= 5 && Math.random() < 0.5;
+    const ch = el3("div", "choices odd");
+    for (let i = 0; i < n; i++) {
+      const isOdd = i === idx, bt = el3("button", "choice", crownSvg(isOdd && !byPoints ? b : a, isOdd && byPoints ? 5 : 3));
+      if (isOdd) bt.dataset.ok = "1";
+      bt.setAttribute("aria-label", isOdd ? "different crown" : "crown");
+      bt.onclick = () => {
+        if (cur.locked) return;
+        if (isOdd) win4(bt, "That is the princess crown!");
+        else slip2(bt);
+      };
+      ch.appendChild(bt);
+    }
+    stage3().append(ch);
+    setPrompt3("Which crown is different?", "One crown is different. Which one is it?");
   } };
   var RIDDLES = {
     1: ["I fly at night and sleep upside down. What am I?", "\u{1F987}", ["\u{1F41F}", "\u{1F436}"]],
@@ -3813,78 +5431,34 @@
     6: ["I bubble in a pot and I am a magic drink. What am I?", "\u{1F9EA}", ["\u{1F9F8}", "\u{1F97E}"]],
     7: ["I come up in the morning and make the day bright. What am I?", "\u2600\uFE0F", ["\u{1F319}", "\u2B50"]]
   };
+  var SUN_RIDDLES = {
+    1: ["I am small and brown with a little cap, and squirrels love me. What am I?", "\u{1F330}", ["\u{1F41F}", "\u{1F697}"]],
+    2: ["I have pretty wings and I visit flowers. What am I?", "\u{1F98B}", ["\u{1F418}", "\u{1FA91}"]],
+    3: ["I am red with black spots. What am I?", "\u{1F41E}", ["\u{1F438}", "\u{1F34C}"]],
+    4: ["I float on the pond and go quack. What am I?", "\u{1F986}", ["\u{1F431}", "\u{1F41D}"]],
+    5: ["I am a horse with a horn. What am I?", "\u{1F984}", ["\u{1F437}", "\u{1F422}"]],
+    6: ["After the rain I paint the sky with colors. What am I?", "\u{1F308}", ["\u{1F332}", "\u{1F9C0}"]],
+    7: ["A queen or a princess wears me on her head. What am I?", "\u{1F451}", ["\u{1F45F}", "\u{1F366}"]]
+  };
   var riddles = {};
-  Object.entries(RIDDLES).forEach(([k, [q2, ok, bad]]) => {
-    riddles["riddle" + k] = { w: "reading", make() {
-      const ch = el2("div", "choices");
-      shuffle2([ok, ...bad]).forEach((e) => {
-        const b = el2("button", "choice", e);
+  [...Object.entries(RIDDLES).map(([k, v]) => ["riddle" + k, v]), ...Object.entries(SUN_RIDDLES).map(([k, v]) => ["sriddle" + k, v])].forEach(([id, [q2, ok, bad]]) => {
+    riddles[id] = { w: "reading", make() {
+      const ch = el3("div", "choices");
+      shuffle3([ok, ...bad]).forEach((e) => {
+        const b = el3("button", "choice", e);
         if (e === ok) b.dataset.ok = "1";
         b.onclick = () => {
           if (cur.locked) return;
-          if (e === ok) win3(b, "Yes!");
+          if (e === ok) win4(b, "Yes!");
           else slip2(b);
         };
         ch.appendChild(b);
       });
-      stage2().append(ch);
-      setPrompt2(q2, q2);
+      stage3().append(ch);
+      setPrompt3(q2, q2);
     } };
   });
-  var MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun };
-
-  // ../js/save.js
-  var KEY = "lmm-save";
-  var newKid = () => ({ name: "", hero: null, diff: "easy", lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
-  var fresh3 = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "waltz", world: "dark", vz: 3 });
-  function load() {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (d && Array.isArray(d.kids) && d.kids.length) {
-        d.kids = d.kids.map((k) => Object.assign(newKid(), k));
-        if (!(d.vz >= 2)) d.voice = false;
-        if (!(d.vz >= 3)) d.track = "waltz";
-        d.vz = 3;
-        return Object.assign(fresh3(), d);
-      }
-    } catch (e) {
-    }
-    return fresh3();
-  }
-  var data = load();
-  var kid = () => data.kids[data.cur] || data.kids[0];
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch (e) {
-    }
-  }
-  function levelState(id) {
-    const k = kid();
-    const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false, plays: 0 });
-    return s;
-  }
-  var pieces = (id) => Object.keys(levelState(id).hs).length;
-  function resetLevel(id) {
-    const old = kid().levels[id] || {}, plays = (old.plays || 0) + 1;
-    kid().levels[id] = { hs: {}, monster: false, done: false, plays, best: old.best || 0 };
-    kid().x = null;
-    save();
-  }
-  var MAX_KIDS = 2;
-  function addKid() {
-    if (data.kids.length >= MAX_KIDS) return false;
-    data.kids.push(newKid());
-    data.cur = data.kids.length - 1;
-    save();
-    return true;
-  }
-  function switchKid(i) {
-    if (data.kids[i]) {
-      data.cur = i;
-      save();
-    }
-  }
+  var MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun, bossCrown, crowns, maze };
 
   // ../js/puzzles/core.js
   var $2 = (id) => document.getElementById(id);
@@ -3893,12 +5467,13 @@
   var promptEl = $2("prompt");
   var pipsEl = $2("pips");
   var fxCv = $2("puzfx");
-  var rnd4 = (n) => Math.floor(Math.random() * n);
-  var pick3 = (a) => a[rnd4(a.length)];
+  var rnd5 = (n) => Math.floor(Math.random() * n);
+  var pick3 = (a) => a[rnd5(a.length)];
   var sleep4 = (ms) => new Promise((r) => setTimeout(r, ms));
   var PRAISE = ["Wonderful!", "You did it!", "Hooray!", "So smart!", "Magnificent!", "Spooktacular!", "Hoo hoo, well done!"];
+  var SUN_PRAISE = ["Wonderful!", "You did it!", "Hooray!", "So smart!", "Magnificent!", "Super!", "Brilliant, well done!"];
   var praise = () => {
-    const n = kid().name, p = pick3(PRAISE);
+    const n = kid().name, p = pick3(sunny() ? SUN_PRAISE : PRAISE);
     return n && Math.random() < 0.5 ? p.replace(/[!.]$/, "") + ", " + n + "!" : p;
   };
   var OOPS = ["Hmm, try again!", "Almost! Try again.", "Look again, little one."];
@@ -3940,7 +5515,7 @@
     if (!fxCx) fxSize();
     for (let i = 0; i < n; i++) {
       const a = Math.random() * 6.283, s = (2 + Math.random() * 5) * power;
-      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, age: 0, life: 50 + rnd4(35), c: pick3(COL), r: 2 + Math.random() * 3 });
+      parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1, age: 0, life: 50 + rnd5(35), c: pick3(COL), r: 2 + Math.random() * 3 });
     }
     if (!fxRaf) fxRaf = requestAnimationFrame(fxTick);
   }
@@ -4084,8 +5659,8 @@
     S.seen = seen || S.seen;
     fxSize();
     const boss = Array.isArray(game);
-    const solo = typeof game === "string" && game.startsWith("riddle");
-    const plan = solo ? [3] : boss ? game.map((_, i) => {
+    const solo = typeof game === "string" && /^s?riddle/.test(game), one = solo || game === "maze";
+    const plan = one ? [3] : boss ? game.map((_, i) => {
       const pl = PLAN[diff] || PLAN.easy;
       return pl[i % pl.length];
     }) : PLAN[diff] || PLAN.easy;
@@ -4143,6 +5718,7 @@
   };
 
   // ../js/game.js
+  var rooms = () => sunny() ? SUNNY : LEVELS;
   var $3 = (id) => document.getElementById(id);
   var cv = $3("gameCv");
   var K = cv.getContext("2d");
@@ -4206,7 +5782,7 @@
   function startLevel(id, callbacks) {
     setup();
     cb = callbacks || {};
-    const level = LEVELS.find((l) => l.id === id), ls = levelState(id), k = kid();
+    const level = rooms().find((l) => l.id === id), ls = levelState(id), k = wk();
     bg = buildRoom(level);
     G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0 };
     const sv = k.x != null && !ls.done && k.p && level.platforms.find((p) => p.id === k.p);
@@ -4229,7 +5805,7 @@
     const nm = kid().name, name = nm ? nm + ", " : "";
     $3("storyTitle").textContent = level.id + ". " + level.name;
     $3("storyTxt").textContent = level.story;
-    $3("storyTip").textContent = (level.id === 1 ? "In a hurry? You can say hello to the guardian at the end for a quick pass, but you only get one star. " : "") + "Psst: one secret hides in every room. Look for a little twinkle!";
+    $3("storyTip").textContent = (level.id === 1 ? "In a hurry? You can say hello to the " + (level.sunny ? "friend in this room" : "guardian") + " at the end for a quick pass, but you only get one star. " : "") + "Psst: one secret hides in every room. Look for a little twinkle!";
     $3("story").hidden = false;
     loop.paused = true;
     say((nm ? "Hello, " + nm + ". " : "") + level.story, { rate: 0.85 });
@@ -4255,13 +5831,14 @@
   }
   function persist() {
     if (!G || G.trav) return;
-    kid().x = Math.round(G.x);
-    kid().p = G.p;
+    wk().x = Math.round(G.x);
+    wk().p = G.p;
     save();
   }
   var stats = () => loop ? { maxFrame: loop.maxFrame, slow: loop.slow } : null;
   var debugState = () => G;
-  var MON_NAME = { bat: "bat", worm: "bookworm", knight: "suit of armor", gargoyle: "gargoyle", owl: "cuckoo owl", skeleton: "skeleton", dracula: "Grandpa Dracula" };
+  var MON_NAME = { bat: "bat", worm: "bookworm", knight: "suit of armor", gargoyle: "gargoyle", owl: "cuckoo owl", skeleton: "skeleton", dracula: "Grandpa Dracula", flora: "butterfly", chirp: "bluebird", ladybug: "ladybug", swan: "swan", unicorn: "unicorn", twinkle: "gem sprite", sunbeam: "princess" };
+  var FLYERS = ["bat", "gargoyle", "owl", "flora", "chirp", "twinkle"];
   var monsterActive = () => G.level.monster && G.mon.state === "idle";
   var allPieces = () => pieces(G.level.id) >= slots();
   var doorOpen = () => (allPieces() || G.ls.quick) && !monsterActive();
@@ -4332,7 +5909,7 @@
   }
   function eggOpen() {
     const e = G.level.egg;
-    return e && !(kid().eggs || {})[G.level.id];
+    return e && !(wk().eggs || {})[G.level.id];
   }
   function nearGoal() {
     const L = G.level;
@@ -4349,13 +5926,12 @@
   }
   function act() {
     if (!G || G.busy || G.ended || G.trav) return;
-    const n = nearGoal();
-    if (n) {
+    const n = nearGoal(), g = nextGoal();
+    if (n && !(n.kind === "climb" && g && g.p === G.p)) {
       if (n.kind === "climb") startTravel(n.link, n.dir);
       else trigger(n);
       return;
     }
-    const g = nextGoal();
     if (g) setGoal(g);
   }
   function setGoal(g) {
@@ -4471,9 +6047,12 @@
     if (g.kind === "walk" || g.kind === "climb") return;
     if (g.kind === "egg" && !eggOpen()) return;
     const m = L.monster;
-    const game = g.kind === "egg" ? "riddle" + L.id : g.kind === "monster" ? m.games[(G.ls.plays || 0) % m.games.length] : gameFor(L.hotspots.find((h) => h.id === g.id));
+    const game = g.kind === "egg" ? (L.sunny ? "sriddle" : "riddle") + L.id : g.kind === "monster" ? m.games[(G.ls.plays || 0) % m.games.length] : gameFor(L.hotspots.find((h) => h.id === g.id));
     sfx.sparkle();
-    if (g.kind === "monster") sfx.squeak();
+    if (g.kind === "monster") {
+      if (L.sunny) sfx.mon(m.type);
+      else sfx.squeak();
+    }
     const egg = g.kind === "egg";
     G.busy = true;
     loop.paused = true;
@@ -4509,12 +6088,12 @@
   }
   function foundEgg() {
     const L = G.level;
-    kid().eggs = kid().eggs || {};
-    kid().eggs[L.id] = 1;
+    wk().eggs = wk().eggs || {};
+    wk().eggs[L.id] = 1;
     G.cheer = 90;
     sfx.piece();
     save();
-    const n = Object.keys(kid().eggs).length, t = L.egg.clue + " (Secrets found: " + n + " of 7)";
+    const n = Object.keys(wk().eggs).length, t = L.egg.clue + " (Secrets found: " + n + " of 7)";
     toast(t, 1e4);
     say(L.egg.clue + (n === 7 ? " You found every secret!" : ""), { rate: 0.85 });
     updateAct();
@@ -4549,6 +6128,10 @@
   function pieceLanded() {
     G.hud = Math.min(slots(), G.hud + 1);
     sfx.chime();
+    if (G.hud === 2 && G.level.mid) {
+      toast(G.level.mid, 6500);
+      say(G.level.mid, { rate: 0.85 });
+    }
     if (G.hud >= slots()) {
       if (monsterActive()) {
         const nm = MON_NAME[G.level.monster.type] || "guard";
@@ -4558,10 +6141,11 @@
       } else announceDoor();
     }
   }
-  var OUT = { door: "Tap the door, or press the star button, to go inside.", glide: "Tap the glowing spot, or press the star button, to glide to the next place.", lift: "Tap the lift, or press the star button, to ride up.", vine: "The vine grew! Tap it, or press the star button, to climb.", ending: "The sun is coming! Tap the glowing spot, or press the star button." };
+  var OUT = { door: "Tap the door, or press the star button, to go inside.", glide: "Tap the glowing spot, or press the star button, to glide to the next place.", lift: "Tap the lift, or press the star button, to ride up.", vine: "The vine grew! Tap it, or press the star button, to climb.", sunending: "The festival is ready! Tap the glowing spot, or press the star button.", ending: "The sun is coming! Tap the glowing spot, or press the star button." };
   function announceDoor() {
     sfx.doorOpen();
-    const t = (G.level.exit.kind === "door" ? "The door is open! " : "The way is open! ") + (OUT[G.level.exit.kind] || OUT.door);
+    const L = G.level, kind = L.sunny && L.exit.kind === "ending" ? "sunending" : L.exit.kind;
+    const t = (G.ls.monster && L.thanks ? L.thanks + " " : "") + (L.exit.kind === "door" ? "The door is open! " : "The way is open! ") + (OUT[kind] || OUT.door);
     toast(t, 7e3);
     say(t, { rate: 0.8 });
     if (G.level.exit.kind === "vine") G.vineGrow = true;
@@ -4711,7 +6295,7 @@
       M.wait--;
       return;
     }
-    const flyer = m.type === "bat" || m.type === "gargoyle" || m.type === "owl", sp = flyer ? 0.4 : m.boss ? 0.22 : 0.27;
+    const flyer = FLYERS.includes(m.type), sp = flyer ? 0.4 : m.boss ? 0.22 : 0.27;
     M.x += M.d * sp;
     if (M.x <= m.patrol[0]) {
       M.x = m.patrol[0];
@@ -4726,7 +6310,7 @@
   function drawMonster() {
     const m = G.level.monster;
     if (!m || G.mon.state === "gone") return;
-    const t = G.t, flyer = m.type === "bat" || m.type === "gargoyle";
+    const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== "owl";
     let x = G.mon.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
     const away = m.dir === "left" ? -1 : 1;
     if (G.mon.state === "leaving") {
@@ -4738,7 +6322,7 @@
       const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
       glow(K, x, y + 8, 22 + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
     }
-    const shades = m.type === "dracula" && G.mon.state === "leaving";
+    const shades = (m.type === "dracula" || m.type === "sunbeam") && G.mon.state === "leaving";
     drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
     if (G.mon.state === "leaving" && G.mon.t < 70) {
       const r = R(K);
@@ -4771,7 +6355,7 @@
       kind = "walk";
       fr = Math.floor(G.t / 7);
     }
-    const hero = kid().hero || "vp";
+    const hero = wk().hero || (G.level.sunny ? "ro" : "vp");
     const top = G.y - (FEET - HERO_TOP) + (hero === "gh" ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
     const r = R(K);
     if (!T2 || T2.lk.type === "stairs") r(Math.round(G.x) - 8, Math.round(G.y), 16, 2, "rgba(0,0,0,0.3)");
@@ -4785,21 +6369,21 @@
   }
   function drawHud() {
     const r = R(K);
-    const hw = 16 + slots() * 9;
-    r(4, 4, hw, 14, "rgba(8,4,16,0.65)");
+    const hw = 16 + slots() * 9, light = G.level.sunny;
+    r(4, 4, hw, 14, light ? "rgba(255,255,255,0.85)" : "rgba(8,4,16,0.65)");
     r(4, 4, hw, 1, "#c89a3a");
     r(4, 17, hw, 1, "#c89a3a");
     r(7, 9, 4, 4, "#c89a3a");
     r(11, 10, 5, 2, "#c89a3a");
     r(14, 12, 1, 2, "#c89a3a");
     for (let i = 0; i < slots(); i++) {
-      const sx = 19 + i * 9, on = i < G.hud, c = on ? "#ffd25a" : "#3a3054";
+      const sx = 19 + i * 9, on = i < G.hud, c = on ? light ? "#f0a400" : "#ffd25a" : light ? "#e8c8da" : "#3a3054";
       r(sx + 1, 7, 4, 1, c);
       r(sx, 8, 6, 4, c);
       r(sx + 1, 12, 4, 1, c);
       if (on) r(sx + 1, 8, 1, 1, "#fff3b0");
     }
-    if ((kid().eggs || {})[G.level.id]) {
+    if ((wk().eggs || {})[G.level.id]) {
       const ex = 4 + hw + 4;
       r(ex, 5, 12, 12, "rgba(8,4,16,0.65)");
       r(ex + 6, 7, 2, 8, "#ff9ac0");
@@ -4826,7 +6410,7 @@
     drawMonster();
     drawHeroLayer();
     K.restore();
-    if (L.h === void 0 || L.h <= H) fog(K, G.t, camX);
+    if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
     drawHud();
   }
 
@@ -4860,7 +6444,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "1edd9d84a8";
+  var VERSION = "20c0c60407";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -4934,6 +6518,15 @@
 
   // ../js/main.js
   var $4 = (id) => document.getElementById(id);
+  var rooms2 = () => sunny() ? SUNNY : LEVELS;
+  var heroes = () => sunny() ? SUN_HEROES : HEROES;
+  var myHero = () => wk().hero || heroes()[0];
+  function paintWorld() {
+    document.body.classList.toggle("sunny", sunny());
+    document.querySelector(".titleui h1").textContent = sunny() ? "Sparkle Magic Kingdom" : "Little Monster Manor";
+    document.querySelector(".mission").textContent = sunny() ? "Princess Sunbeam lost her crown! Follow the petals, solve puzzles and find it before the Flower Festival." : "Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.";
+    hall = null;
+  }
   var screens = ["title", "who", "settings", "name", "select", "game"];
   var current = "";
   var timer = 0;
@@ -4969,7 +6562,11 @@
       let f = 0;
       timer = setInterval(() => drawSelect(++f), 450);
     }
-    if (name === "select") picked = Math.max(0, HEROES.indexOf(kid().hero || "vp"));
+    if (name === "select") {
+      buildSelBtns();
+      picked = Math.max(0, heroes().indexOf(myHero()));
+      drawSelect(0);
+    }
     if (name === "who") buildWho();
     if (name === "settings") paintSettings();
   }
@@ -4998,7 +6595,7 @@
     sfx.chime();
     say("Nice to meet you, " + kid().name + "!", { rate: 0.85 });
     if (nameNext === "play") {
-      if (kid().hero) play();
+      if (wk().hero) play();
       else show("select");
     } else show(nameNext);
   }
@@ -5014,19 +6611,19 @@
     $4("nameIn").blur();
     show(kid().name ? nameNext === "settings" ? "settings" : "title" : "title");
   };
-  function portrait(cv2, heroes) {
+  function portrait(cv2, heroes2) {
     const K2 = cv2.getContext("2d");
     K2.clearRect(0, 0, cv2.width, cv2.height);
     K2.imageSmoothingEnabled = false;
-    heroes.forEach((t, i) => {
+    heroes2.forEach((t, i) => {
       const x = 6 + i * 32;
       spr(K2, (rr) => chibi(rr, x, 16, t, 0));
     });
   }
   function paintTitleIcons() {
-    portrait($4("whoCv"), [kid().hero || "vp"]);
+    portrait($4("whoCv"), [myHero()]);
     $4("heroIc").width = 66;
-    portrait($4("heroIc"), ["wi", "co"]);
+    portrait($4("heroIc"), sunny() ? ["lu", "so"] : ["wi", "co"]);
   }
   function buildWho() {
     const box = $4("whoCards");
@@ -5038,7 +6635,7 @@
       const c = document.createElement("canvas");
       c.width = 30;
       c.height = 40;
-      portrait(c, [k.hero || "vp"]);
+      portrait(c, [sunny() ? k.sunny && k.sunny.hero || "ro" : k.hero || "vp"]);
       const n = document.createElement("span");
       n.className = "num";
       n.textContent = k.name || String(i + 1);
@@ -5048,7 +6645,7 @@
         switchKid(i);
         S.seen = kid().seen;
         paintTitleIcons();
-        show(kid().hero ? "title" : "select");
+        show(wk().hero ? "title" : "select");
       };
       box.appendChild(b);
     });
@@ -5130,7 +6727,9 @@
     prefs.track = w === "sunny" ? "sunshine" : data.track;
     save();
     setTrack(prefs.track);
-    sfx.pop();
+    paintWorld();
+    sfx.chime();
+    say(w === "sunny" ? "Sunny Kingdom!" : "Dark Manor!", { rate: 0.85 });
     paintSettings();
   }
   $4("worldDark").onclick = () => chooseWorld("dark");
@@ -5156,15 +6755,21 @@
   }
   function drawTitle(f) {
     if (f === 0) paintTitleIcons();
-    hall = hall || buildRoom(LEVELS[0]);
+    hall = hall || buildRoom(rooms2()[0]);
     const r = R(tK);
     tK.imageSmoothingEnabled = false;
     tK.drawImage(hall, 0, 0, 256, 144, 0, 0, 256, 144);
+    if (sunny()) {
+      drawHero(tK, 60, 82, "cl", "idle", f, false);
+      drawHero(tK, 128, 82, myHero() === "cl" ? "so" : myHero(), "idle", f, false);
+      drawHero(tK, 196, 82, myHero() === "br" ? "sp" : "br", "idle", f, true);
+      critters(tK, f * 26, 0, 256, 34);
+      return;
+    }
     tK.fillStyle = "rgba(8,4,16,0.35)";
     tK.fillRect(0, 0, 256, 144);
-    const heroes = ["gh", kid().hero || "vp", "wi"];
     drawHero(tK, 60, 82, "gh", "idle", f, false);
-    drawHero(tK, 128, 82, heroes[1] === "gh" ? "co" : heroes[1], "idle", f, false);
+    drawHero(tK, 128, 82, myHero() === "gh" ? "co" : myHero(), "idle", f, false);
     drawHero(tK, 196, 82, "wa", "idle", f, true);
     spr(tK, (rr) => bat(rr, 118, 56 + f % 2 * 2, f));
     fog(tK, f * 3, 0);
@@ -5190,7 +6795,7 @@
   $4("playBtn").onclick = () => {
     sfx.pop();
     importName();
-    if (!kid().hero) show("select");
+    if (!wk().hero) show("select");
     else if (!kid().name) openName("play");
     else play();
   };
@@ -5200,7 +6805,7 @@
   };
   var scv = $4("selCv");
   var sK = scv.getContext("2d");
-  var picked = Math.max(0, HEROES.indexOf(kid().hero || "vp"));
+  var picked = 0;
   function fitSelect() {
     const s = Math.max(1, Math.floor(Math.min($4("selWell").clientWidth / 256, $4("selWell").clientHeight / 64)));
     scv.style.width = 256 * s + "px";
@@ -5212,40 +6817,46 @@
   function buildSelBtns() {
     const b = $4("selBtns");
     b.innerHTML = "";
-    HEROES.forEach((t, i) => {
-      const el3 = document.createElement("button");
-      el3.setAttribute("aria-label", HERO_NAMES[t]);
-      el3.onclick = () => {
+    heroes().forEach((t, i) => {
+      const el4 = document.createElement("button");
+      el4.setAttribute("aria-label", HERO_NAMES[t]);
+      el4.onclick = () => {
         picked = i;
         sfx.hero(t);
         say(HERO_NAMES[t], { rate: 0.85 });
         drawSelect(0);
       };
-      b.appendChild(el3);
+      b.appendChild(el4);
     });
   }
   function drawSelect(f) {
-    const C2 = sK, r = R(C2);
-    C2.imageSmoothingEnabled = false;
-    r(0, 0, 256, 64, "#16122a");
-    bricks(r, 256, 56, "#241e3e", "#2e2750", "#1c1834", "#302a54");
-    r(0, 56, 256, 8, "#120f22");
-    HEROES.forEach((t, i) => {
+    const C3 = sK, r = R(C3);
+    C3.imageSmoothingEnabled = false;
+    if (sunny()) {
+      r(0, 0, 256, 64, "#fff1b8");
+      for (let x = 6; x < 256; x += 24) r(x, 0, 10, 56, "#ffe89a");
+      r(0, 56, 256, 8, "#ff9ac0");
+    } else {
+      r(0, 0, 256, 64, "#16122a");
+      bricks(r, 256, 56, "#241e3e", "#2e2750", "#1c1834", "#302a54");
+      r(0, 56, 256, 8, "#120f22");
+    }
+    heroes().forEach((t, i) => {
       const x = 14 + i * 41;
       if (i === picked) {
-        C2.fillStyle = "rgba(255,220,150,0.13)";
-        C2.beginPath();
-        C2.moveTo(x + 4, 0);
-        C2.lineTo(x + 14, 0);
-        C2.lineTo(x + 24, 56);
-        C2.lineTo(x - 6, 56);
-        C2.fill();
+        C3.fillStyle = sunny() ? "rgba(255,255,255,0.75)" : "rgba(255,220,150,0.13)";
+        C3.beginPath();
+        C3.moveTo(x + 4, 0);
+        C3.lineTo(x + 14, 0);
+        C3.lineTo(x + 24, 56);
+        C3.lineTo(x - 6, 56);
+        C3.fill();
       }
-      r(x - 4, 52, 26, 6, "#3d3466");
-      r(x - 4, 52, 26, 1, "#6a5f99");
-      spr(C2, (rr) => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}));
+      r(x - 4, 52, 26, 6, sunny() ? "#ffffff" : "#3d3466");
+      r(x - 4, 52, 26, 1, sunny() ? "#ffd25a" : "#6a5f99");
+      spr(C3, (rr) => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}), sunny() ? "#4a2a4a" : void 0);
     });
-    $4("heroName").textContent = HERO_NAMES[HEROES[picked]];
+    $4("heroName").textContent = HERO_NAMES[heroes()[picked]];
     [...$4("selBtns").children].forEach((b, i) => b.classList.toggle("on", i === picked));
   }
   $4("selBack").onclick = () => {
@@ -5255,7 +6866,7 @@
   };
   $4("selGo").onclick = () => {
     sfx.pop();
-    kid().hero = HEROES[picked];
+    wk().hero = heroes()[picked];
     save();
     paintTitleIcons();
     importName();
@@ -5264,20 +6875,20 @@
   };
   var lvlId = 1;
   function play() {
-    lvlId = kid().lvl || 1;
-    if (!LEVELS.find((l) => l.id === lvlId)) lvlId = 1;
+    lvlId = wk().lvl || 1;
+    if (!rooms2().find((l) => l.id === lvlId)) lvlId = 1;
     show("game");
     clearInterval(timer);
     startLevel(lvlId, { onComplete, onEnding, onHome: () => show("title") });
   }
-  var nextLevel = () => LEVELS.find((l) => l.id === lvlId + 1);
+  var nextLevel = () => rooms2().find((l) => l.id === lvlId + 1);
   function onComplete(level) {
     const nx = nextLevel(), stars = levelState(level.id).stars || 1;
     $4("rating").innerHTML = [1, 2, 3].map((i) => '<span class="' + (i <= stars ? "on" : "") + '">' + ic("star") + "</span>").join("");
     [0, 1, 2].forEach((i) => {
       if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350);
     });
-    $4("doneTxt").textContent = (kid().name ? "Congratulations, " + kid().name + "! " : "") + "You made the " + level.item + " and found the way on!" + (levelState(level.id).quick && stars === 1 ? " (Quick pass. Play again to find every piece and earn more stars.)" : "") + " Secrets found: " + Object.keys(kid().eggs || {}).length + " of 7." + (nx ? "" : " More rooms are coming soon.");
+    $4("doneTxt").textContent = (kid().name ? "Congratulations, " + kid().name + "! " : "") + "You made the " + level.item + " and found the way on!" + (levelState(level.id).quick && stars === 1 ? " (Quick pass. Play again to find every piece and earn more stars.)" : "") + " Secrets found: " + Object.keys(wk().eggs || {}).length + " of 7." + (nx ? "" : " More rooms are coming soon.");
     $4("doneNext").classList.toggle("locked", !nx);
     $4("doneAgain").classList.remove("nudge");
     $4("done").hidden = false;
@@ -5298,7 +6909,7 @@
       return;
     }
     $4("done").hidden = true;
-    kid().lvl = nx.id;
+    wk().lvl = nx.id;
     save();
     play();
   };
@@ -5319,19 +6930,35 @@
     gargoyle: ["Rooar! I am a friendly rock!", "Hee hee, I can wiggle my wings!"],
     owl: ["Hoo hoo! Who is that? You!", "Hoo! What a good night!"],
     skeleton: ["Rattle rattle! I am so bony!", "I have a funny bone!"],
-    dracula: ["Ha ha ha! My glasses look great!", "Thank you for finding my sunglasses!"]
+    dracula: ["Ha ha ha! My glasses look great!", "Thank you for finding my sunglasses!"],
+    ro: ["My crown chime says hooray!", "Let us twirl!"],
+    lu: ["Twinkle, twinkle! I can fly!", "A wish for you!"],
+    cl: ["Boing, boing! Hee hee!", "I love carrots and hugs!"],
+    so: ["Ta da! I play the trumpet!", "At the festival we go!"],
+    br: ["Grr! That is my happy growl!", "Bear hugs for everyone!"],
+    sp: ["Pop! A new leaf!", "I helped the flowers grow!"],
+    flora: ["Flutter, flutter!", "The flowers smell so sweet!"],
+    chirp: ["Tweet tweet! Story time!", "You are a great reader!"],
+    ladybug: ["At your service!", "Cake for everyone!"],
+    swan: ["Splish, splash!", "Come and dance by the pond!"],
+    unicorn: ["Neigh! Follow me!", "Hop on for a rainbow ride!"],
+    twinkle: ["Ting, ting!", "I am all sparkly today!"],
+    sunbeam: ["You found it! My crown!", "Happy Flower Festival, my friend!"]
   };
+  var FRIENDS = ["flora", "chirp", "ladybug", "swan", "unicorn", "twinkle"];
+  var MANOR_MONS = ["bat", "worm", "knight", "gargoyle", "owl", "skeleton"];
+  var up = (m) => m === "bat" || m === "gargoyle" || m === "flora" || m === "chirp" || m === "twinkle" ? -16 : 0;
   var endTap = (ev) => {
     if (!endOn) return;
     const cv2 = $4("endCv"), rc = cv2.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
     const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
     const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
-    const boxes = [["dracula", "d", 108, 8, 40, 46], ...["bat", "worm", "knight", "gargoyle", "owl", "skeleton"].map((m, i) => [m, "m" + i, 44 + i * 40 - 15, 40 + (m === "bat" || m === "gargoyle" ? -16 : 0), 30, 44]), ...HEROES.map((h, i) => [h, "h" + i, 24 + i * 40 - 11, 66, 22, 38])];
+    const star = sunny() ? "sunbeam" : "dracula", boxes = [[star, "d", 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, "m" + i, 44 + i * 40 - 15, 40 + up(m), 30, 44]), ...heroes().map((h, i) => [h, "h" + i, 24 + i * 40 - 11, 66, 22, 38])];
     const hit = boxes.find((b) => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
     if (!hit) return;
     const [id, key, bx, by, bw] = hit;
     endHops[key] = endT;
-    if (HEROES.includes(id)) sfx.hero(id);
+    if (heroes().includes(id)) sfx.hero(id);
     else sfx.mon(id);
     const n = endHops[key + "n"] = (endHops[key + "n"] || 0) + 1, lines = END_LINES[id], line = lines[(n - 1) % lines.length];
     const bub = $4("endBubble");
@@ -5363,20 +6990,61 @@
     $4("endHint").classList.remove("show");
     $4("endBubble").classList.remove("show");
     Object.keys(endHops).forEach((k) => delete endHops[k]);
-    const all = Object.keys(kid().eggs || {}).length >= 7, nm = kid().name || "little one";
-    if (all) kid().golden = true;
+    const found = Object.keys(wk().eggs || {}).length, all = found >= 7, nm = kid().name || "little one", S2 = sunny();
+    if (all) wk().golden = true;
     save();
-    $4("endTitle").textContent = all ? "The Secret Ending!" : "The sun is up!";
-    $4("endSub").textContent = all ? "You found every secret, " + nm + "! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor." : "Thank you for playing, " + nm + "! Grandpa Dracula has his sunglasses. (Secrets found: " + Object.keys(kid().eggs || {}).length + " of 7. Can you find them all?)";
-    say(all ? "You found every secret, " + nm + "! You are the Guardian of the Manor!" : "The sun is up! Thank you for playing, " + nm + ". Grandpa Dracula has his sunglasses!", { rate: 0.8 });
+    $4("endTitle").textContent = S2 ? all ? "The Rainbow Ride!" : "The Flower Festival!" : all ? "The Secret Ending!" : "The sun is up!";
+    $4("endSub").textContent = S2 ? all ? "You found every secret, " + nm + "! Starlight takes you on a rainbow ride over the whole kingdom." : "The princess wears her crown and everyone celebrates. Thank you, " + nm + "! (Secrets found: " + found + " of 7. Find them all for a rainbow ride.)" : all ? "You found every secret, " + nm + "! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor." : "Thank you for playing, " + nm + "! Grandpa Dracula has his sunglasses. (Secrets found: " + found + " of 7. Can you find them all?)";
+    say(S2 ? all ? "You found every secret, " + nm + "! Starlight takes you on a rainbow ride!" : "Happy Flower Festival! The princess has her crown. Thank you, " + nm + "!" : all ? "You found every secret, " + nm + "! You are the Guardian of the Manor!" : "The sun is up! Thank you for playing, " + nm + ". Grandpa Dracula has his sunglasses!", { rate: 0.8 });
     let t = 0;
     endOn = true;
     sfx.fanfare();
-    const r = R(E2), mons = ["bat", "worm", "knight", "gargoyle", "owl", "skeleton"];
+    const r = R(E2), mons = S2 ? FRIENDS : MANOR_MONS;
     cancelAnimationFrame(endRaf);
+    const festival = () => {
+      const g = E2.createLinearGradient(0, 0, 0, 144);
+      g.addColorStop(0, "#7ecbff");
+      g.addColorStop(1, "#fff1d8");
+      E2.fillStyle = g;
+      E2.fillRect(0, 0, 256, 144);
+      const p = Math.min(1, t / 240);
+      ["#ff8aa0", "#ffb86a", "#ffe47a", "#9fe08a", "#8fd4ff"].forEach((c, i) => {
+        E2.strokeStyle = c;
+        E2.lineWidth = 4;
+        E2.beginPath();
+        E2.arc(128, 116, 112 - i * 4, Math.PI, Math.PI * (1 + p));
+        E2.stroke();
+      });
+      E2.fillStyle = "#ffe14a";
+      E2.beginPath();
+      E2.arc(30, 26, 12, 0, 7);
+      E2.fill();
+      r(0, 100, 256, 44, "#8fdc7a");
+      r(0, 100, 256, 2, "#c0f0a0");
+      for (let x = 4; x < 256; x += 17) r(x, 106 + (x % 34 ? 8 : 0), 3, 3, ["#ff7fb0", "#ffd25a", "#b992ff", "#ffffff"][x % 4]);
+      heroes().forEach((h, i) => drawHero(E2, 24 + i * 40, 68 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
+      mons.forEach((m, i) => drawMon(E2, m, 44 + i * 40, 56 + up(m) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+      drawMon(E2, "sunbeam", 128, 10 + hopOf("d") + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+      for (let i = 0; i < 14; i++) r((i * 53 + Math.sin(t / 40 + i) * 12 + 256) % 256, (i * 41 + t * (0.3 + i % 3 * 0.1)) % 144, 2, 2, ["#ff7fb0", "#ffffff", "#ffd25a"][i % 3]);
+      if (all) {
+        const rx = t * 0.7 % 320 - 30, ry = 30 + Math.sin(t / 20) * 8;
+        drawMon(E2, "unicorn", rx, ry, Math.floor(t / 8), {});
+        drawHero(E2, rx - 6, ry - 8 + Math.round(Math.sin(t / 20) * 1), myHero(), "cheer", Math.floor(t / 10), false);
+      }
+    };
+    const tick = () => {
+      if (t === 360) $4("endText").classList.add("show");
+      if (t === 200) $4("endHint").classList.add("show");
+    };
     const draw = () => {
       t++;
       endT = t;
+      if (S2) {
+        festival();
+        tick();
+        endRaf = requestAnimationFrame(draw);
+        return;
+      }
       const p = Math.min(1, t / 420);
       const g = E2.createLinearGradient(0, 0, 0, 144);
       const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
@@ -5408,10 +7076,7 @@
         r(122, 23, 5, 2, "#ffd25a");
         r(129, 23, 5, 2, "#ffd25a");
       }
-      if (t === 360) $4("endText").classList.add("show");
-      if (t === 200) {
-        $4("endHint").classList.add("show");
-      }
+      tick();
       endRaf = requestAnimationFrame(draw);
     };
     draw();
@@ -5440,12 +7105,13 @@
     if (current === "title") fitTitle();
     if (current === "select") fitSelect();
   });
+  paintWorld();
   buildSelBtns();
   show("title");
   window.__lmm = { stats, kid, data, go: (id) => {
-    kid().lvl = id;
+    wk().lvl = id;
     if (!kid().name) kid().name = "Tester";
-    if (!kid().hero) kid().hero = "vp";
+    if (!wk().hero) wk().hero = heroes()[0];
     save();
     play();
   }, state: debugState, ending: () => {

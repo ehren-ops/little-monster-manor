@@ -7,6 +7,9 @@ import { runPuzzle, getRunStats } from './puzzles/core.js';
 import { say, sfx, stopSay } from './audio.js';
 import { kid, levelState, pieces, save } from './save.js';
 import { LEVELS } from './levels.js';
+import { SUNNY } from './levels-sunny.js';
+import { sunny, wk } from './world.js';
+const rooms = () => sunny() ? SUNNY : LEVELS;
 
 const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
@@ -42,7 +45,7 @@ const camTargetY = y => Math.max(0, Math.min(lh() - H, Math.round(y - FEET)));
 
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
-  const level = LEVELS.find(l => l.id === id), ls = levelState(id), k = kid();
+  const level = rooms().find(l => l.id === id), ls = levelState(id), k = wk();
   bg = buildRoom(level);
   G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0 };
   const sv = k.x != null && !ls.done && k.p && level.platforms.find(p => p.id === k.p);
@@ -60,19 +63,20 @@ function showStory(level) {
   const nm = kid().name, name = nm ? nm + ', ' : '';
   $('storyTitle').textContent = level.id + '. ' + level.name;
   $('storyTxt').textContent = level.story;
-  $('storyTip').textContent = (level.id === 1 ? 'In a hurry? You can say hello to the guardian at the end for a quick pass, but you only get one star. ' : '') + 'Psst: one secret hides in every room. Look for a little twinkle!';
+  $('storyTip').textContent = (level.id === 1 ? 'In a hurry? You can say hello to the ' + (level.sunny ? 'friend in this room' : 'guardian') + ' at the end for a quick pass, but you only get one star. ' : '') + 'Psst: one secret hides in every room. Look for a little twinkle!';
   $('story').hidden = false; loop.paused = true;
   say((nm ? 'Hello, ' + nm + '. ' : '') + level.story, { rate: 0.85 });
   $('storyGo').onclick = () => { sfx.pop(); $('story').hidden = true; if (loop) { loop.paused = false; loop.last = 0; } toast(nm ? 'Tap the glowing things, ' + nm + '!' : 'Tap the glowing things!', 4200); };
 }
 export function stopLevel() { if (loop) loop.stop(); loop = null; stopSay(); persist(); G = null; }
 function leave() { stopLevel(); }
-function persist() { if (!G || G.trav) return; kid().x = Math.round(G.x); kid().p = G.p; save(); }
+function persist() { if (!G || G.trav) return; wk().x = Math.round(G.x); wk().p = G.p; save(); }
 export const stats = () => loop ? { maxFrame: loop.maxFrame, slow: loop.slow } : null;
 export const debugState = () => G;
 
 /* ---------- helpers ---------- */
-const MON_NAME = { bat: 'bat', worm: 'bookworm', knight: 'suit of armor', gargoyle: 'gargoyle', owl: 'cuckoo owl', skeleton: 'skeleton', dracula: 'Grandpa Dracula' };
+const MON_NAME = { bat: 'bat', worm: 'bookworm', knight: 'suit of armor', gargoyle: 'gargoyle', owl: 'cuckoo owl', skeleton: 'skeleton', dracula: 'Grandpa Dracula', flora: 'butterfly', chirp: 'bluebird', ladybug: 'ladybug', swan: 'swan', unicorn: 'unicorn', twinkle: 'gem sprite', sunbeam: 'princess' };
+const FLYERS = ['bat', 'gargoyle', 'owl', 'flora', 'chirp', 'twinkle'];
 const monsterActive = () => G.level.monster && G.mon.state === 'idle';
 const allPieces = () => pieces(G.level.id) >= slots();
 const doorOpen = () => (allPieces() || G.ls.quick) && !monsterActive();
@@ -115,7 +119,7 @@ function nearLink() {
   }
   return null;
 }
-function eggOpen() { const e = G.level.egg; return e && !(kid().eggs || {})[G.level.id]; }
+function eggOpen() { const e = G.level.egg; return e && !(wk().eggs || {})[G.level.id]; }
 function nearGoal() {
   const L = G.level;
   for (const h of L.hotspots) if (!G.ls.hs[h.id] && h.p === G.p && Math.abs(G.x - h.cx) <= REACH) return { kind: 'hs', id: h.id, x: h.cx, p: h.p };
@@ -129,9 +133,9 @@ function updateAct() { const b = $('bAct'); const ready = G && !G.busy && !G.tra
 /* ---------- input ---------- */
 function act() {
   if (!G || G.busy || G.ended || G.trav) return;
-  const n = nearGoal();
-  if (n) { if (n.kind === 'climb') startTravel(n.link, n.dir); else trigger(n); return; }
-  const g = nextGoal();
+  const n = nearGoal(), g = nextGoal();
+  // beside a ladder the star only climbs when the next thing to do is not on this floor
+  if (n && !(n.kind === 'climb' && g && g.p === G.p)) { if (n.kind === 'climb') startTravel(n.link, n.dir); else trigger(n); return; }
   if (g) setGoal(g);
 }
 function setGoal(g) {
@@ -203,8 +207,8 @@ async function trigger(g) {
   if (g.kind === 'walk' || g.kind === 'climb') return;
   if (g.kind === 'egg' && !eggOpen()) return;
   const m = L.monster;
-  const game = g.kind === 'egg' ? 'riddle' + L.id : g.kind === 'monster' ? m.games[(G.ls.plays || 0) % m.games.length] : gameFor(L.hotspots.find(h => h.id === g.id));
-  sfx.sparkle(); if (g.kind === 'monster') sfx.squeak();
+  const game = g.kind === 'egg' ? (L.sunny ? 'sriddle' : 'riddle') + L.id : g.kind === 'monster' ? m.games[(G.ls.plays || 0) % m.games.length] : gameFor(L.hotspots.find(h => h.id === g.id));
+  sfx.sparkle(); if (g.kind === 'monster') { if (L.sunny) sfx.mon(m.type); else sfx.squeak(); }
   const egg = g.kind === 'egg';
   G.busy = true; loop.paused = true; G.goal = null; G.steps = []; input.left = input.right = false;
   $('toast').hidden = true;
@@ -216,8 +220,8 @@ async function trigger(g) {
   else { if (g.kind === 'monster') { const side = G.x <= G.mon.x ? -1 : 1; G.x = Math.max(plat(G.p).x1, Math.min(plat(G.p).x2, G.mon.x + side * 34)); G.cool = 90; G.mon.wait = 150; G.mon.d = -side; } updateAct(); save(); }
 }
 function foundEgg() {
-  const L = G.level; kid().eggs = kid().eggs || {}; kid().eggs[L.id] = 1; G.cheer = 90; sfx.piece(); save();
-  const n = Object.keys(kid().eggs).length, t = L.egg.clue + ' (Secrets found: ' + n + ' of 7)';
+  const L = G.level; wk().eggs = wk().eggs || {}; wk().eggs[L.id] = 1; G.cheer = 90; sfx.piece(); save();
+  const n = Object.keys(wk().eggs).length, t = L.egg.clue + ' (Secrets found: ' + n + ' of 7)';
   toast(t, 10000); say(L.egg.clue + (n === 7 ? ' You found every secret!' : ''), { rate: 0.85 }); updateAct();
 }
 function award(g) {
@@ -235,13 +239,15 @@ function award(g) {
 }
 function pieceLanded() {
   G.hud = Math.min(slots(), G.hud + 1); sfx.chime();
+  if (G.hud === 2 && G.level.mid) { toast(G.level.mid, 6500); say(G.level.mid, { rate: 0.85 }); } // a little more of the story
   if (G.hud >= slots()) {
     if (monsterActive()) { const nm = MON_NAME[G.level.monster.type] || 'guard'; const t = 'You made the ' + G.level.item + '! Now say hello to the ' + nm + '.'; toast(t, 6000); say(t, { rate: 0.8 }); }
     else announceDoor();
   }
 }
-const OUT = { door: 'Tap the door, or press the star button, to go inside.', glide: 'Tap the glowing spot, or press the star button, to glide to the next place.', lift: 'Tap the lift, or press the star button, to ride up.', vine: 'The vine grew! Tap it, or press the star button, to climb.', ending: 'The sun is coming! Tap the glowing spot, or press the star button.' };
-function announceDoor() { sfx.doorOpen(); const t = (G.level.exit.kind === 'door' ? 'The door is open! ' : 'The way is open! ') + (OUT[G.level.exit.kind] || OUT.door); toast(t, 7000); say(t, { rate: 0.8 }); if (G.level.exit.kind === 'vine') G.vineGrow = true; }
+const OUT = { door: 'Tap the door, or press the star button, to go inside.', glide: 'Tap the glowing spot, or press the star button, to glide to the next place.', lift: 'Tap the lift, or press the star button, to ride up.', vine: 'The vine grew! Tap it, or press the star button, to climb.', sunending: 'The festival is ready! Tap the glowing spot, or press the star button.', ending: 'The sun is coming! Tap the glowing spot, or press the star button.' };
+function announceDoor() { sfx.doorOpen(); const L = G.level, kind = L.sunny && L.exit.kind === 'ending' ? 'sunending' : L.exit.kind;
+  const t = (G.ls.monster && L.thanks ? L.thanks + ' ' : '') + (L.exit.kind === 'door' ? 'The door is open! ' : 'The way is open! ') + (OUT[kind] || OUT.door); toast(t, 7000); say(t, { rate: 0.8 }); if (G.level.exit.kind === 'vine') G.vineGrow = true; }
 async function tryExit() {
   const L = G.level, ex = L.exit;
   if (!doorOpen()) {
@@ -309,7 +315,7 @@ function monUpdate() {
   // the guardian wanders back and forth along its patch of floor, pausing now and then
   if (M.state !== 'idle' || !m.patrol || G.busy || G.ended) return;
   if (M.wait > 0) { M.wait--; return; }
-  const flyer = m.type === 'bat' || m.type === 'gargoyle' || m.type === 'owl', sp = flyer ? 0.4 : m.boss ? 0.22 : 0.27;
+  const flyer = FLYERS.includes(m.type), sp = flyer ? 0.4 : m.boss ? 0.22 : 0.27;
   M.x += M.d * sp;
   if (M.x <= m.patrol[0]) { M.x = m.patrol[0]; M.d = 1; M.wait = 70; }
   else if (M.x >= m.patrol[1]) { M.x = m.patrol[1]; M.d = -1; M.wait = 70; }
@@ -319,12 +325,12 @@ function monUpdate() {
 /* ---------- render ---------- */
 function drawMonster() {
   const m = G.level.monster; if (!m || G.mon.state === 'gone') return;
-  const t = G.t, flyer = m.type === 'bat' || m.type === 'gargoyle';
+  const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== 'owl';
   let x = G.mon.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
   const away = m.dir === 'left' ? -1 : 1;
   if (G.mon.state === 'leaving') { const p = G.mon.t / 130; f = Math.floor(t / 4); x = G.mon.x + away * p * (flyer ? 150 : 110); y = flyer ? m.y - p * 70 + Math.sin(t / 6) * 3 : m.y - Math.abs(Math.sin(p * 16)) * 10; }
   else { const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2; glow(K, x, y + 8, 22 + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')'); }
-  const shades = m.type === 'dracula' && G.mon.state === 'leaving';
+  const shades = (m.type === 'dracula' || m.type === 'sunbeam') && G.mon.state === 'leaving'; // sunglasses, or the crown
   drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
   if (G.mon.state === 'leaving' && G.mon.t < 70) { const r = R(K); const hy = y - 8 - (G.mon.t % 30) / 3; r(x - 2, hy, 2, 2, '#ff9ac0'); r(x, hy - 1, 2, 2, '#ff9ac0'); r(x + 2, hy, 2, 2, '#ff9ac0'); r(x - 1, hy + 2, 4, 1, '#ff9ac0'); }
 }
@@ -334,17 +340,17 @@ function drawHeroLayer() {
   if (G.cheer > 0) { kind = 'cheer'; fr = Math.floor(G.t / 9); }
   else if (T) { const lt = T.lk.type; if (lt === 'ladder' || lt === 'vine' || (lt === 'well' && T.ty < T.fy)) { kind = 'climb'; fr = Math.floor(G.t / 8); } else if (lt === 'stairs') { kind = 'walk'; fr = Math.floor(G.t / 7); } else if (lt === 'hop' || lt === 'well') { kind = 'cheer'; fr = Math.floor(G.t / 6); } }
   else if (G.moving) { kind = 'walk'; fr = Math.floor(G.t / 7); }
-  const hero = kid().hero || 'vp';
+  const hero = wk().hero || (G.level.sunny ? 'ro' : 'vp');
   const top = G.y - (FEET - HERO_TOP) + (hero === 'gh' ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
   const r = R(K); if (!T || T.lk.type === 'stairs') r(Math.round(G.x) - 8, Math.round(G.y), 16, 2, 'rgba(0,0,0,0.3)');
   const ea = G.exitAnim; let ey = 0, ex = 0; if (ea) { ey = ea.kind === 'lift' ? -ea.t * 1.4 : -Math.sin(Math.min(1, ea.t / 70) * Math.PI / 2) * 40; ex = ea.kind === 'glide' ? ea.t * 1.6 : 0; }
   drawHero(K, Math.round(G.x + ex), Math.round(top + ey), hero, kind, fr, G.dir < 0);
 }
 function drawHud() {
-  const r = R(K); const hw = 16 + slots() * 9; r(4, 4, hw, 14, 'rgba(8,4,16,0.65)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 17, hw, 1, '#c89a3a');
+  const r = R(K); const hw = 16 + slots() * 9, light = G.level.sunny; r(4, 4, hw, 14, light ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 17, hw, 1, '#c89a3a');
   r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
-  for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? '#ffd25a' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
-  if ((kid().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
+  for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? (light ? '#f0a400' : '#ffd25a') : light ? '#e8c8da' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
+  if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
   G.fly.forEach(f => {
     const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
@@ -360,6 +366,6 @@ function render() {
   drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
   drawMonster(); drawHeroLayer();
   K.restore();
-  if (L.h === undefined || L.h <= H) fog(K, G.t, camX);
+  if (!L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);
   drawHud();
 }

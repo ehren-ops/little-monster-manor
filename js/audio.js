@@ -58,7 +58,7 @@ export const sfx = {
   doorOpen() { sfx.creak(); [523, 659, 784, 1047].forEach((f, i) => bell(f, .5 + i * .12, .9, .08)); },
   soft() { tone(660, 0, .1, 'sine', .06); },
   step() { noise(0, .06, .012, 'lowpass', 500 + rnd(300)); },
-  creak() { const a = au(); if (!a || !prefs.sound || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; const t = a.currentTime; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(115, t + .35); o.frequency.linearRampToValueAtTime(85, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.connect(f); f.connect(g); g.connect(master()); o.start(t); o.stop(t + .7); noise(0, .5, .02, 'bandpass', 900); }
+  creak() { if (prefs.world === 'sunny') { bell(880, 0, .4, .04); bell(1175, .1, .5, .035); return; } const a = au(); if (!a || !prefs.sound || a.state !== 'running') return; const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 500; const t = a.currentTime; o.frequency.setValueAtTime(70, t); o.frequency.linearRampToValueAtTime(115, t + .35); o.frequency.linearRampToValueAtTime(85, t + .6); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + .65); o.connect(f); f.connect(g); g.connect(master()); o.start(t); o.stop(t + .7); noise(0, .5, .02, 'bandpass', 900); }
 };
 
 // ---------- music: four tracks, all scheduled ahead with WebAudio ----------
@@ -96,7 +96,13 @@ const HERO_SND = {
   gh() { glide(0, 1.1, [[0, 330], [.4, 540], [1, 300]], 'sine', .12, null, [6, 12]); glide(0, 1.1, [[0, 660], [.4, 1080], [1, 600]], 'sine', .03, null, [6, 20]); }, // wooooo
   co() { [262, 330, 392].forEach((f, i) => tone(f, i * .17, .16, 'triangle', .12)); tone(131, .55, .7, 'sawtooth', .05); tone(196, .55, .7, 'sawtooth', .04); }, // one, two, three, dramatic chord
   fr() { noise(0, .25, .08, 'bandpass', 2500); glide(0, .3, [[0, 1400], [1, 90]], 'sawtooth', .06, 2000); glide(.35, .5, [[0, 120], [.5, 95], [1, 70]], 'sawtooth', .1, 350, [7, 6]); }, // zap and a grumble
-  wa() { [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * .07, .35, 'triangle', .08)); bell(1976, .4, .6, .04); tone(110, .36, .3, 'sine', .12); } // spell and a thump
+  wa() { [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * .07, .35, 'triangle', .08)); bell(1976, .4, .6, .04); tone(110, .36, .3, 'sine', .12); }, // spell and a thump
+  ro() { [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * .1, .6, .06)); }, // crown chime
+  lu() { [1760, 2349, 1976, 2637, 2217].forEach((f, i) => tone(f, i * .09, .5, 'sine', .045)); }, // wind chime
+  cl() { glide(0, .28, [[0, 220], [1, 700]], 'sine', .13); [0, 1, 2].forEach(i => glide(.34 + i * .11, .08, [[0, 900 - i * 60], [1, 1150 - i * 60]], 'sine', .07)); }, // boing and giggle
+  so() { [[523, 0, .12], [523, .14, .12], [659, .28, .12], [784, .42, .5]].forEach(([f, t, d]) => tone(f, t, d, 'sawtooth', .06)); }, // trumpet
+  br() { glide(0, .5, [[0, 160], [.4, 240], [1, 150]], 'sawtooth', .09, 600, [11, 14]); }, // happy growl
+  sp() { glide(0, .09, [[0, 500], [1, 1100]], 'sine', .12); glide(.13, .09, [[0, 700], [1, 1400]], 'sine', .1); bell(1568, .28, .4, .05); } // leafy pop
 };
 const MON_SND = {
   bat() { sfx.squeak(); setTimeout(() => sfx.squeak(), 260); },
@@ -105,7 +111,14 @@ const MON_SND = {
   gargoyle() { glide(0, .8, [[0, 120], [.5, 85], [1, 60]], 'sawtooth', .1, 420, [8, 5]); },
   owl() { glide(0, .3, [[0, 430], [1, 370]], 'sine', .14); glide(.42, .5, [[0, 430], [1, 330]], 'sine', .14); },
   skeleton() { for (let i = 0; i < 7; i++) { noise(i * .06, .05, .08, 'bandpass', 3500 + (i % 3) * 600); tone(900 + (i % 3) * 200, i * .06, .04, 'square', .02); } },
-  dracula() { for (let i = 0; i < 3; i++) glide(i * .27, .22, [[0, 260 - i * 30], [1, 190 - i * 25]], 'sawtooth', .07, 900, [9, 6]); }
+  dracula() { for (let i = 0; i < 3; i++) glide(i * .27, .22, [[0, 260 - i * 30], [1, 190 - i * 25]], 'sawtooth', .07, 900, [9, 6]); },
+  flora() { [1319, 1568, 1319, 1760, 2093].forEach((f, i) => tone(f, i * .08, .2, 'sine', .06)); }, // flutter
+  chirp() { [0, .16, .42].forEach(t => glide(t, .1, [[0, 1900], [1, 2700]], 'sine', .08)); },
+  ladybug() { [523, 659, 784].forEach((f, i) => tone(f, i * .12, .2, 'triangle', .1)); tone(1047, .4, .35, 'triangle', .09); }, // a little salute
+  swan() { glide(0, .35, [[0, 620], [.4, 700], [1, 520]], 'triangle', .11, 1800); noise(.4, .25, .07, 'bandpass', 1500); }, // honk and a splash
+  unicorn() { glide(0, .7, [[0, 700], [.2, 1050], [1, 520]], 'triangle', .08, null, [16, 40]); bell(1976, .55, .6, .04); }, // a soft whinny
+  twinkle() { [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * .09, .45, .045)); },
+  sunbeam() { [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * .14, .7, .07)); }
 };
 sfx.mon = t => { try { if (MON_SND[t]) MON_SND[t](); } catch (e) { /* sound is optional */ } };
 const TRACKS = {

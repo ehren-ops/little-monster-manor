@@ -3,6 +3,7 @@
 import { GAMES, setRunner, cur, S } from './sparkle.js';
 import { MANOR } from './manor.js';
 import { kid } from '../save.js';
+import { sunny } from '../world.js';
 import { say, sfx, stopSay, duckMusic } from '../audio.js';
 
 const $ = id => document.getElementById(id);
@@ -10,7 +11,8 @@ const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('p
 const rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PRAISE = ['Wonderful!', 'You did it!', 'Hooray!', 'So smart!', 'Magnificent!', 'Spooktacular!', 'Hoo hoo, well done!'];
-const praise = () => { const n = kid().name, p = pick(PRAISE); return n && Math.random() < 0.5 ? p.replace(/[!.]$/, '') + ', ' + n + '!' : p; };
+const SUN_PRAISE = ['Wonderful!', 'You did it!', 'Hooray!', 'So smart!', 'Magnificent!', 'Super!', 'Brilliant, well done!'];
+const praise = () => { const n = kid().name, p = pick(sunny() ? SUN_PRAISE : PRAISE); return n && Math.random() < 0.5 ? p.replace(/[!.]$/, '') + ', ' + n + '!' : p; };
 const OOPS = ['Hmm, try again!', 'Almost! Try again.', 'Look again, little one.'];
 
 const ALL = Object.assign({}, GAMES, MANOR);
@@ -106,8 +108,8 @@ export function runPuzzle({ game, diff, seen }) {
   if (!closed) return Promise.resolve('quit');
   closed = false; completed = false; runStats = { q: 0, ft: 0 }; S.seen = seen || S.seen; fxSize();
   const boss = Array.isArray(game);
-  const solo = typeof game === 'string' && game.startsWith('riddle');
-  const plan = solo ? [3] : boss ? game.map((_, i) => { const pl = PLAN[diff] || PLAN.easy; return pl[i % pl.length]; }) : (PLAN[diff] || PLAN.easy); total = plan.length;
+  const solo = typeof game === 'string' && /^s?riddle/.test(game), one = solo || game === 'maze'; // riddles and the maze are asked once
+  const plan = one ? [3] : boss ? game.map((_, i) => { const pl = PLAN[diff] || PLAN.easy; return pl[i % pl.length]; }) : (PLAN[diff] || PLAN.easy); total = plan.length;
   if (!boss) game = variant(game, diff); else game = game.map(g => variant(g, diff)); cur.last = null;
   renderPips(0);
   root.hidden = false; sfx.creak(); duckMusic(true);

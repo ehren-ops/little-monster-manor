@@ -310,6 +310,50 @@ svg{display:block}
 .endhint.show{opacity:1}
 .endbubble{position:absolute;z-index:4;transform:translate(-50%,-100%);max-width:60%;padding:8px 14px;border-radius:16px;background:#fff7e0;color:#2a1a3a;border:3px solid var(--gold);font-weight:700;font-size:max(15px,min(4.2vh,26px));line-height:1.15;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
 .endbubble.show{opacity:1}
+
+body.sunny{--gold:#e0a93a;--stone:#ffffff;--text:#4a2350;--bg:#bfe4ff}
+body.sunny canvas{background:#8fd4ff}
+body.sunny #select,body.sunny #settings,body.sunny #who,body.sunny #name{background:radial-gradient(ellipse at 50% 20%,#fffaf0,#cfeaff 80%)}
+body.sunny #select h2,body.sunny #name h2,body.sunny .settitle{color:#c02a72;text-shadow:none}
+body.sunny .selhint,body.sunny .heroname,body.sunny .setcard h3{color:#4a2350}
+body.sunny .titleui h1{color:#fff;text-shadow:0 4px 0 #c02a72,3px 3px 0 #c02a72,-3px 3px 0 #c02a72,3px -3px 0 #c02a72,-3px -3px 0 #c02a72}
+body.sunny .mission{color:#4a2350;text-shadow:none;background:rgba(255,255,255,.9);border-radius:16px;padding:6px 16px}
+body.sunny .ghostbtn{background:#fff;color:#c02a72;box-shadow:0 6px 0 #d8b8c8}
+body.sunny .round,body.sunny .corner,body.sunny .ibtn:not(.go){background:#fff;color:#c02a72;box-shadow:0 4px 0 #d8b8c8}
+body.sunny .setcard{background:rgba(255,255,255,.94);color:#4a2350}
+body.sunny .srow,body.sunny .srow b,body.sunny .sparklink b,body.sunny .world b,body.sunny .diff,body.sunny .diff b,body.sunny .diff small,body.sunny .seg button,body.sunny .chg{color:#4a2350}
+body.sunny .diff:not(.on),body.sunny .srow,body.sunny .seg,body.sunny .world:not(.on),body.sunny .sparklink,body.sunny .pcard:not(.on){background:#fdeef6;border-color:#e8a8c8}
+body.sunny .world small{color:#7a4a70}
+body.sunny #toast{background:rgba(255,255,255,.95);color:#4a2350}
+body.sunny #puz{background:rgba(190,230,255,.94)}
+body.sunny .pframe{background:radial-gradient(ellipse at 50% 25%,#ffffff,#ffe9f3 80%);box-shadow:0 10px 30px rgba(90,40,80,.3)}
+body.sunny .pframe::before,body.sunny .pframe::after{border-color:#c87a1a}
+body.sunny #prompt,body.sunny .reward,body.sunny #fit .eqline,body.sunny #fit .sym{color:#8a1f58}
+body.sunny .card{background:rgba(190,230,255,.9)}
+body.sunny .cardbox{background:radial-gradient(ellipse at 50% 20%,#ffffff,#ffeaf4 80%);color:#4a2350;box-shadow:0 10px 30px rgba(90,40,80,.3)}
+body.sunny .cardbox h2{color:#c02a72}
+body.sunny .cardbox .tip{color:#7a4a70}
+body.sunny #ending{background:#8fd4ff}
+body.sunny .endtext{color:#fff}
+body.sunny #ending .ibtn:not(.go){color:#c02a72}
+
+#fit>.mazebox{display:flex;align-items:center;justify-content:center;width:100%;height:100%}#fit>.mazebox>:not([hidden])~:not([hidden]){margin-left:16px}
+.mazecv{border-radius:14px;box-shadow:0 0 0 5px #3a9a3a;touch-action:manipulation}
+body.sunny .mazecv{background:#fdf0c8}
+.mazepad{display:grid;grid-template-columns:repeat(3,max(48px,min(14vh,68px)));grid-template-rows:repeat(3,max(48px,min(14vh,68px)));grid-template-areas:". up ." "left . right" ". down .";flex:none}
+.mz{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;border:3px solid #c87a1a;background:#ffd25a;box-shadow:0 4px 0 #a06a10;padding:0;color:#4a2350}
+.mz:active{transform:translateY(3px);box-shadow:none}
+.mz svg{width:55%;height:55%;fill:currentColor}
+.mz.up{grid-area:up}.mz.down{grid-area:down}.mz.left{grid-area:left}.mz.right{grid-area:right}
+.crown{width:78%;height:78%}
+body.sunny #pad .pad{background:#ff8ac0;border-color:#fff;color:#fff;box-shadow:0 4px 0 #c02a72}
+body.sunny #pad .pad svg{fill:#fff}
+body.sunny #pad .pad.act{background:#ffd25a;border-color:#fff}
+body.sunny #pad .pad.act svg{fill:#8a1f58}
+body.sunny .herobtn b{color:#c02a72}
+body.sunny .seg button{background:#fdeef6;border-color:#e8a8c8;color:#4a2350}
+body.sunny .seg button.on{background:linear-gradient(#ffe38a,#e0a93a)}
+body.sunny #selBtns button.on{outline-color:#e0366f}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

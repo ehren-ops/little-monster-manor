@@ -24,7 +24,7 @@ function slip(node){RUN.onWrong(node);}
 async function win(node,phrase){if(cur.locked)return;cur.locked=true;await RUN.onRight(node,phrase);}
 /* castle theme: what Sparkle read from T() and D() */
 const T=()=>({castP:'Tap the magic wand to cast the spell!',castS:'Abracadabra! '});
-const OBJL=()=>['bat','star','gem','crown','heart','flower'].map(n=>ART[n]).filter(Boolean);
+const OBJL=()=>[document.body.classList.contains('sunny')?'flower':'bat','star','gem','crown','heart','flower'].map(n=>ART[n]).filter(Boolean);
 const WANDI=()=>ART.wand;
 const drawn=()=>true;
 const hasArt=p=>p.startsWith('svg:')||!!E2A[nz(p)];

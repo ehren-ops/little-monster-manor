@@ -1,6 +1,9 @@
 // Boot, screen router and the title and hero-select screens.
 import { R, W, bricks, glow, cobweb, fog, spr } from './render.js';
-import { chibi, bat, HEROES, HERO_NAMES, drawHero, drawMon } from './sprites.js';
+import { chibi, bat, HEROES, SUN_HEROES, HERO_NAMES, drawHero, drawMon } from './sprites.js';
+import { critters } from './rooms-sunny.js';
+import { SUNNY } from './levels-sunny.js';
+import { sunny, wk } from './world.js';
 import { buildRoom } from './rooms.js';
 import { LEVELS } from './levels.js';
 import { fitCanvas } from './engine.js';
@@ -12,6 +15,16 @@ import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 
 const $ = id => document.getElementById(id);
+const rooms = () => sunny() ? SUNNY : LEVELS;
+const heroes = () => sunny() ? SUN_HEROES : HEROES;
+const myHero = () => wk().hero || heroes()[0];
+// The look of the menus follows the world being played.
+function paintWorld() {
+  document.body.classList.toggle('sunny', sunny());
+  document.querySelector('.titleui h1').textContent = sunny() ? 'Sparkle Magic Kingdom' : 'Little Monster Manor';
+  document.querySelector('.mission').textContent = sunny() ? 'Princess Sunbeam lost her crown! Follow the petals, solve puzzles and find it before the Flower Festival.' : 'Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.';
+  hall = null;
+}
 const screens = ['title', 'who', 'settings', 'name', 'select', 'game'];
 let current = '', timer = 0;
 prefs.sound = data.sound !== false; prefs.music = data.music !== false; prefs.voice = data.voice === true; const TRACKS_OK = ['lullaby', 'waltz', 'calm', 'sunshine'];
@@ -29,7 +42,7 @@ function show(name) {
   screens.forEach(s => { $(s).hidden = s !== name; });
   if (name === 'title') { fitTitle(); drawTitle(0); let f = 0; timer = setInterval(() => drawTitle(++f), 450); }
   if (name === 'select') { fitSelect(); drawSelect(0); let f = 0; timer = setInterval(() => drawSelect(++f), 450); }
-  if (name === 'select') picked = Math.max(0, HEROES.indexOf(kid().hero || 'vp'));
+  if (name === 'select') { buildSelBtns(); picked = Math.max(0, heroes().indexOf(myHero())); drawSelect(0); }
   if (name === 'who') buildWho();
   if (name === 'settings') paintSettings();
 }
@@ -45,7 +58,7 @@ function finishName() {
   if (!v) { const e = $('nameIn'); e.classList.remove('shake'); void e.offsetWidth; e.classList.add('shake'); sfx.oops(); e.focus(); return; }
   $('nameIn').blur(); kid().name = v.charAt(0).toUpperCase() + v.slice(1); save(); sfx.chime();
   say('Nice to meet you, ' + kid().name + '!', { rate: 0.85 });
-  if (nameNext === 'play') { if (kid().hero) play(); else show('select'); } else show(nameNext);
+  if (nameNext === 'play') { if (wk().hero) play(); else show('select'); } else show(nameNext);
 }
 $('nameGo').onclick = finishName;
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); finishName(); } });
@@ -57,8 +70,8 @@ function portrait(cv, heroes) {
   heroes.forEach((t, i) => { const x = 6 + i * 32; spr(K, rr => chibi(rr, x, 16, t, 0)); });
 }
 function paintTitleIcons() {
-  portrait($('whoCv'), [kid().hero || 'vp']);
-  $('heroIc').width = 66; portrait($('heroIc'), ['wi', 'co']);
+  portrait($('whoCv'), [myHero()]);
+  $('heroIc').width = 66; portrait($('heroIc'), sunny() ? ['lu', 'so'] : ['wi', 'co']);
 }
 
 /* ---------- who is playing (two child profiles) ---------- */
@@ -66,10 +79,10 @@ function buildWho() {
   const box = $('whoCards'); box.innerHTML = '';
   data.kids.forEach((k, i) => {
     const b = document.createElement('button'); b.className = 'pcard' + (i === data.cur ? ' on' : ''); b.setAttribute('aria-label', 'Player ' + (i + 1));
-    const c = document.createElement('canvas'); c.width = 30; c.height = 40; portrait(c, [k.hero || 'vp']);
+    const c = document.createElement('canvas'); c.width = 30; c.height = 40; portrait(c, [sunny() ? (k.sunny && k.sunny.hero) || 'ro' : k.hero || 'vp']);
     const n = document.createElement('span'); n.className = 'num'; n.textContent = k.name || String(i + 1);
     b.append(c, n);
-    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); show(kid().hero ? 'title' : 'select'); };
+    b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); show(wk().hero ? 'title' : 'select'); };
     box.appendChild(b);
   });
   if (data.kids.length < MAX_KIDS) {
@@ -105,10 +118,10 @@ document.querySelectorAll('#trkSeg button').forEach(b => b.onclick = () => {
 });
 // Picking a world swaps the music: Sunny Kingdom plays "sunshine", Dark Manor goes back to the player's own choice.
 function chooseWorld(w) {
-  data.world = prefs.world = w; prefs.track = w === 'sunny' ? 'sunshine' : data.track; save(); setTrack(prefs.track); sfx.pop(); paintSettings();
+  data.world = prefs.world = w; prefs.track = w === 'sunny' ? 'sunshine' : data.track; save(); setTrack(prefs.track); paintWorld(); sfx.chime(); say(w === 'sunny' ? 'Sunny Kingdom!' : 'Dark Manor!', { rate: 0.85 }); paintSettings();
 }
 $('worldDark').onclick = () => chooseWorld('dark');
-$('worldSunny').onclick = () => chooseWorld('sunny'); // the button is switched off until the Sunny Kingdom is built
+$('worldSunny').onclick = () => chooseWorld('sunny');
 $('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
 $('sparkLink').addEventListener('click', () => sfx.pop());
@@ -120,12 +133,15 @@ let hall = null;
 function fitTitle() { fitCanvas(tcv, $('titleWell')); }
 function drawTitle(f) {
   if (f === 0) paintTitleIcons();
-  hall = hall || buildRoom(LEVELS[0]);
+  hall = hall || buildRoom(rooms()[0]);
   const r = R(tK); tK.imageSmoothingEnabled = false;
   tK.drawImage(hall, 0, 0, 256, 144, 0, 0, 256, 144);
+  if (sunny()) {
+    drawHero(tK, 60, 82, 'cl', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'cl' ? 'so' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, myHero() === 'br' ? 'sp' : 'br', 'idle', f, true);
+    critters(tK, f * 26, 0, 256, 34); return;
+  }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
-  const heroes = ['gh', kid().hero || 'vp', 'wi'];
-  drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, heroes[1] === 'gh' ? 'co' : heroes[1], 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);
+  drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'gh' ? 'co' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);
   spr(tK, rr => bat(rr, 118, 56 + (f % 2) * 2, f));
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
@@ -136,12 +152,12 @@ function importName() {
   try { const o = JSON.parse(localStorage.getItem('sparkle-candy-kingdom-v4') || '{}'); const n = String(o.name || '').trim().slice(0, 12); if (n) { kid().name = n.charAt(0).toUpperCase() + n.slice(1); save(); } } catch (e) { /* none */ }
 }
 importName();
-$('playBtn').onclick = () => { sfx.pop(); importName(); if (!kid().hero) show('select'); else if (!kid().name) openName('play'); else play(); };
+$('playBtn').onclick = () => { sfx.pop(); importName(); if (!wk().hero) show('select'); else if (!kid().name) openName('play'); else play(); };
 $('heroBtn').onclick = () => { sfx.pop(); show('select'); };
 
 /* ---------- hero select ---------- */
 const scv = $('selCv'), sK = scv.getContext('2d');
-let picked = Math.max(0, HEROES.indexOf(kid().hero || 'vp'));
+let picked = 0;
 function fitSelect() {
   const s = Math.max(1, Math.floor(Math.min($('selWell').clientWidth / 256, $('selWell').clientHeight / 64)));
   scv.style.width = 256 * s + 'px'; scv.style.height = 64 * s + 'px';
@@ -149,7 +165,7 @@ function fitSelect() {
 }
 function buildSelBtns() {
   const b = $('selBtns'); b.innerHTML = '';
-  HEROES.forEach((t, i) => {
+  heroes().forEach((t, i) => {
     const el = document.createElement('button'); el.setAttribute('aria-label', HERO_NAMES[t]);
     el.onclick = () => { picked = i; sfx.hero(t); say(HERO_NAMES[t], { rate: 0.85 }); drawSelect(0); };
     b.appendChild(el);
@@ -157,31 +173,32 @@ function buildSelBtns() {
 }
 function drawSelect(f) {
   const C = sK, r = R(C); C.imageSmoothingEnabled = false;
-  r(0, 0, 256, 64, '#16122a'); bricks(r, 256, 56, '#241e3e', '#2e2750', '#1c1834', '#302a54'); r(0, 56, 256, 8, '#120f22');
-  HEROES.forEach((t, i) => {
+  if (sunny()) { r(0, 0, 256, 64, '#fff1b8'); for (let x = 6; x < 256; x += 24) r(x, 0, 10, 56, '#ffe89a'); r(0, 56, 256, 8, '#ff9ac0'); }
+  else { r(0, 0, 256, 64, '#16122a'); bricks(r, 256, 56, '#241e3e', '#2e2750', '#1c1834', '#302a54'); r(0, 56, 256, 8, '#120f22'); }
+  heroes().forEach((t, i) => {
     const x = 14 + i * 41;
-    if (i === picked) { C.fillStyle = 'rgba(255,220,150,0.13)'; C.beginPath(); C.moveTo(x + 4, 0); C.lineTo(x + 14, 0); C.lineTo(x + 24, 56); C.lineTo(x - 6, 56); C.fill(); }
-    r(x - 4, 52, 26, 6, '#3d3466'); r(x - 4, 52, 26, 1, '#6a5f99'); spr(C, rr => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}));
+    if (i === picked) { C.fillStyle = sunny() ? 'rgba(255,255,255,0.75)' : 'rgba(255,220,150,0.13)'; C.beginPath(); C.moveTo(x + 4, 0); C.lineTo(x + 14, 0); C.lineTo(x + 24, 56); C.lineTo(x - 6, 56); C.fill(); }
+    r(x - 4, 52, 26, 6, sunny() ? '#ffffff' : '#3d3466'); r(x - 4, 52, 26, 1, sunny() ? '#ffd25a' : '#6a5f99'); spr(C, rr => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}), sunny() ? '#4a2a4a' : undefined);
   });
-  $('heroName').textContent = HERO_NAMES[HEROES[picked]];
+  $('heroName').textContent = HERO_NAMES[heroes()[picked]];
   [...$('selBtns').children].forEach((b, i) => b.classList.toggle('on', i === picked));
 }
 $('selBack').onclick = () => { sfx.pop(); paintTitleIcons(); show('title'); };
-$('selGo').onclick = () => { sfx.pop(); kid().hero = HEROES[picked]; save(); paintTitleIcons(); importName(); if (!kid().name) openName('play'); else play(); };
+$('selGo').onclick = () => { sfx.pop(); wk().hero = heroes()[picked]; save(); paintTitleIcons(); importName(); if (!kid().name) openName('play'); else play(); };
 
 /* ---------- game ---------- */
 let lvlId = 1;
 function play() {
-  lvlId = kid().lvl || 1; if (!LEVELS.find(l => l.id === lvlId)) lvlId = 1;
+  lvlId = wk().lvl || 1; if (!rooms().find(l => l.id === lvlId)) lvlId = 1;
   show('game'); clearInterval(timer);
   startLevel(lvlId, { onComplete, onEnding, onHome: () => show('title') });
 }
-const nextLevel = () => LEVELS.find(l => l.id === lvlId + 1);
+const nextLevel = () => rooms().find(l => l.id === lvlId + 1);
 function onComplete(level) {
   const nx = nextLevel(), stars = levelState(level.id).stars || 1;
   $('rating').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= stars ? 'on' : '') + '">' + ic('star') + '</span>').join('');
   [0, 1, 2].forEach(i => { if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350); });
-  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (levelState(level.id).quick && stars === 1 ? ' (Quick pass. Play again to find every piece and earn more stars.)' : '') + ' Secrets found: ' + Object.keys(kid().eggs || {}).length + ' of 7.' + (nx ? '' : ' More rooms are coming soon.');
+  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (levelState(level.id).quick && stars === 1 ? ' (Quick pass. Play again to find every piece and earn more stars.)' : '') + ' Secrets found: ' + Object.keys(wk().eggs || {}).length + ' of 7.' + (nx ? '' : ' More rooms are coming soon.');
   $('doneNext').classList.toggle('locked', !nx); $('doneAgain').classList.remove('nudge');
   $('done').hidden = false;
   say((kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + (stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
@@ -190,7 +207,7 @@ $('doneAgain').onclick = () => { sfx.pop(); $('done').hidden = true; resetLevel(
 $('doneNext').onclick = () => {
   const nx = nextLevel(); sfx.pop();
   if (!nx) { say('The next room is not ready yet. Play this one again with new puzzles!', { rate: 0.8 }); $('doneAgain').classList.add('nudge'); return; }
-  $('done').hidden = true; kid().lvl = nx.id; save(); play();
+  $('done').hidden = true; wk().lvl = nx.id; save(); play();
 };
 /* ---------- the ending: sunrise, then everyone waves ---------- */
 let endRaf = 0, endT = 0, endOn = false;
@@ -200,19 +217,27 @@ const END_LINES = {
   co: ['One! Two! Three! I love counting!', 'Bleh! Hello, friend!'], fr: ['Zap! Hello, friend!', 'Frankie is happy!'], wa: ['Poof! Magic time!', 'Hocus pocus, we did it!'],
   bat: ['Flap flap! Squeak!', 'Wheee! I can fly!'], worm: ['Wiggle wiggle! Boing!', 'Hello from the bookshelf!'], knight: ['Clank clank! At your service!', 'A brave knight says hooray!'],
   gargoyle: ['Rooar! I am a friendly rock!', 'Hee hee, I can wiggle my wings!'], owl: ['Hoo hoo! Who is that? You!', 'Hoo! What a good night!'], skeleton: ['Rattle rattle! I am so bony!', 'I have a funny bone!'],
-  dracula: ['Ha ha ha! My glasses look great!', 'Thank you for finding my sunglasses!']
+  dracula: ['Ha ha ha! My glasses look great!', 'Thank you for finding my sunglasses!'],
+  ro: ['My crown chime says hooray!', 'Let us twirl!'], lu: ['Twinkle, twinkle! I can fly!', 'A wish for you!'], cl: ['Boing, boing! Hee hee!', 'I love carrots and hugs!'],
+  so: ['Ta da! I play the trumpet!', 'At the festival we go!'], br: ['Grr! That is my happy growl!', 'Bear hugs for everyone!'], sp: ['Pop! A new leaf!', 'I helped the flowers grow!'],
+  flora: ['Flutter, flutter!', 'The flowers smell so sweet!'], chirp: ['Tweet tweet! Story time!', 'You are a great reader!'], ladybug: ['At your service!', 'Cake for everyone!'],
+  swan: ['Splish, splash!', 'Come and dance by the pond!'], unicorn: ['Neigh! Follow me!', 'Hop on for a rainbow ride!'], twinkle: ['Ting, ting!', 'I am all sparkly today!'],
+  sunbeam: ['You found it! My crown!', 'Happy Flower Festival, my friend!']
 };
+const FRIENDS = ['flora', 'chirp', 'ladybug', 'swan', 'unicorn', 'twinkle'];
+const MANOR_MONS = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
+const up = m => m === 'bat' || m === 'gargoyle' || m === 'flora' || m === 'chirp' || m === 'twinkle' ? -16 : 0; // the flyers hover higher
 const endTap = ev => {
   if (!endOn) return;
   const cv = $('endCv'), rc = cv.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
   const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
   const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
-  const boxes = [['dracula', 'd', 108, 8, 40, 46], ...['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'].map((m, i) => [m, 'm' + i, 44 + i * 40 - 15, 40 + (m === 'bat' || m === 'gargoyle' ? -16 : 0), 30, 44]), ...HEROES.map((h, i) => [h, 'h' + i, 24 + i * 40 - 11, 66, 22, 38])];
+  const star = sunny() ? 'sunbeam' : 'dracula', boxes = [[star, 'd', 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, 'm' + i, 44 + i * 40 - 15, 40 + up(m), 30, 44]), ...heroes().map((h, i) => [h, 'h' + i, 24 + i * 40 - 11, 66, 22, 38])];
   const hit = boxes.find(b => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
   if (!hit) return;
   const [id, key, bx, by, bw] = hit;
   endHops[key] = endT;
-  if (HEROES.includes(id)) sfx.hero(id); else sfx.mon(id);
+  if (heroes().includes(id)) sfx.hero(id); else sfx.mon(id);
   const n = (endHops[key + 'n'] = ((endHops[key + 'n'] || 0) + 1)), lines = END_LINES[id], line = lines[(n - 1) % lines.length];
   const bub = $('endBubble'); bub.textContent = line; const below = key === 'd'; bub.style.left = Math.max(rc.width * 0.22, Math.min(rc.width * 0.78, ox + (bx + bw / 2) * sc)) + 'px'; bub.style.top = (oy + (below ? by + 50 : by) * sc) + 'px'; bub.style.transform = below ? 'translate(-50%,0)' : '';
   bub.classList.remove('show'); void bub.offsetWidth; bub.classList.add('show');
@@ -225,16 +250,33 @@ function onEnding(level) {
   const stars = levelState(level.id).stars || 1;
   const cv = $('endCv'), E = cv.getContext('2d'); E.imageSmoothingEnabled = false;
   $('ending').hidden = false; $('endText').classList.remove('show'); $('endHint').classList.remove('show'); $('endBubble').classList.remove('show'); Object.keys(endHops).forEach(k => delete endHops[k]);
-  const all = Object.keys(kid().eggs || {}).length >= 7, nm = kid().name || 'little one';
-  if (all) kid().golden = true; save();
-  $('endTitle').textContent = all ? 'The Secret Ending!' : 'The sun is up!';
-  $('endSub').textContent = all ? 'You found every secret, ' + nm + '! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor.' : 'Thank you for playing, ' + nm + '! Grandpa Dracula has his sunglasses. (Secrets found: ' + Object.keys(kid().eggs || {}).length + ' of 7. Can you find them all?)';
-  say(all ? 'You found every secret, ' + nm + '! You are the Guardian of the Manor!' : 'The sun is up! Thank you for playing, ' + nm + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
+  const found = Object.keys(wk().eggs || {}).length, all = found >= 7, nm = kid().name || 'little one', S = sunny();
+  if (all) wk().golden = true; save();
+  $('endTitle').textContent = S ? (all ? 'The Rainbow Ride!' : 'The Flower Festival!') : all ? 'The Secret Ending!' : 'The sun is up!';
+  $('endSub').textContent = S
+    ? (all ? 'You found every secret, ' + nm + '! Starlight takes you on a rainbow ride over the whole kingdom.' : 'The princess wears her crown and everyone celebrates. Thank you, ' + nm + '! (Secrets found: ' + found + ' of 7. Find them all for a rainbow ride.)')
+    : all ? 'You found every secret, ' + nm + '! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor.' : 'Thank you for playing, ' + nm + '! Grandpa Dracula has his sunglasses. (Secrets found: ' + found + ' of 7. Can you find them all?)';
+  say(S ? (all ? 'You found every secret, ' + nm + '! Starlight takes you on a rainbow ride!' : 'Happy Flower Festival! The princess has her crown. Thank you, ' + nm + '!') : all ? 'You found every secret, ' + nm + '! You are the Guardian of the Manor!' : 'The sun is up! Thank you for playing, ' + nm + '. Grandpa Dracula has his sunglasses!', { rate: 0.8 });
   let t = 0; endOn = true; sfx.fanfare();
-  const r = R(E), mons = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
+  const r = R(E), mons = S ? FRIENDS : MANOR_MONS;
   cancelAnimationFrame(endRaf);
+  // the Sunny Kingdom finale: a bright garden, a rainbow that paints itself in, and drifting petals
+  const festival = () => {
+    const g = E.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, '#7ecbff'); g.addColorStop(1, '#fff1d8'); E.fillStyle = g; E.fillRect(0, 0, 256, 144);
+    const p = Math.min(1, t / 240);
+    ['#ff8aa0', '#ffb86a', '#ffe47a', '#9fe08a', '#8fd4ff'].forEach((c, i) => { E.strokeStyle = c; E.lineWidth = 4; E.beginPath(); E.arc(128, 116, 112 - i * 4, Math.PI, Math.PI * (1 + p)); E.stroke(); });
+    E.fillStyle = '#ffe14a'; E.beginPath(); E.arc(30, 26, 12, 0, 7); E.fill();
+    r(0, 100, 256, 44, '#8fdc7a'); r(0, 100, 256, 2, '#c0f0a0'); for (let x = 4; x < 256; x += 17) r(x, 106 + (x % 34 ? 8 : 0), 3, 3, ['#ff7fb0', '#ffd25a', '#b992ff', '#ffffff'][x % 4]);
+    heroes().forEach((h, i) => drawHero(E, 24 + i * 40, 68 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
+    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 + up(m) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+    drawMon(E, 'sunbeam', 128, 10 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
+    for (let i = 0; i < 14; i++) r((i * 53 + Math.sin(t / 40 + i) * 12 + 256) % 256, (i * 41 + t * (0.3 + (i % 3) * 0.1)) % 144, 2, 2, ['#ff7fb0', '#ffffff', '#ffd25a'][i % 3]);
+    if (all) { const rx = (t * 0.7) % 320 - 30, ry = 30 + Math.sin(t / 20) * 8; drawMon(E, 'unicorn', rx, ry, Math.floor(t / 8), {}); drawHero(E, rx - 6, ry - 8 + Math.round(Math.sin(t / 20) * 1), myHero(), 'cheer', Math.floor(t / 10), false); }
+  };
+  const tick = () => { if (t === 360) $('endText').classList.add('show'); if (t === 200) $('endHint').classList.add('show'); };
   const draw = () => {
-    t++; endT = t; const p = Math.min(1, t / 420);
+    t++; endT = t; if (S) { festival(); tick(); endRaf = requestAnimationFrame(draw); return; }
+    const p = Math.min(1, t / 420);
     const g = E.createLinearGradient(0, 0, 0, 144);
     const mix = (a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * p));
     g.addColorStop(0, 'rgb(' + mix([14, 12, 36], [90, 150, 220]).join(',') + ')'); g.addColorStop(1, 'rgb(' + mix([42, 36, 80], [255, 190, 120]).join(',') + ')');
@@ -246,8 +288,7 @@ function onEnding(level) {
     mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
     drawMon(E, 'dracula', 128, 16 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
     if (all) { for (let i = 0; i < 26; i++) { const cx = (i * 47 + t * (1 + i % 3)) % 256, cy = (i * 31 + t * (1 + i % 2) * 1.5) % 144; r(cx, cy, 2, 2, ['#ffd25a', '#ff9ac0', '#7fe0ff', '#b992ff'][i % 4]); } glow(E, 128, 30, 26 + Math.sin(t / 10) * 3, 'rgba(255,210,90,0.35)'); r(118, 26, 20, 4, '#ffd25a'); r(120, 22, 16, 4, '#14101c'); r(122, 23, 5, 2, '#ffd25a'); r(129, 23, 5, 2, '#ffd25a'); }
-    if (t === 360) $('endText').classList.add('show');
-    if (t === 200) { $('endHint').classList.add('show'); }
+    tick();
     endRaf = requestAnimationFrame(draw);
   };
   draw();
@@ -257,9 +298,10 @@ function onEnding(level) {
 $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title'); };
 
 addEventListener('resize', () => { if (current === 'title') fitTitle(); if (current === 'select') fitSelect(); });
+paintWorld();
 buildSelBtns();
 show('title');
-window.__lmm = { stats, kid, data, go: id => { kid().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!kid().hero) kid().hero = 'vp'; save(); play(); }, state: debugState, ending: () => { kid().name = kid().name || 'Tester'; onEnding({ id: 7 }); } };
+window.__lmm = { stats, kid, data, go: id => { wk().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!wk().hero) wk().hero = heroes()[0]; save(); play(); }, state: debugState, ending: () => { kid().name = kid().name || 'Tester'; onEnding({ id: 7 }); } };
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });
 if (location.protocol !== 'file:') watchForUpdates();

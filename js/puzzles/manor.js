@@ -1,6 +1,9 @@
 // Manor puzzles (castle themed). Same contract as Sparkle: { w, make(L, tok) }.
 // pattern, oddOneOut, clock, add2, minus2, sight, plus the three boss questions.
 import { HX, cur } from './sparkle.js';
+import { maze } from './maze.js';
+import { kid } from '../save.js';
+import { sunny } from '../world.js';
 const { el, rnd, pick, shuffle, sleep, setPrompt, slip, win, stage, say, sfx, burst, fresh, NW, numChoices, tokCls, SND, SIGHT } = HX;
 
 const $ = s => document.querySelector(s);
@@ -69,8 +72,8 @@ const pattern = {
 
 /* ---------- odd one out ---------- */
 const ODD = [['🦇', '🕷️'], ['🌙', '⭐'], ['🎃', '👻'], ['🍎', '🍌'], ['🐱', '🐶'], ['🔑', '🔔'], ['🕯️', '🔮'], ['🍄', '🌹']];
-function oddGame(L, pairs, prompt, spoken) {
-  const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick(L >= 6 ? SIMILAR : pairs), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
+function oddGame(L, pairs, prompt, spoken, fixed) {
+  const n = L <= 2 ? 3 : L <= 4 ? 4 : L === 5 ? 6 : 8, pr = pick(fixed ? pairs : sunny() ? (L >= 6 ? SUN_SIMILAR : SUN_ODD) : (L >= 6 ? SIMILAR : pairs)), [same, diff] = Math.random() < 0.5 ? pr : [pr[1], pr[0]];
   const idx = rnd(n), ch = el('div', 'choices odd');
   for (let i = 0; i < n; i++) {
     const isOdd = i === idx, b = el('button', 'choice', isOdd ? diff : same);
@@ -81,8 +84,10 @@ function oddGame(L, pairs, prompt, spoken) {
   stage().append(ch); setPrompt(prompt, spoken || prompt);
 }
 const SIMILAR = [['\u{1F339}', '\u{1F337}'], ['\u{1F34E}', '\u{1F345}'], ['\u{1F319}', '\u{1F31B}'], ['\u{1F514}', '\u{1F6CE}\uFE0F'], ['\u{1F987}', '\u{1F989}'], ['\u2B50', '\u{1F31F}'], ['\u{1F383}', '\u{1F34A}']];
+const SUN_ODD = [['\u{1F98B}', '\u{1F41D}'], ['\u2600\uFE0F', '\u2B50'], ['\u{1F338}', '\u{1F33B}'], ['\u{1F34E}', '\u{1F34C}'], ['\u{1F431}', '\u{1F436}'], ['\u{1F511}', '\u{1F514}'], ['\u{1F41E}', '\u{1F422}'], ['\u{1F353}', '\u{1F347}']];
+const SUN_SIMILAR = [['\u{1F339}', '\u{1F337}'], ['\u{1F34E}', '\u{1F345}'], ['\u{1F338}', '\u{1F33A}'], ['\u{1F33B}', '\u{1F33C}'], ['\u{1F424}', '\u{1F425}'], ['\u2B50', '\u{1F31F}'], ['\u{1F353}', '\u{1F352}']];
 const oddOneOut = { w: 'math', make(L) { oddGame(L, ODD, 'Which one is different?'); } };
-const glasses = { w: 'math', make(L) { oddGame(5, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?'); } };
+const glasses = { w: 'math', make(L) { oddGame(5, [['🕶️', '👓'], ['👓', '🕶️']], 'Which glasses are different?', null, true); } };
 
 /* ---------- clock ---------- */
 function clockSvg(h, m) {
@@ -189,6 +194,16 @@ const minus3 = numberQuiz(() => { const a = 40 + rnd(60), b = 11 + rnd(a - 20); 
 const TRICKY = ['because', 'friend', 'people', 'enough', 'thought', 'through', 'laugh', 'whole', 'mother', 'father', 'sister', 'brother', 'castle', 'tonight', 'together', 'different', 'favorite', 'beautiful', 'monster', 'shadow'];
 const sight2 = { w: 'reading', make(L, tok) { const w = fresh(TRICKY, x => x, 'tricky'); cur.last = w; spellWord(w, null, L, tok); } };
 
+/* ---------- Sunny Kingdom finale: the princess's crown ---------- */
+const bossCrown = { w: 'reading', make(L, tok) { const w = kid().diff === 'easy' ? 'sun' : 'crown'; spellWord(w, '<span class="bigemoji">' + (w === 'sun' ? '\u2600\uFE0F' : '\u{1F451}') + '</span>', L, tok, 'Spell ' + w.toUpperCase() + ' for the princess.'); } };
+const crownSvg = (gem, pts) => '<svg viewBox="0 0 60 50" class="crown"><path d="' + (pts === 3 ? 'M6 42V10l14 16L30 6l10 20 14-16v32z' : 'M6 42V10l8 14 7-18 9 18 9-18 7 18 8-14v32z') + '" fill="#ffd25a" stroke="#c87a1a" stroke-width="3" stroke-linejoin="round"/><circle cx="30" cy="33" r="6" fill="' + gem + '"/></svg>';
+const crowns = { w: 'math', make(L) {
+  const n = L <= 2 ? 3 : L <= 4 ? 4 : 6, idx = rnd(n), [a, b] = shuffle(['#e0366f', '#2a80c8', '#2f9a4a']), byPoints = L >= 5 && Math.random() < 0.5;
+  const ch = el('div', 'choices odd');
+  for (let i = 0; i < n; i++) { const isOdd = i === idx, bt = el('button', 'choice', crownSvg(isOdd && !byPoints ? b : a, isOdd && byPoints ? 5 : 3)); if (isOdd) bt.dataset.ok = '1'; bt.setAttribute('aria-label', isOdd ? 'different crown' : 'crown'); bt.onclick = () => { if (cur.locked) return; if (isOdd) win(bt, 'That is the princess crown!'); else slip(bt); }; ch.appendChild(bt); }
+  stage().append(ch); setPrompt('Which crown is different?', 'One crown is different. Which one is it?');
+} };
+
 /* ---------- secret riddles, one per room ---------- */
 const RIDDLES = {
   1: ['I fly at night and sleep upside down. What am I?', '\u{1F987}', ['\u{1F41F}', '\u{1F436}']],
@@ -199,11 +214,20 @@ const RIDDLES = {
   6: ['I bubble in a pot and I am a magic drink. What am I?', '\u{1F9EA}', ['\u{1F9F8}', '\u{1F97E}']],
   7: ['I come up in the morning and make the day bright. What am I?', '\u2600\uFE0F', ['\u{1F319}', '\u2B50']]
 };
+const SUN_RIDDLES = {
+  1: ['I am small and brown with a little cap, and squirrels love me. What am I?', '\u{1F330}', ['\u{1F41F}', '\u{1F697}']],
+  2: ['I have pretty wings and I visit flowers. What am I?', '\u{1F98B}', ['\u{1F418}', '\u{1FA91}']],
+  3: ['I am red with black spots. What am I?', '\u{1F41E}', ['\u{1F438}', '\u{1F34C}']],
+  4: ['I float on the pond and go quack. What am I?', '\u{1F986}', ['\u{1F431}', '\u{1F41D}']],
+  5: ['I am a horse with a horn. What am I?', '\u{1F984}', ['\u{1F437}', '\u{1F422}']],
+  6: ['After the rain I paint the sky with colors. What am I?', '\u{1F308}', ['\u{1F332}', '\u{1F9C0}']],
+  7: ['A queen or a princess wears me on her head. What am I?', '\u{1F451}', ['\u{1F45F}', '\u{1F366}']]
+};
 const riddles = {};
-Object.entries(RIDDLES).forEach(([k, [q, ok, bad]]) => { riddles['riddle' + k] = { w: 'reading', make() {
+[...Object.entries(RIDDLES).map(([k, v]) => ['riddle' + k, v]), ...Object.entries(SUN_RIDDLES).map(([k, v]) => ['sriddle' + k, v])].forEach(([id, [q, ok, bad]]) => { riddles[id] = { w: 'reading', make() {
   const ch = el('div', 'choices');
   shuffle([ok, ...bad]).forEach(e => { const b = el('button', 'choice', e); if (e === ok) b.dataset.ok = '1'; b.onclick = () => { if (cur.locked) return; if (e === ok) win(b, 'Yes!'); else slip(b); }; ch.appendChild(b); });
   stage().append(ch); setPrompt(q, q);
 } }; });
 
-export const MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun };
+export const MANOR = { ...riddles, pattern, oddOneOut, glasses, clock, add2: twoDigit(true), minus2: twoDigit(false), sight, sight2, skip, add3, minus3, bossSun, bossCrown, crowns, maze };

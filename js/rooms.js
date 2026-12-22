@@ -1,5 +1,6 @@
 // Room builder: draws a level's static background once to an offscreen canvas, then dynamic glows per frame.
 import { R, W, H, arch, bricks, win, glow, sconceStatic, flame, cobweb, fog } from './render.js';
+import { buildSunny, sunnyMotion } from './rooms-sunny.js';
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
@@ -142,6 +143,7 @@ function drawLink(r, K, L, lk, pl, th) {
   else if (lk.type === 'hop') { r(Math.min(ax, bx) + 2, Math.max(ay, by) + 8, Math.abs(bx - ax) - 4, 2, 'rgba(255,255,255,0.0)'); }
 }
 export function buildRoom(level) {
+  if (level.sunny) return buildSunny(level);
   const w = level.w, h = level.h || H, cv = makeCanvas(w, h), K = cv.getContext('2d'), r = R(K), th = TH[level.theme || 'hall'], pl = id => level.platforms.find(p => p.id === id);
   const t = level.theme || 'hall';
   if (t === 'hall') {
@@ -188,8 +190,9 @@ export function buildRoom(level) {
 // st = { t (frames), doneHs:{}, doorOpen, unlocked }
 const flicker = (K, r, x, y, f, glowR) => { glow(K, x + 1, y, glowR || 12, 'rgba(255,170,70,0.10)'); r(x, y - 1, 2, 3, f % 2 ? '#ffb347' : '#ffd27a'); r(x, y - 2, 1, 1, '#fff3b0'); };
 export function drawDynamic(K, level, st) {
-  const r = R(K), f = Math.floor(st.t / 18), t = st.t;
-  level.decor.forEach(d => {
+  const r = R(K), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny;
+  if (sun) sunnyMotion(K, level, t);
+  (sun ? [] : level.decor).forEach(d => {
     switch (d.t) {
       case 'sconce': flame(K, r, d.x, d.y, f + (d.x >> 3)); break;
       case 'lamp': flicker(K, r, d.x + 3, 50, f, 22); break;
@@ -212,11 +215,11 @@ export function drawDynamic(K, level, st) {
   level.hotspots.forEach(h => {
     if (st.doneHs[h.id]) return;
     const [gx, gy, gr] = h.glow;
-    glow(K, gx, gy, gr + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')');
-    K.strokeStyle = 'rgba(255,226,140,' + (0.35 + pulse * 0.55).toFixed(3) + ')'; K.lineWidth = 1;
+    glow(K, gx, gy, gr + pulse * 5, (sun ? 'rgba(255,90,160,' : 'rgba(255,224,138,') + (sun ? 0.04 + pulse * 0.08 : 0.10 + pulse * 0.16).toFixed(3) + ')');
+    K.strokeStyle = (sun ? 'rgba(214,40,120,' : 'rgba(255,226,140,') + (0.35 + pulse * 0.55).toFixed(3) + ')'; K.lineWidth = sun ? 2 : 1;
     const [hx, hy, hw, hh] = h.hit; K.strokeRect(hx + 4.5, hy + 4.5, hw - 9, hh - 9);
     const sp = Math.floor(t / 9) % 4; const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
-    r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, '#fff3b0'); r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, '#fff3b0');
+    r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, sun ? '#d6287a' : '#fff3b0'); r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, sun ? '#d6287a' : '#fff3b0');
   });
   // ladders: a gentle pulse on the rungs so children see they can climb
   level.links.forEach(lk => {
@@ -227,15 +230,14 @@ export function drawDynamic(K, level, st) {
     }
     if (lk.type === 'ride') {
       const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2;
-      gear(K, mx, my, 14, t / 40, '#a07a1a', '#6a4a1a');
-      gear(K, lk.a.x + 6, A.y - 2, 6, -t / 25, '#a07a1a', '#6a4a1a'); gear(K, lk.b.x - 6, B.y - 2, 6, t / 25, '#a07a1a', '#6a4a1a');
+      if (!sun) { gear(K, mx, my, 14, t / 40, '#a07a1a', '#6a4a1a'); gear(K, lk.a.x + 6, A.y - 2, 6, -t / 25, '#a07a1a', '#6a4a1a'); gear(K, lk.b.x - 6, B.y - 2, 6, t / 25, '#a07a1a', '#6a4a1a'); }
     }
     if (lk.type === 'ladder') { const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p); glow(K, lk.a.x, (A.y + B.y) / 2, 14 + pulse * 3, 'rgba(255,224,138,' + (0.06 + pulse * 0.10).toFixed(3) + ')'); }
   });
   // a quiet twinkle where this room's secret hides
   if (st.egg && level.egg) {
     const [hx, hy, hw, hh] = level.egg.hit, ph = (t % 150) / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0, cx = hx + hw / 2, cy = hy + hh / 2;
-    if (a > 0) { glow(K, cx, cy, 6 + a * 4, 'rgba(255,220,255,' + (a * 0.35).toFixed(2) + ')'); r(cx - 1, cy - 4, 2, 8, 'rgba(255,240,255,' + a.toFixed(2) + ')'); r(cx - 4, cy - 1, 8, 2, 'rgba(255,240,255,' + a.toFixed(2) + ')'); }
+    if (a > 0) { const c = sun ? 'rgba(150,60,200,' : 'rgba(255,240,255,'; glow(K, cx, cy, 6 + a * 4, (sun ? 'rgba(190,100,255,' : 'rgba(255,220,255,') + (a * 0.35).toFixed(2) + ')'); r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ')'); r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ')'); }
   }
   // the way out
   const ex = level.exit, ep = level.platforms.find(p => p.id === ex.p);
@@ -243,12 +245,12 @@ export function drawDynamic(K, level, st) {
     const p = 0.6 + 0.4 * Math.sin(t / 12), [hx, hy, hw] = ex.hit, mid = hx + hw / 2;
     if (ex.kind === 'door') {
       const dy = ep.y - 72;
-      arch(r, ex.x, dy, 30, 62, '#2a2048', 2); arch(r, ex.x + 2, dy + 2, 26, 58, '#ffe9a8', 0);
+      arch(r, ex.x, dy, 30, 62, sun ? '#ffffff' : '#2a2048', 2); arch(r, ex.x + 2, dy + 2, 26, 58, '#ffe9a8', 0);
       glow(K, ex.x + 15, dy + 38, 30 + p * 4, 'rgba(255,233,168,0.12)');
       r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, '#fff'); r(ex.x + 7, dy + 18, 1, 1, '#fff'); r(ex.x + 22, dy + 42, 1, 1, '#fff');
     } else glow(K, mid, hy + 30, 34 + p * 5, 'rgba(255,233,168,0.18)');
     const by = hy - 16 + Math.round(Math.sin(t / 8) * 3);
-    r(mid - 4, by, 8, 3, '#ffd25a'); r(mid - 3, by + 3, 6, 3, '#ffd25a'); r(mid - 2, by + 6, 4, 2, '#ffd25a'); r(mid - 1, by + 8, 2, 2, '#ffd25a');
+    const ac = sun ? '#d6287a' : '#ffd25a'; r(mid - 4, by, 8, 3, ac); r(mid - 3, by + 3, 6, 3, ac); r(mid - 2, by + 6, 4, 2, ac); r(mid - 1, by + 8, 2, 2, ac);
   }
 }
 

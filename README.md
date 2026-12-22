@@ -140,3 +140,11 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - "How many are there" (and "find the group") now always put the objects, or the big number, on the first row and the answer buttons on their own row below.
 - Fixed the "Which glasses are different?" puzzle, which was showing moons and other pictures instead of glasses. It now shows sunglasses and regular glasses, with one different, in a grid of six.
 - The ending is now interactive. After the sunrise, a hint says "Tap your friends to play with them!". Tapping any hero, monster or Grandpa Dracula makes them hop, play their own sound and say something in a speech bubble (read aloud when Voice is on). Each character has two lines and they take turns.
+
+### Update: the Sunny Kingdom
+- The Sunny Kingdom is now open. Switch worlds in Settings. It has its own heroes, friends, rooms, story, hidden items and ending, and keeps its stars and progress separate from the Dark Manor. The name and difficulty are shared.
+- Heroes: Princess Rosie, Fairy Lumi, Clover the Bunny, Prince Sol, Bruno the Bear and Sprout the Elf.
+- Seven rooms from the Sunshine Hallway to the Princess Balcony, with Flora, Professor Chirp, Sir Ladybug, Lily the Swan, Starlight, Twinkle and Princess Sunbeam. Short story lines appear at the start of each room, partway through, and when you say hello to the friend.
+- A new hedge maze game in room 5, in four sizes. The hardest has a key to find first.
+- A Flower Festival ending you can tap, plus a rainbow ride for finding all seven hidden items.
+- Fixed in both worlds: after a quick pass, the star button beside a ladder now walks to the door instead of climbing up and down.
