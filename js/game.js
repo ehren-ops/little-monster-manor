@@ -64,6 +64,21 @@ function drawFireflies() {
   if (G.pop && G.pop.t < 24) { const k = G.pop.t++; for (let i = 0; i < 6; i++) r(Math.round(G.pop.x + Math.cos(i) * k * 0.7), Math.round(G.pop.y + Math.sin(i) * k * 0.7 - k * 0.3), 1, 1, '#f4ffb0'); }
 }
 // After a few quiet seconds, a small arrow shows where to go next, even when it is off screen.
+// A big bouncing "MAZE" sign over every unsolved maze, so nobody misses it.
+const LETTERS = { M: ['10001', '11011', '10101', '10001', '10001'], A: ['010', '101', '111', '101', '101'], Z: ['111', '001', '010', '100', '111'], E: ['111', '100', '110', '100', '111'] };
+function drawMazeSigns(camX, camY) {
+  const L = G.level, r = R(K), sun = L.sunny;
+  L.hotspots.forEach(h => {
+    if (h.games.indexOf('maze') < 0 || G.ls.hs[h.id]) return;
+    const x = Math.round(h.cx - camX), y = Math.round(Math.max(21, h.hit[1] - camY - 30) + Math.sin(G.t / 10) * 2);
+    if (x < -30 || x > VW + 30 || h.hit[1] - camY > H || h.hit[1] + h.hit[3] - camY < 0) return;
+    const edge = sun ? '#d6287a' : '#ffd25a', face = sun ? '#ffffff' : '#1c1030', ink = sun ? '#8a1f58' : '#ffe9a8';
+    glow(K, x, y + 11, 30 + Math.sin(G.t / 8) * 4, sun ? 'rgba(255,200,60,0.55)' : 'rgba(255,210,90,0.45)');
+    r(x - 23, y, 46, 24, edge); r(x - 21, y + 2, 42, 20, face); r(x - 3, y + 24, 6, 2, edge); r(x - 2, y + 26, 4, 2, edge); r(x - 1, y + 28, 2, 2, edge);
+    let lx = x - 17;
+    'MAZE'.split('').forEach(ch => { LETTERS[ch].forEach((row, j) => { for (let n = 0; n < row.length; n++) if (row[n] === '1') r(lx + n * 2, y + 7 + j * 2, 2, 2, ink); }); lx += LETTERS[ch][0].length * 2 + 2; });
+  });
+}
 function drawGuide(camX, camY) {
   if (G.idle < 360 || G.busy || G.ended || G.trav) return;
   const g = nextGoal(); if (!g) return;
@@ -424,6 +439,7 @@ function render() {
   K.restore();
   if (!L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);
   if (!L.sunny) shade();
+  drawMazeSigns(camX, camY);
   drawGuide(camX, camY);
   drawHud();
 }

@@ -1947,7 +1947,7 @@
       start: { p: "t", x: 40 },
       story: "Down the well and into the dungeon. The sunglasses fell all the way down here. Find the Moon Potion to grow a vine and climb back out.",
       egg: { id: "bone", p: "d", hit: [486, 232, 20, 22], cx: 496, clue: "A friendly skeleton rattles: A bat carried them up to the rooftop. Hurry before sunrise!", riddle: 6 },
-      intro: "Down the well we go! Find the pieces of the Moon Potion to grow the vine ladder.",
+      intro: "Down the well we go! Look for the maze sign, and find the pieces of the Moon Potion.",
       platforms: [{ id: "t", x1: 10, x2: 200, y: 110 }, { id: "d", x1: 230, x2: 650, y: 254 }, { id: "v", x1: 650, x2: 692, y: 110 }],
       links: [
         { id: "well", type: "well", a: { p: "t", x: 200 }, b: { p: "d", x: 230 }, auto: true },
@@ -2047,7 +2047,7 @@
       name: "Hedge Maze",
       item: "Rose Compass",
       story: "The hedge maze is tall and twisty. Starlight the Unicorn knows the way, if you can help find it. Find the pieces of the Rose Compass.",
-      intro: "Neigh! Follow me! Ride the flower swings and find the pieces of the Rose Compass.",
+      intro: "Neigh! Follow me! Look for the maze sign, and find the pieces of the Rose Compass.",
       egg: { id: "horseshoe", clue: "A lucky horseshoe was waiting in a dead end! Starlight says: a petal fell down the wishing well." },
       games: { pendulum: ["stars", "spell"], clock: ["maze", "maze"], rope: ["wizard", "stars"], gearbox: ["pattern", "oddOneOut"] },
       mid: "Starlight stamps a hoof: the flowers in the maze are pointing the way!",
@@ -3444,6 +3444,7 @@
   var mst = null;
   var nb = null;
   var voice = null;
+  var cheery = null;
   function au() {
     try {
       if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -4014,6 +4015,8 @@
     try {
       const vs = speechSynthesis.getVoices();
       voice = vs.find((v) => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) || vs.find((v) => /^en/i.test(v.lang)) || null;
+      const bright = [/Samantha/i, /Karen/i, /Jenny|Aria|Ava|Allison/i, /Google US English|Zira/i, /Moira|Tessa|Kate|Serena|Female/i];
+      cheery = bright.reduce((found, re) => found || vs.find((v) => /^en/i.test(v.lang) && re.test(v.name)), null) || voice;
     } catch (e) {
     }
   }
@@ -4039,11 +4042,12 @@
         setTimeout(() => {
           try {
             speechSynthesis.resume();
+            const happy = prefs.world === "sunny", v = happy ? cheery : voice;
             const u = new SpeechSynthesisUtterance(text);
-            if (voice) u.voice = voice;
-            u.lang = voice && voice.lang || "en-US";
-            u.rate = o.rate || 0.85;
-            u.pitch = 1;
+            if (v) u.voice = v;
+            u.lang = v && v.lang || "en-US";
+            u.rate = (o.rate || 0.85) * (happy ? 1.1 : 1);
+            u.pitch = happy ? 1.3 : 1;
             u.volume = 1;
             let started = false;
             u.onstart = () => {
@@ -6354,6 +6358,29 @@
       for (let i = 0; i < 6; i++) r(Math.round(G.pop.x + Math.cos(i) * k * 0.7), Math.round(G.pop.y + Math.sin(i) * k * 0.7 - k * 0.3), 1, 1, "#f4ffb0");
     }
   }
+  var LETTERS = { M: ["10001", "11011", "10101", "10001", "10001"], A: ["010", "101", "111", "101", "101"], Z: ["111", "001", "010", "100", "111"], E: ["111", "100", "110", "100", "111"] };
+  function drawMazeSigns(camX, camY) {
+    const L = G.level, r = R(K), sun = L.sunny;
+    L.hotspots.forEach((h) => {
+      if (h.games.indexOf("maze") < 0 || G.ls.hs[h.id]) return;
+      const x = Math.round(h.cx - camX), y = Math.round(Math.max(21, h.hit[1] - camY - 30) + Math.sin(G.t / 10) * 2);
+      if (x < -30 || x > VW + 30 || h.hit[1] - camY > H || h.hit[1] + h.hit[3] - camY < 0) return;
+      const edge = sun ? "#d6287a" : "#ffd25a", face2 = sun ? "#ffffff" : "#1c1030", ink = sun ? "#8a1f58" : "#ffe9a8";
+      glow(K, x, y + 11, 30 + Math.sin(G.t / 8) * 4, sun ? "rgba(255,200,60,0.55)" : "rgba(255,210,90,0.45)");
+      r(x - 23, y, 46, 24, edge);
+      r(x - 21, y + 2, 42, 20, face2);
+      r(x - 3, y + 24, 6, 2, edge);
+      r(x - 2, y + 26, 4, 2, edge);
+      r(x - 1, y + 28, 2, 2, edge);
+      let lx = x - 17;
+      "MAZE".split("").forEach((ch) => {
+        LETTERS[ch].forEach((row, j) => {
+          for (let n = 0; n < row.length; n++) if (row[n] === "1") r(lx + n * 2, y + 7 + j * 2, 2, 2, ink);
+        });
+        lx += LETTERS[ch][0].length * 2 + 2;
+      });
+    });
+  }
   function drawGuide(camX, camY) {
     if (G.idle < 360 || G.busy || G.ended || G.trav) return;
     const g = nextGoal();
@@ -7061,6 +7088,7 @@
     K.restore();
     if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
     if (!L.sunny) shade();
+    drawMazeSigns(camX, camY);
     drawGuide(camX, camY);
     drawHud();
   }
@@ -7109,7 +7137,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "08c640c6ca";
+  var VERSION = "ad688ed58a";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

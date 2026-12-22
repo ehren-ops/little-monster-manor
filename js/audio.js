@@ -1,7 +1,7 @@
 // Narration (device speech for now; clips arrive in milestone 6) and WebAudio sound effects.
 export const prefs = { sound: true, music: true, voice: true, track: 'waltz' };
 
-let ac = null, mst = null, nb = null, voice = null;
+let ac = null, mst = null, nb = null, voice = null, cheery = null;
 function au() {
   try {
     if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -210,6 +210,9 @@ function pickVoice() {
     voice = vs.find(v => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) ||
       vs.find(v => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) ||
       vs.find(v => /^en/i.test(v.lang)) || null;
+    // the Sunny Kingdom has its own bright storyteller
+    const bright = [/Samantha/i, /Karen/i, /Jenny|Aria|Ava|Allison/i, /Google US English|Zira/i, /Moira|Tessa|Kate|Serena|Female/i];
+    cheery = bright.reduce((found, re) => found || vs.find(v => /^en/i.test(v.lang) && re.test(v.name)), null) || voice;
   } catch (e) { /* no speech */ }
 }
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* no speech */ }
@@ -226,8 +229,9 @@ export function say(text, o) {
       setTimeout(() => {
         try {
           speechSynthesis.resume();
-          const u = new SpeechSynthesisUtterance(text); if (voice) u.voice = voice; u.lang = (voice && voice.lang) || 'en-US';
-          u.rate = o.rate || 0.85; u.pitch = 1.0; u.volume = 1;
+          const happy = prefs.world === 'sunny', v = happy ? cheery : voice; // the voice follows the world
+          const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US';
+          u.rate = (o.rate || 0.85) * (happy ? 1.1 : 1); u.pitch = happy ? 1.3 : 1.0; u.volume = 1;
           let started = false;
           u.onstart = () => { started = true; }; u.onend = fin; u.onerror = fin;
           setTimeout(() => { if (!started) fin(); }, 1100);

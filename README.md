@@ -169,3 +169,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Butterflies are now the only butterflies on screen, so the ones to catch are clear.
 - Daylight styling on the ending screen, and the butterfly and firefly counter moved under the key so the hint banner no longer covers it.
 - The Dungeon's maze map now comes first as you walk in, so it is harder to miss.
+- The narrator now follows the world: the deeper storyteller in the Manor, a bright and cheery one in the Sunny Kingdom. A bouncing MAZE sign marks both mazes.
