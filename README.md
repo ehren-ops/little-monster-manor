@@ -168,3 +168,4 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - More scenery: bunting in the tall rooms, a real hedge maze and topiary in the garden, a crystal cave under the wishing well, rolling hills and lily pads.
 - Butterflies are now the only butterflies on screen, so the ones to catch are clear.
 - Daylight styling on the ending screen, and the butterfly and firefly counter moved under the key so the hint banner no longer covers it.
+- The Dungeon's maze map now comes first as you walk in, so it is harder to miss.

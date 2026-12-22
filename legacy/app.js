@@ -1953,12 +1953,12 @@
         { id: "well", type: "well", a: { p: "t", x: 200 }, b: { p: "d", x: 230 }, auto: true },
         { id: "vine", type: "vine", a: { p: "d", x: 650 }, b: { p: "v", x: 650 }, auto: false, locked: true }
       ],
-      decor: [{ t: "well", x: 150 }, { t: "torch", x: 50, y: 60 }, { t: "cell", x: 268, y: 176 }, { t: "potions", x: 350, y: 188 }, { t: "skullcandles", x: 444, y: 200 }, { t: "dmap", x: 520, y: 178 }, { t: "torch", x: 300, y: 190 }, { t: "torch", x: 600, y: 190 }],
+      decor: [{ t: "well", x: 150 }, { t: "torch", x: 50, y: 60 }, { t: "cell", x: 520, y: 176 }, { t: "potions", x: 350, y: 188 }, { t: "skullcandles", x: 444, y: 200 }, { t: "dmap", x: 268, y: 184 }, { t: "torch", x: 326, y: 190 }, { t: "torch", x: 600, y: 190 }],
       hotspots: [
-        { id: "cell", games: ["spell", "wizard"], p: "d", hit: [266, 176, 48, 78], cx: 290, glow: [290, 216, 26] },
+        { id: "map", games: ["maze", "maze"], p: "d", hit: [266, 182, 48, 44], cx: 290, glow: [290, 204, 20] },
         { id: "potions", games: ["basket", "count"], p: "d", hit: [348, 186, 44, 68], cx: 370, glow: [370, 222, 22] },
         { id: "skulls", games: ["count", "order"], p: "d", hit: [440, 200, 36, 54], cx: 458, glow: [458, 226, 18] },
-        { id: "map", games: ["maze", "maze"], p: "d", hit: [516, 176, 46, 44], cx: 540, glow: [540, 198, 20] }
+        { id: "cell", games: ["spell", "wizard"], p: "d", hit: [518, 176, 48, 78], cx: 542, glow: [542, 216, 26] }
       ],
       monster: { type: "skeleton", games: ["add", "minus"], p: "d", x: 624, y: 222, blockX: 604, dir: "right", patrol: [330, 632] },
       exit: { kind: "vine", p: "d", cx: 650, hit: [630, 110, 40, 144], x: 650, link: "vine" }
@@ -7109,7 +7109,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "a899d64a76";
+  var VERSION = "08c640c6ca";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
