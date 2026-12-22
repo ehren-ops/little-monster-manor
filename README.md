@@ -170,3 +170,6 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Daylight styling on the ending screen, and the butterfly and firefly counter moved under the key so the hint banner no longer covers it.
 - The Dungeon's maze map now comes first as you walk in, so it is harder to miss.
 - The narrator now follows the world: the deeper storyteller in the Manor, a warm storyteller voice of its own in the Sunny Kingdom, played at the same pace and pitch as the Manor. Both mazes glow brightly until solved. Letters in the word puzzles are centered by their shape.
+
+### Update: choose a world from the title screen
+- Two buttons on the opening screen switch between Dark Manor and Sunny Kingdom. The background, characters, title, story line, music and narrator change at once, and the choice is remembered.

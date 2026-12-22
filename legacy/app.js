@@ -7160,7 +7160,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "26441b1260";
+  var VERSION = "9fbd0a5892";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7242,6 +7242,10 @@
     document.querySelector(".titleui h1").textContent = sunny() ? "Sparkle Magic Kingdom" : "Little Monster Manor";
     document.querySelector(".mission").textContent = sunny() ? "Princess Sunbeam lost her crown! Follow the petals, solve puzzles and find it before the Flower Festival." : "Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.";
     hall = null;
+    [["titleDark", !sunny()], ["titleSunny", sunny()]].forEach(([id, on]) => {
+      $4(id).classList.toggle("on", on);
+      $4(id).setAttribute("aria-checked", on);
+    });
   }
   var screens = ["title", "who", "settings", "name", "select", "game"];
   var current = "";
@@ -7450,6 +7454,16 @@
   }
   $4("worldDark").onclick = () => chooseWorld("dark");
   $4("worldSunny").onclick = () => chooseWorld("sunny");
+  [["titleDark", "dark"], ["titleSunny", "sunny"]].forEach(([id, w]) => {
+    $4(id).onclick = () => {
+      if (w === "sunny" === sunny()) {
+        sfx.pop();
+        return;
+      }
+      chooseWorld(w);
+      show("title");
+    };
+  });
   $4("nameBtn").onclick = () => {
     sfx.pop();
     openName("settings");
@@ -7479,6 +7493,9 @@
       drawHero(tK, 60, 82, "cl", "idle", f, false);
       drawHero(tK, 128, 82, myHero() === "cl" ? "so" : myHero(), "idle", f, false);
       drawHero(tK, 196, 82, myHero() === "br" ? "sp" : "br", "idle", f, true);
+      const wide = innerWidth / innerHeight > 1.65, bob = f % 2 * 2;
+      drawMon(tK, "flora", wide ? 26 : 94, (wide ? 74 : 50) + bob, f, {});
+      drawMon(tK, "chirp", wide ? 230 : 162, (wide ? 76 : 52) - bob, f, {});
       critters(tK, f * 26, 0, 256, 34);
       return;
     }

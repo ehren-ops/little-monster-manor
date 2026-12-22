@@ -367,6 +367,13 @@ body.sunny .endtext p{color:#4a2350;text-shadow:0 1px 0 #fff}
 body.sunny .endhint{background:rgba(255,255,255,.92);color:#8a1f58}
 body.sunny .ibtn:not(.go):not(.nudge) .lbl{color:#8a1f58}
 .ink{position:relative;display:inline-block}
+.worldpick{display:flex;justify-content:center;margin-top:4px}.worldpick>:not([hidden])~:not([hidden]){margin-left:12px}
+.worldpick .wp{display:flex;align-items:center;justify-content:center;min-height:max(46px,min(11vh,60px));padding:0 max(14px,min(3vw,24px));border-radius:999px;border:4px solid rgba(255,255,255,.35);font-family:var(--disp);font-weight:700;font-size:max(16px,min(3.8vh,22px));opacity:.82}
+.worldpick .wp svg{width:1.3em;height:1.3em;margin-right:8px;fill:currentColor;flex:none}
+.worldpick .wp.dark{background:#2b2350;color:#f4f0ff}
+.worldpick .wp.sun{background:#fff3c8;color:#8a1f58}
+.worldpick .wp.on{opacity:1;border-color:#ffd25a;box-shadow:0 0 0 3px #3a1a0a,0 0 22px 4px rgba(255,210,90,.7)}
+body.sunny .worldpick .wp.on{border-color:#e0368a;box-shadow:0 0 0 3px #fff,0 0 22px 4px rgba(255,170,40,.75)}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

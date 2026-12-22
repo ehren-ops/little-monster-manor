@@ -37,7 +37,11 @@
   <button id="gearBtn" class="corner" aria-label="Settings" data-ic="gear"></button>
   <div class="titleui">
     <div class="titletop"><h1>Little Monster Manor</h1>
-    <p class="mission">Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.</p></div>
+    <p class="mission">Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.</p>
+    <div class="worldpick" role="radiogroup" aria-label="Choose your world">
+      <button class="wp dark on" id="titleDark" role="radio" aria-checked="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15.5A9 9 0 0 1 8.5 4a9 9 0 1 0 11.5 11.5z"/></svg>Dark Manor</button>
+      <button class="wp sun" id="titleSunny" role="radio" aria-checked="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.5 5L5 3.5 7.8 6.3 6.3 7.8zM16.2 17.7l1.5-1.5 2.8 2.8-1.5 1.5zM3.5 19l2.8-2.8 1.5 1.5L5 20.5zM16.2 6.3L19 3.5 20.5 5l-2.8 2.8z"/></svg>Sunny Kingdom</button>
+    </div></div>
     <div class="row-actions">
       <button class="big ghostbtn herobtn" id="heroBtn" aria-label="Choose your hero"><canvas id="heroIc" width="30" height="40"></canvas><b>Choose<br>your hero</b></button>
       <button class="big gold ibig play" id="playBtn" aria-label="Play" data-ic="play"></button>

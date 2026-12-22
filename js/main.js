@@ -24,6 +24,7 @@ function paintWorld() {
   document.querySelector('.titleui h1').textContent = sunny() ? 'Sparkle Magic Kingdom' : 'Little Monster Manor';
   document.querySelector('.mission').textContent = sunny() ? 'Princess Sunbeam lost her crown! Follow the petals, solve puzzles and find it before the Flower Festival.' : 'Grandpa Dracula lost his sunglasses! Explore the manor, solve puzzles and find them before sunrise.';
   hall = null;
+  [['titleDark', !sunny()], ['titleSunny', sunny()]].forEach(([id, on]) => { $(id).classList.toggle('on', on); $(id).setAttribute('aria-checked', on); });
 }
 const screens = ['title', 'who', 'settings', 'name', 'select', 'game'];
 let current = '', timer = 0;
@@ -122,6 +123,8 @@ function chooseWorld(w) {
 }
 $('worldDark').onclick = () => chooseWorld('dark');
 $('worldSunny').onclick = () => chooseWorld('sunny');
+// The same choice on the title screen: the whole screen changes to that world straight away.
+[['titleDark', 'dark'], ['titleSunny', 'sunny']].forEach(([id, w]) => { $(id).onclick = () => { if ((w === 'sunny') === sunny()) { sfx.pop(); return; } chooseWorld(w); show('title'); }; });
 $('nameBtn').onclick = () => { sfx.pop(); openName('settings'); };
 $('gearBtn').onclick = () => { sfx.pop(); show('settings'); };
 $('sparkLink').addEventListener('click', () => sfx.pop());
@@ -138,6 +141,9 @@ function drawTitle(f) {
   tK.drawImage(hall, 0, 0, 256, 144, 0, 0, 256, 144);
   if (sunny()) {
     drawHero(tK, 60, 82, 'cl', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'cl' ? 'so' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, myHero() === 'br' ? 'sp' : 'br', 'idle', f, true);
+    // two friends come to greet you: beside the heroes on wide screens, above them on squarer ones
+    const wide = innerWidth / innerHeight > 1.65, bob = (f % 2) * 2;
+    drawMon(tK, 'flora', wide ? 26 : 94, (wide ? 74 : 50) + bob, f, {}); drawMon(tK, 'chirp', wide ? 230 : 162, (wide ? 76 : 52) - bob, f, {});
     critters(tK, f * 26, 0, 256, 34); return;
   }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
