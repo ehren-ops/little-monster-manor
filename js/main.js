@@ -142,7 +142,7 @@ function drawTitle(f) {
   }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
   drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'gh' ? 'co' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);
-  spr(tK, rr => bat(rr, 118, 56 + (f % 2) * 2, f));
+  spr(tK, rr => bat(rr, 92, 56 + (f % 2) * 2, f));
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
 }
@@ -198,7 +198,7 @@ function onComplete(level) {
   const nx = nextLevel(), stars = levelState(level.id).stars || 1;
   $('rating').innerHTML = [1, 2, 3].map(i => '<span class="' + (i <= stars ? 'on' : '') + '">' + ic('star') + '</span>').join('');
   [0, 1, 2].forEach(i => { if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350); });
-  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (levelState(level.id).quick && stars === 1 ? ' (Quick pass. Play again to find every piece and earn more stars.)' : '') + ' Secrets found: ' + Object.keys(wk().eggs || {}).length + ' of 7.' + (nx ? '' : ' More rooms are coming soon.');
+  $('doneTxt').textContent = (kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + 'You made the ' + level.item + ' and found the way on!' + (levelState(level.id).quick && stars === 1 ? ' (Quick pass. Play again to find every piece and earn more stars.)' : '') + ' Secrets found: ' + Object.keys(wk().eggs || {}).length + ' of 7.' + (sunny() ? '' : ' Fireflies: ' + Object.keys(levelState(level.id).ff || {}).length + ' of 5.') + (nx ? '' : ' More rooms are coming soon.');
   $('doneNext').classList.toggle('locked', !nx); $('doneAgain').classList.remove('nudge');
   $('done').hidden = false;
   say((kid().name ? 'Congratulations, ' + kid().name + '! ' : '') + (stars === 3 ? 'Three stars! ' : stars === 2 ? 'Two stars! ' : 'One star! ') + 'You made the ' + level.item + '! ' + (nx ? 'Tap the big arrow for the next room, or the round arrows to play again with new puzzles.' : 'The next room is not ready yet. Tap the round arrows to play again with new puzzles.'), { rate: 0.8 });
@@ -226,13 +226,14 @@ const END_LINES = {
 };
 const FRIENDS = ['flora', 'chirp', 'ladybug', 'swan', 'unicorn', 'twinkle'];
 const MANOR_MONS = ['bat', 'worm', 'knight', 'gargoyle', 'owl', 'skeleton'];
+const MX = [24, 56, 88, 168, 200, 232]; // three friends each side of the star
 const up = m => m === 'bat' || m === 'gargoyle' || m === 'flora' || m === 'chirp' || m === 'twinkle' ? -16 : 0; // the flyers hover higher
 const endTap = ev => {
   if (!endOn) return;
   const cv = $('endCv'), rc = cv.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
   const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
   const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
-  const star = sunny() ? 'sunbeam' : 'dracula', boxes = [[star, 'd', 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, 'm' + i, 44 + i * 40 - 15, 40 + up(m), 30, 44]), ...heroes().map((h, i) => [h, 'h' + i, 24 + i * 40 - 11, 66, 22, 38])];
+  const star = sunny() ? 'sunbeam' : 'dracula', boxes = [[star, 'd', 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, 'm' + i, MX[i] - 16, 30 + up(m), 32, 40]), ...heroes().map((h, i) => [h, 'h' + i, 28 + i * 40 - 11, 70, 22, 32])];
   const hit = boxes.find(b => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
   if (!hit) return;
   const [id, key, bx, by, bw] = hit;
@@ -267,8 +268,8 @@ function onEnding(level) {
     ['#ff8aa0', '#ffb86a', '#ffe47a', '#9fe08a', '#8fd4ff'].forEach((c, i) => { E.strokeStyle = c; E.lineWidth = 4; E.beginPath(); E.arc(128, 116, 112 - i * 4, Math.PI, Math.PI * (1 + p)); E.stroke(); });
     E.fillStyle = '#ffe14a'; E.beginPath(); E.arc(30, 26, 12, 0, 7); E.fill();
     r(0, 100, 256, 44, '#8fdc7a'); r(0, 100, 256, 2, '#c0f0a0'); for (let x = 4; x < 256; x += 17) r(x, 106 + (x % 34 ? 8 : 0), 3, 3, ['#ff7fb0', '#ffd25a', '#b992ff', '#ffffff'][x % 4]);
-    heroes().forEach((h, i) => drawHero(E, 24 + i * 40, 68 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
-    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 + up(m) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+    heroes().forEach((h, i) => drawHero(E, 28 + i * 40, 74 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
+    mons.forEach((m, i) => drawMon(E, m, MX[i], 31 + up(m) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
     drawMon(E, 'sunbeam', 128, 10 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
     for (let i = 0; i < 14; i++) r((i * 53 + Math.sin(t / 40 + i) * 12 + 256) % 256, (i * 41 + t * (0.3 + (i % 3) * 0.1)) % 144, 2, 2, ['#ff7fb0', '#ffffff', '#ffd25a'][i % 3]);
     if (all) { const rx = (t * 0.7) % 320 - 30, ry = 30 + Math.sin(t / 20) * 8; drawMon(E, 'unicorn', rx, ry, Math.floor(t / 8), {}); drawHero(E, rx - 6, ry - 8 + Math.round(Math.sin(t / 20) * 1), myHero(), 'cheer', Math.floor(t / 10), false); }
@@ -284,8 +285,8 @@ function onEnding(level) {
     const sy = 112 - p * 62; glow(E, 128, sy, 40, 'rgba(255,220,140,' + (0.2 + p * 0.2).toFixed(2) + ')'); E.fillStyle = '#ffd25a'; E.beginPath(); E.arc(128, sy, 16, 0, 7); E.fill();
     for (let i = 0; i < 40; i++) r((i * 61) % 256, (i * 37) % 80, 1, 1, 'rgba(255,255,255,' + (0.8 * (1 - p)).toFixed(2) + ')');
     r(0, 100, 256, 44, '#241a3c'); r(0, 100, 256, 2, '#46345a'); for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, '#2e2248');
-    HEROES.forEach((h, i) => drawHero(E, 24 + i * 40, 68 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
-    mons.forEach((m, i) => drawMon(E, m, 44 + i * 40, 56 - (m === 'bat' || m === 'gargoyle' ? 16 : 0) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+    HEROES.forEach((h, i) => drawHero(E, 28 + i * 40, 74 + hopOf('h' + i), h, 'cheer', Math.floor((t + i * 7) / 10), i > 2));
+    mons.forEach((m, i) => drawMon(E, m, MX[i], 31 + up(m) + hopOf('m' + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
     drawMon(E, 'dracula', 128, 16 + hopOf('d') + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
     if (all) { for (let i = 0; i < 26; i++) { const cx = (i * 47 + t * (1 + i % 3)) % 256, cy = (i * 31 + t * (1 + i % 2) * 1.5) % 144; r(cx, cy, 2, 2, ['#ffd25a', '#ff9ac0', '#7fe0ff', '#b992ff'][i % 4]); } glow(E, 128, 30, 26 + Math.sin(t / 10) * 3, 'rgba(255,210,90,0.35)'); r(118, 26, 20, 4, '#ffd25a'); r(120, 22, 16, 4, '#14101c'); r(122, 23, 5, 2, '#ffd25a'); r(129, 23, 5, 2, '#ffd25a'); }
     tick();

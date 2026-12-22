@@ -124,7 +124,25 @@ function sky(K, w, h, a, b, stars) {
   const g = K.createLinearGradient(0, 0, 0, h); g.addColorStop(0, a); g.addColorStop(1, b); K.fillStyle = g; K.fillRect(0, 0, w, h);
   const r = R(K); for (let i = 0; i < stars; i++) { const sx = (i * 97 + 13) % w, sy = (i * 53 + 7) % (h * 0.8 | 0); r(sx, sy, 1, 1, i % 5 === 0 ? '#fff3b0' : '#b8b0e0'); }
 }
-function moon(r, x, y) { r(x + 3, y, 8, 14, '#f2ecd0'); r(x + 1, y + 2, 12, 10, '#f2ecd0'); r(x + 7, y + 2, 5, 9, '#d8d0b0'); }
+function moon(r, x, y, K) {
+  const cx = x + 9, cy = y + 9, disc = (dx, dy, rad, c) => { K.fillStyle = c; K.beginPath(); K.arc(cx + dx, cy + dy, rad, 0, 7); K.fill(); };
+  glow(K, cx, cy, 30, 'rgba(200,200,255,0.20)'); disc(0, 0, 11, '#f6f0d6'); disc(-4, -2, 3, '#ddd5b4'); disc(3, 4, 2.5, '#ddd5b4'); disc(4, -5, 1.5, '#ddd5b4'); disc(-2, 6, 1.2, '#ddd5b4');
+}
+// Far towers with a few lamps lit, so the night sky has somewhere to be.
+function skyline(r, w, base) {
+  for (let x = 14, i = 0; x < w; x += 74, i++) {
+    const h = 30 + (i * 17) % 26, bw = 18 + (i % 3) * 5, top = base - h;
+    r(x, top, bw, h, '#171434'); for (let k = 0; k < bw / 2; k++) r(x + k, top - k, bw - k * 2, 1, '#171434');
+    if (i % 2 === 0) r(x + bw / 2 - 1, top + 8, 2, 4, '#ffd27a'); if (i % 3 === 1) r(x + 4, top + 18, 2, 3, '#ffb860');
+  }
+}
+// Pools of candle light and cool window light, painted once into the room.
+const LIGHTS = { sconce: d => [d.x + 2, d.y, 34, '255,160,70', 0.34], lamp: d => [d.x + 3, 52, 44, '255,190,90', 0.34], torch: d => [d.x + 1, d.y, 44, '255,150,60', 0.36], candelabra: d => [d.x + 12, 50, 40, '255,170,80', 0.34], chandelier: d => [d.x + 35, d.y, 60, '255,190,100', 0.30], fireplace: d => [d.x + 32, 96, 54, '255,130,50', 0.34], lantern: d => [d.x + 8, d.y + 9, 40, '255,210,120', 0.34], window: d => [d.x + 16, (d.y == null ? 14 : d.y) + 36, 40, '120,150,255', 0.22] };
+function lightRoom(K, level) {
+  K.save(); K.globalCompositeOperation = 'lighter';
+  level.decor.forEach(d => { if (!LIGHTS[d.t]) return; const [x, y, rad, rgb, a] = LIGHTS[d.t](d); glow(K, x, y, rad, 'rgba(' + rgb + ',' + (a * 0.55).toFixed(2) + ')'); });
+  K.restore();
+}
 function floorBand(r, p, th, solidTo) {
   const w = p.x2 - p.x1 + 6, x = p.x1 - 3;
   if (solidTo) { r(x, p.y - 1, w, solidTo - p.y + 1, th.slab); r(x, p.y - 1, w, 2, th.trim); for (let yy = p.y + 4; yy < solidTo; yy += 8) { r(x, yy, w, 1, 'rgba(0,0,0,0.25)'); for (let xx = x + ((yy >> 3) % 2 ? 6 : 0); xx < x + w; xx += 12) r(xx, yy, 1, 8, 'rgba(0,0,0,0.2)'); } }
@@ -153,18 +171,18 @@ export function buildRoom(level) {
     r(0, 108, w, 12, '#5a1424'); r(0, 108, w, 1, '#c89a3a'); r(0, 119, w, 1, '#c89a3a');
     for (let x = 4; x < w; x += 16) { r(x + 1, 112, 2, 4, '#8a2a3a'); r(x, 113, 4, 2, '#8a2a3a'); }
   } else if (t === 'ramparts') {
-    sky(K, w, h, '#0e0c24', '#2a2450', 70); moon(r, 140, 18);
+    sky(K, w, h, '#0e0c24', '#2a2450', 70); moon(r, 140, 18, K); skyline(r, w, 96);
     r(0, 80, w, 30, '#1c1838'); for (let x = 0; x < w; x += 40) { r(x, 62 + (x % 80 ? 8 : 0), 24, 48, '#201c40'); }
     level.platforms.forEach(p => { r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, th.wall[0]); });
     level.platforms.forEach(p => { for (let yy = p.y + 4; yy < h; yy += 8) { for (let xx = p.x1 - 3 + ((yy >> 3) % 2 ? 8 : 0); xx < p.x2 + 3; xx += 16) { r(xx, yy, 15, 7, ((xx * 3 + yy * 5) >> 3) % 7 === 0 ? th.wall[1] : th.wall[0]); } } crenels(r, { x1: p.x1, x2: p.x2, y: p.y }, th); r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, th.trim); });
   } else if (t === 'roof') {
     sky(K, w, h, '#14103a', '#7a4a6a', 80); const g = K.createRadialGradient(w - 40, 112, 4, w - 40, 112, 150); g.addColorStop(0, 'rgba(255,170,90,0.55)'); g.addColorStop(1, 'rgba(255,170,90,0)'); K.fillStyle = g; K.fillRect(0, 0, w, h);
     K.fillStyle = '#ffb860'; K.beginPath(); K.arc(w - 40, 118, 26, Math.PI, 0); K.fill(); K.fillStyle = '#ffe2a0'; K.beginPath(); K.arc(w - 40, 118, 16, Math.PI, 0); K.fill();
-    moon(r, 90, 16);
+    moon(r, 90, 16, K); skyline(r, w, 100);
     for (let x = 0; x < w; x += 36) r(x, 82 + (x % 72 ? 6 : 0), 26, 40, '#241a3c');
     level.platforms.forEach(p => { r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, th.wall[0]); for (let yy = p.y + 3; yy < h; yy += 7) for (let xx = p.x1 - 3 + ((yy / 7 | 0) % 2 ? 6 : 0); xx < p.x2 + 3; xx += 12) { r(xx, yy, 11, 6, ((xx + yy) >> 3) % 4 === 0 ? th.wall[1] : th.wall[2]); r(xx, yy + 5, 11, 1, th.wall[3]); } r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 3, th.trim); });
   } else if (t === 'dungeon') {
-    sky(K, w, 124, '#0e0c24', '#2a2450', 50); moon(r, 60, 14); for (let x = 0; x < w; x += 44) r(x, 70 + (x % 88 ? 8 : 0), 26, 50, '#16122e');
+    sky(K, w, 124, '#0e0c24', '#2a2450', 50); moon(r, 60, 14, K); skyline(r, 230, 100); for (let x = 0; x < w; x += 44) r(x, 70 + (x % 88 ? 8 : 0), 26, 50, '#16122e');
     r(0, 124, w, h - 124, '#141e26'); K.save(); K.translate(0, 124); bricks(r, w, h - 124, ...th.wall); K.restore();
     r(0, 108, w, 20, '#2a3a48'); r(0, 108, w, 2, '#7a8898'); for (let x = 0; x < w; x += 14) r(x, 112, 1, 14, '#1a2630');
     r(200, 106, 30, 160, '#06090e'); r(198, 106, 2, 150, '#4a5868'); r(230, 106, 2, 150, '#4a5868'); for (let y = 140; y < 254; y += 14) { r(200, y, 30, 1, '#10161e'); }
@@ -183,7 +201,23 @@ export function buildRoom(level) {
   level.decor.filter(d => order.includes(d.t)).forEach(d => DRAW[d.t] && DRAW[d.t](r, K, d));
   level.decor.filter(d => !order.includes(d.t)).forEach(d => DRAW[d.t] && DRAW[d.t](r, K, d));
   if (t === 'hall') { cobweb(K, false, 0); cobweb(K, true, w - 256); }
+  if (t === 'stair' || t === 'dungeon' || t === 'library' || t === 'clock') { cobweb(K, false, 0); cobweb(K, true, w - 256); }
+  lightRoom(K, level);
   return cv;
+}
+
+function nightLife(K, r, level, t) {
+  const w = level.w, th = level.theme || 'hall';
+  if (th === 'ramparts' || th === 'roof') {
+    for (let i = 0; i < 3; i++) { const x = (t * (0.08 + i * 0.03) + i * 260) % (w + 80) - 40; K.fillStyle = 'rgba(150,140,200,0.14)'; [[0, 0, 16, 5], [14, -3, 12, 5], [-12, 2, 10, 4]].forEach(([dx, dy, rx, ry]) => { K.beginPath(); K.ellipse(x + dx, 26 + i * 13 + dy, rx, ry, 0, 0, 7); K.fill(); }); }
+    const p = (t % 900) / 420; if (p < 1) { const x = p * (w + 40) - 20, y = 34 + Math.sin(p * 14) * 8, up = (t >> 3) & 1; r(x, y, 3, 2, '#0c0a1c'); r(x - 4, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); r(x + 3, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); }
+  } else {
+    for (let i = 0, x = 214; x < w - 20; x += 330, i++) {
+      const len = 16 + Math.sin(t / 120 + i * 2) * 9; r(x, 0, 1, len, 'rgba(220,220,245,0.35)'); r(x - 2, len, 5, 4, '#0c0712'); r(x - 1, len + 1, 1, 1, '#ff6a8a'); r(x + 1, len + 1, 1, 1, '#ff6a8a');
+      [-1, 1].forEach(s => { r(x + s * 3, len + (i % 2), 2, 1, '#0c0712'); r(x + s * 4, len + 2, 1, 2, '#0c0712'); });
+    }
+    if (th === 'dungeon') [262, 420, 580].forEach((x, i) => { const p = ((t + i * 47) % 130) / 60; if (p < 1) r(x, 140 + p * p * 112, 1, 3, '#8fd8ff'); else if (p < 1.3) r(x - 3, 253, 7, 1, 'rgba(143,216,255,0.6)'); });
+  }
 }
 
 // Dynamic layer drawn in world space (camera translate already applied).
@@ -212,12 +246,14 @@ export function drawDynamic(K, level, st) {
   });
   // hotspot pulse: soft gold glow every 0.9 s (54 frames)
   const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
+  if (!sun) nightLife(K, r, level, t);
   level.hotspots.forEach(h => {
     if (st.doneHs[h.id]) return;
     const [gx, gy, gr] = h.glow;
     glow(K, gx, gy, gr + pulse * 5, (sun ? 'rgba(255,90,160,' : 'rgba(255,224,138,') + (sun ? 0.04 + pulse * 0.08 : 0.10 + pulse * 0.16).toFixed(3) + ')');
     K.strokeStyle = (sun ? 'rgba(214,40,120,' : 'rgba(255,226,140,') + (0.35 + pulse * 0.55).toFixed(3) + ')'; K.lineWidth = sun ? 2 : 1;
-    const [hx, hy, hw, hh] = h.hit; K.strokeRect(hx + 4.5, hy + 4.5, hw - 9, hh - 9);
+    const [hx, hy, hw, hh] = h.hit, x0 = hx + 4.5, y0 = hy + 4.5, x1 = hx + hw - 4.5, y1 = hy + hh - 4.5, c = 6;
+    K.beginPath(); [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => { K.moveTo(px, py + dy * c); K.lineTo(px, py); K.lineTo(px + dx * c, py); }); K.stroke();
     const sp = Math.floor(t / 9) % 4; const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
     r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, sun ? '#d6287a' : '#fff3b0'); r(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0, 1, 1, sun ? '#d6287a' : '#fff3b0');
   });

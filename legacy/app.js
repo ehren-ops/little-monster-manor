@@ -100,11 +100,28 @@
     }
     fn(R(cx));
   }
+  var soft = {};
+  function softDot(rgb) {
+    if (soft[rgb]) return soft[rgb];
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const K2 = c.getContext("2d"), g = K2.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(" + rgb + ",1)");
+    g.addColorStop(0.45, "rgba(" + rgb + ",0.55)");
+    g.addColorStop(1, "rgba(" + rgb + ",0)");
+    K2.fillStyle = g;
+    K2.fillRect(0, 0, 64, 64);
+    return soft[rgb] = c;
+  }
   function glow(cx, x, y, rad, c) {
-    cx.fillStyle = c;
-    cx.beginPath();
-    cx.arc(x, y, rad, 0, 7);
-    cx.fill();
+    const m = /rgba\((\d+,\s*\d+,\s*\d+),\s*([\d.]+)\)/.exec(c);
+    if (!m) return;
+    const R22 = rad * 1.35, was = cx.imageSmoothingEnabled, a = cx.globalAlpha;
+    cx.imageSmoothingEnabled = true;
+    cx.globalAlpha = a * Math.min(1, m[2] * 1.7);
+    cx.drawImage(softDot(m[1]), x - R22, y - R22, R22 * 2, R22 * 2);
+    cx.globalAlpha = a;
+    cx.imageSmoothingEnabled = was;
   }
   function arch(r, x, y, w, h, c, p = 0) {
     const ah = Math.round(w * 0.75);
@@ -2616,10 +2633,39 @@
       r(sx, sy, 1, 1, i % 5 === 0 ? "#fff3b0" : "#b8b0e0");
     }
   }
-  function moon(r, x, y) {
-    r(x + 3, y, 8, 14, "#f2ecd0");
-    r(x + 1, y + 2, 12, 10, "#f2ecd0");
-    r(x + 7, y + 2, 5, 9, "#d8d0b0");
+  function moon(r, x, y, K2) {
+    const cx = x + 9, cy = y + 9, disc2 = (dx, dy, rad, c) => {
+      K2.fillStyle = c;
+      K2.beginPath();
+      K2.arc(cx + dx, cy + dy, rad, 0, 7);
+      K2.fill();
+    };
+    glow(K2, cx, cy, 30, "rgba(200,200,255,0.20)");
+    disc2(0, 0, 11, "#f6f0d6");
+    disc2(-4, -2, 3, "#ddd5b4");
+    disc2(3, 4, 2.5, "#ddd5b4");
+    disc2(4, -5, 1.5, "#ddd5b4");
+    disc2(-2, 6, 1.2, "#ddd5b4");
+  }
+  function skyline(r, w, base) {
+    for (let x = 14, i = 0; x < w; x += 74, i++) {
+      const h = 30 + i * 17 % 26, bw = 18 + i % 3 * 5, top = base - h;
+      r(x, top, bw, h, "#171434");
+      for (let k = 0; k < bw / 2; k++) r(x + k, top - k, bw - k * 2, 1, "#171434");
+      if (i % 2 === 0) r(x + bw / 2 - 1, top + 8, 2, 4, "#ffd27a");
+      if (i % 3 === 1) r(x + 4, top + 18, 2, 3, "#ffb860");
+    }
+  }
+  var LIGHTS = { sconce: (d) => [d.x + 2, d.y, 34, "255,160,70", 0.34], lamp: (d) => [d.x + 3, 52, 44, "255,190,90", 0.34], torch: (d) => [d.x + 1, d.y, 44, "255,150,60", 0.36], candelabra: (d) => [d.x + 12, 50, 40, "255,170,80", 0.34], chandelier: (d) => [d.x + 35, d.y, 60, "255,190,100", 0.3], fireplace: (d) => [d.x + 32, 96, 54, "255,130,50", 0.34], lantern: (d) => [d.x + 8, d.y + 9, 40, "255,210,120", 0.34], window: (d) => [d.x + 16, (d.y == null ? 14 : d.y) + 36, 40, "120,150,255", 0.22] };
+  function lightRoom(K2, level) {
+    K2.save();
+    K2.globalCompositeOperation = "lighter";
+    level.decor.forEach((d) => {
+      if (!LIGHTS[d.t]) return;
+      const [x, y, rad, rgb, a] = LIGHTS[d.t](d);
+      glow(K2, x, y, rad, "rgba(" + rgb + "," + (a * 0.55).toFixed(2) + ")");
+    });
+    K2.restore();
   }
   function floorBand(r, p, th, solidTo) {
     const w = p.x2 - p.x1 + 6, x = p.x1 - 3;
@@ -2698,7 +2744,8 @@
       }
     } else if (t === "ramparts") {
       sky2(K2, w, h, "#0e0c24", "#2a2450", 70);
-      moon(r, 140, 18);
+      moon(r, 140, 18, K2);
+      skyline(r, w, 96);
       r(0, 80, w, 30, "#1c1838");
       for (let x = 0; x < w; x += 40) {
         r(x, 62 + (x % 80 ? 8 : 0), 24, 48, "#201c40");
@@ -2730,7 +2777,8 @@
       K2.beginPath();
       K2.arc(w - 40, 118, 16, Math.PI, 0);
       K2.fill();
-      moon(r, 90, 16);
+      moon(r, 90, 16, K2);
+      skyline(r, w, 100);
       for (let x = 0; x < w; x += 36) r(x, 82 + (x % 72 ? 6 : 0), 26, 40, "#241a3c");
       level.platforms.forEach((p) => {
         r(p.x1 - 3, p.y - 1, p.x2 - p.x1 + 6, 145 - p.y, th.wall[0]);
@@ -2742,7 +2790,8 @@
       });
     } else if (t === "dungeon") {
       sky2(K2, w, 124, "#0e0c24", "#2a2450", 50);
-      moon(r, 60, 14);
+      moon(r, 60, 14, K2);
+      skyline(r, 230, 100);
       for (let x = 0; x < w; x += 44) r(x, 70 + (x % 88 ? 8 : 0), 26, 50, "#16122e");
       r(0, 124, w, h - 124, "#141e26");
       K2.save();
@@ -2788,7 +2837,50 @@
       cobweb(K2, false, 0);
       cobweb(K2, true, w - 256);
     }
+    if (t === "stair" || t === "dungeon" || t === "library" || t === "clock") {
+      cobweb(K2, false, 0);
+      cobweb(K2, true, w - 256);
+    }
+    lightRoom(K2, level);
     return cv2;
+  }
+  function nightLife(K2, r, level, t) {
+    const w = level.w, th = level.theme || "hall";
+    if (th === "ramparts" || th === "roof") {
+      for (let i = 0; i < 3; i++) {
+        const x = (t * (0.08 + i * 0.03) + i * 260) % (w + 80) - 40;
+        K2.fillStyle = "rgba(150,140,200,0.14)";
+        [[0, 0, 16, 5], [14, -3, 12, 5], [-12, 2, 10, 4]].forEach(([dx, dy, rx, ry]) => {
+          K2.beginPath();
+          K2.ellipse(x + dx, 26 + i * 13 + dy, rx, ry, 0, 0, 7);
+          K2.fill();
+        });
+      }
+      const p = t % 900 / 420;
+      if (p < 1) {
+        const x = p * (w + 40) - 20, y = 34 + Math.sin(p * 14) * 8, up2 = t >> 3 & 1;
+        r(x, y, 3, 2, "#0c0a1c");
+        r(x - 4, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
+        r(x + 3, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
+      }
+    } else {
+      for (let i = 0, x = 214; x < w - 20; x += 330, i++) {
+        const len = 16 + Math.sin(t / 120 + i * 2) * 9;
+        r(x, 0, 1, len, "rgba(220,220,245,0.35)");
+        r(x - 2, len, 5, 4, "#0c0712");
+        r(x - 1, len + 1, 1, 1, "#ff6a8a");
+        r(x + 1, len + 1, 1, 1, "#ff6a8a");
+        [-1, 1].forEach((s) => {
+          r(x + s * 3, len + i % 2, 2, 1, "#0c0712");
+          r(x + s * 4, len + 2, 1, 2, "#0c0712");
+        });
+      }
+      if (th === "dungeon") [262, 420, 580].forEach((x, i) => {
+        const p = (t + i * 47) % 130 / 60;
+        if (p < 1) r(x, 140 + p * p * 112, 1, 3, "#8fd8ff");
+        else if (p < 1.3) r(x - 3, 253, 7, 1, "rgba(143,216,255,0.6)");
+      });
+    }
   }
   var flicker = (K2, r, x, y, f, glowR) => {
     glow(K2, x + 1, y, glowR || 12, "rgba(255,170,70,0.10)");
@@ -2897,14 +2989,21 @@
       }
     });
     const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
+    if (!sun) nightLife(K2, r, level, t);
     level.hotspots.forEach((h) => {
       if (st.doneHs[h.id]) return;
       const [gx, gy, gr] = h.glow;
       glow(K2, gx, gy, gr + pulse * 5, (sun ? "rgba(255,90,160," : "rgba(255,224,138,") + (sun ? 0.04 + pulse * 0.08 : 0.1 + pulse * 0.16).toFixed(3) + ")");
       K2.strokeStyle = (sun ? "rgba(214,40,120," : "rgba(255,226,140,") + (0.35 + pulse * 0.55).toFixed(3) + ")";
       K2.lineWidth = sun ? 2 : 1;
-      const [hx, hy, hw, hh] = h.hit;
-      K2.strokeRect(hx + 4.5, hy + 4.5, hw - 9, hh - 9);
+      const [hx, hy, hw, hh] = h.hit, x0 = hx + 4.5, y0 = hy + 4.5, x1 = hx + hw - 4.5, y1 = hy + hh - 4.5, c = 6;
+      K2.beginPath();
+      [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => {
+        K2.moveTo(px, py + dy * c);
+        K2.lineTo(px, py);
+        K2.lineTo(px + dx * c, py);
+      });
+      K2.stroke();
       const sp = Math.floor(t / 9) % 4;
       const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
       r(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0, 1, 1, sun ? "#d6287a" : "#fff3b0");
@@ -5723,7 +5822,7 @@
   var cv = $3("gameCv");
   var K = cv.getContext("2d");
   var well = $3("gameWell");
-  var SPEED = 1.15;
+  var SPEED = 1.35;
   var HERO_TOP = 82;
   var REACH = 22;
   var FEET = 110;
@@ -5764,6 +5863,89 @@
     }, 3e3);
     K.imageSmoothingEnabled = false;
   }
+  function fireflySpots(L) {
+    const total2 = L.platforms.reduce((n, p) => n + p.x2 - p.x1, 0), out = [];
+    for (let i = 0; i < 5; i++) {
+      let d = total2 * (i + 0.6) / 5.2;
+      for (const p of L.platforms) {
+        const len = p.x2 - p.x1;
+        if (d <= len) {
+          out.push({ i, p: p.id, x: Math.round(Math.max(p.x1 + 22, Math.min(p.x2 - 22, p.x1 + d))), y: p.y - 14 });
+          break;
+        }
+        d -= len;
+      }
+    }
+    return out;
+  }
+  var NUM = ["One", "Two", "Three", "Four", "Five"];
+  function catchFireflies() {
+    if (!G.ff.length || G.trav) return;
+    G.ff.forEach((s) => {
+      if (G.ls.ff[s.i] || s.p !== G.p || Math.abs(G.x - s.x) > 9) return;
+      G.ls.ff[s.i] = 1;
+      const n = Object.keys(G.ls.ff).length;
+      sfx.ping(n * 2 + 2);
+      G.pop = { x: s.x, y: s.y, t: 0 };
+      save();
+      if (n === 5) {
+        toast("You caught all five fireflies! They will light your way.", 5e3);
+        say("Five! You caught all the fireflies!", { rate: 0.85 });
+        G.cheer = 50;
+      } else say(NUM[n - 1] + "!", { rate: 0.9, cancel: false });
+    });
+  }
+  function drawFireflies() {
+    if (!G.ff.length) return;
+    const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
+    const fly1 = (x, y, i) => {
+      const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2);
+      glow(K, x, y, 6 + b * 2, "rgba(220,255,120," + (0.2 + b * 0.2).toFixed(2) + ")");
+      r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, "#f4ffb0");
+      r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, "#c8d8ff");
+      r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, "#c8d8ff");
+    };
+    G.ff.forEach((s) => {
+      if (all) fly1(G.x + Math.cos(t / 40 + s.i * 1.26) * 17, G.y - 18 + Math.sin(t / 27 + s.i * 1.9) * 13, s.i);
+      else if (!G.ls.ff[s.i]) fly1(s.x + Math.sin(t / 37 + s.i * 3) * 4, s.y + Math.sin(t / 23 + s.i) * 4, s.i);
+    });
+    if (G.pop && G.pop.t < 24) {
+      const k = G.pop.t++;
+      for (let i = 0; i < 6; i++) r(Math.round(G.pop.x + Math.cos(i) * k * 0.7), Math.round(G.pop.y + Math.sin(i) * k * 0.7 - k * 0.3), 1, 1, "#f4ffb0");
+    }
+  }
+  function drawGuide(camX, camY) {
+    if (G.idle < 360 || G.busy || G.ended || G.trav) return;
+    const g = nextGoal();
+    if (!g) return;
+    const L = G.level, h = g.kind === "hs" && L.hotspots.find((x) => x.id === g.id), gy = h ? h.hit[1] - 4 : plat(g.p).y - 52;
+    const sx = g.x - camX, sy = gy - camY, bob = Math.sin(G.t / 12) * 2.5, r = R(K), c = L.sunny ? "#d6287a" : "#ffd25a", edge = L.sunny ? "#ffffff" : "#3a1a0a";
+    const arrow = (x, y, ang) => {
+      K.save();
+      K.translate(x, y);
+      K.rotate(ang);
+      K.beginPath();
+      K.moveTo(0, 7);
+      K.lineTo(-7, -1);
+      K.lineTo(-3, -1);
+      K.lineTo(-3, -7);
+      K.lineTo(3, -7);
+      K.lineTo(3, -1);
+      K.lineTo(7, -1);
+      K.closePath();
+      K.lineWidth = 2.5;
+      K.strokeStyle = edge;
+      K.stroke();
+      K.fillStyle = c;
+      K.fill();
+      K.restore();
+    };
+    if (sx < 6) arrow(14 - bob, H / 2, Math.PI / 2);
+    else if (sx > VW - 6) arrow(VW - 14 + bob, H / 2, -Math.PI / 2);
+    else if (sy < 4) arrow(sx, 24 - bob, Math.PI);
+    else if (sy > H - 6) arrow(sx, H - 34 + bob, 0);
+    else arrow(sx, Math.max(24, sy - 8) + bob, 0);
+  }
   function fit() {
     const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
     scale = Math.max(1, Math.min(bh / H, bw / W));
@@ -5784,7 +5966,8 @@
     cb = callbacks || {};
     const level = rooms().find((l) => l.id === id), ls = levelState(id), k = wk();
     bg = buildRoom(level);
-    G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0 };
+    G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, ff: level.sunny ? [] : fireflySpots(level) };
+    ls.ff = ls.ff || {};
     const sv = k.x != null && !ls.done && k.p && level.platforms.find((p) => p.id === k.p);
     if (sv) {
       G.p = k.p;
@@ -5839,6 +6022,8 @@
   var debugState = () => G;
   var MON_NAME = { bat: "bat", worm: "bookworm", knight: "suit of armor", gargoyle: "gargoyle", owl: "cuckoo owl", skeleton: "skeleton", dracula: "Grandpa Dracula", flora: "butterfly", chirp: "bluebird", ladybug: "ladybug", swan: "swan", unicorn: "unicorn", twinkle: "gem sprite", sunbeam: "princess" };
   var FLYERS = ["bat", "gargoyle", "owl", "flora", "chirp", "twinkle"];
+  var TALL = { worm: 17, knight: 20, gargoyle: 18, owl: 17, skeleton: 20, dracula: 24, ladybug: 20, swan: 20, unicorn: 22, sunbeam: 23 };
+  var monY = (m) => TALL[m.type] && !(m.type === "gargoyle") ? plat(m.p).y - TALL[m.type] * 2 + 2 : m.y;
   var monsterActive = () => G.level.monster && G.mon.state === "idle";
   var allPieces = () => pieces(G.level.id) >= slots();
   var doorOpen = () => (allPieces() || G.ls.quick) && !monsterActive();
@@ -5956,7 +6141,7 @@
     }
     if (monsterActive()) {
       const m = L.monster;
-      if (inR([G.mon.x - 24, m.y - 12, 48, 44])) {
+      if (inR([G.mon.x - 24, monY(m) - 12, 48, 52])) {
         setGoal({ kind: "monster", x: G.mon.x, p: m.p });
         return;
       }
@@ -6000,7 +6185,7 @@
     if (G.goal && !G.steps.length && G.goal.kind === "climb") G.goal = null;
     const from = dir > 0 ? lk.a : lk.b, to = dir > 0 ? lk.b : lk.a, fy = plat(from.p).y, ty = plat(to.p).y;
     const dist = Math.hypot(to.x - from.x, ty - fy);
-    const dur = lk.type === "hop" ? 26 : lk.type === "ride" ? 80 : lk.type === "well" ? 54 : Math.max(30, Math.round(dist / 1.15));
+    const dur = lk.type === "hop" ? 26 : lk.type === "ride" ? 80 : lk.type === "well" ? 54 : Math.max(30, Math.round(dist / SPEED));
     G.trav = { lk, from, to, fy, ty, t: 0, dur, dir };
     G.moving = false;
     input.left = input.right = false;
@@ -6244,6 +6429,8 @@
       if (G.goal && Math.abs(tx - G.x) > SPEED) dx = Math.sign(tx - G.x);
     }
     G.moving = dx !== 0;
+    G.idle = G.moving ? 0 : G.idle + 1;
+    catchFireflies();
     if (G.moving && G.t % 14 === 0) sfx.step();
     if (dx) {
       G.dir = dx;
@@ -6310,19 +6497,26 @@
   function drawMonster() {
     const m = G.level.monster;
     if (!m || G.mon.state === "gone") return;
-    const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== "owl";
-    let x = G.mon.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
+    const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== "owl", base = monY(m);
+    let x = G.mon.x, y = base + (flyer ? Math.sin(t / 20) * 3 : Math.round(Math.sin(t / 30) * 0.6)), f = Math.floor(t / 10);
     const away = m.dir === "left" ? -1 : 1;
     if (G.mon.state === "leaving") {
       const p = G.mon.t / 130;
       f = Math.floor(t / 4);
       x = G.mon.x + away * p * (flyer ? 150 : 110);
-      y = flyer ? m.y - p * 70 + Math.sin(t / 6) * 3 : m.y - Math.abs(Math.sin(p * 16)) * 10;
+      y = flyer ? base - p * 70 + Math.sin(t / 6) * 3 : base - Math.abs(Math.sin(p * 16)) * 10;
     } else {
       const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
       glow(K, x, y + 8, 22 + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
     }
     const shades = (m.type === "dracula" || m.type === "sunbeam") && G.mon.state === "leaving";
+    {
+      const fl = plat(m.p).y, sw = flyer || m.type === "gargoyle" ? 9 : 14;
+      K.fillStyle = "rgba(0,0,0,0.28)";
+      K.beginPath();
+      K.ellipse(x, fl + 2, sw, 2.5, 0, 0, 7);
+      K.fill();
+    }
     drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
     if (G.mon.state === "leaving" && G.mon.t < 70) {
       const r = R(K);
@@ -6390,6 +6584,14 @@
       r(ex + 3, 10, 8, 2, "#ff9ac0");
       r(ex + 5, 9, 4, 4, "#ffd0e4");
     }
+    if (G.ff.length) {
+      const fx = 4 + hw + ((wk().eggs || {})[G.level.id] ? 20 : 4), n = Object.keys(G.ls.ff).length;
+      r(fx, 4, 39, 14, "rgba(8,4,16,0.65)");
+      for (let i = 0; i < 5; i++) {
+        if (i < n) glow(K, fx + 6 + i * 7, 11, 4, "rgba(220,255,120,0.45)");
+        r(fx + 5 + i * 7, 10, 3, 3, i < n ? "#f4ffb0" : "#3a3054");
+      }
+    }
     G.fly.forEach((f) => {
       const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
       const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
@@ -6409,9 +6611,26 @@
     drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
     drawMonster();
     drawHeroLayer();
+    drawFireflies();
     K.restore();
     if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
+    if (!L.sunny) shade();
+    drawGuide(camX, camY);
     drawHud();
+  }
+  var vig = null;
+  function shade() {
+    if (!vig || vig.width !== VW) {
+      vig = document.createElement("canvas");
+      vig.width = VW;
+      vig.height = H;
+      const V = vig.getContext("2d"), g = V.createRadialGradient(VW / 2, H * 0.6, H * 0.45, VW / 2, H * 0.6, Math.max(VW, H) * 0.72);
+      g.addColorStop(0, "rgba(6,3,14,0)");
+      g.addColorStop(1, "rgba(6,3,14,0.55)");
+      V.fillStyle = g;
+      V.fillRect(0, 0, VW, H);
+    }
+    K.drawImage(vig, 0, 0);
   }
 
   // ../js/icons.js
@@ -6444,7 +6663,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "20c0c60407";
+  var VERSION = "07aac5b32c";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -6771,7 +6990,7 @@
     drawHero(tK, 60, 82, "gh", "idle", f, false);
     drawHero(tK, 128, 82, myHero() === "gh" ? "co" : myHero(), "idle", f, false);
     drawHero(tK, 196, 82, "wa", "idle", f, true);
-    spr(tK, (rr) => bat(rr, 118, 56 + f % 2 * 2, f));
+    spr(tK, (rr) => bat(rr, 92, 56 + f % 2 * 2, f));
     fog(tK, f * 3, 0);
     const g = tK.createLinearGradient(0, 0, 0, 144);
     g.addColorStop(0, "rgba(8,4,16,0.0)");
@@ -6888,7 +7107,7 @@
     [0, 1, 2].forEach((i) => {
       if (i < stars) setTimeout(() => sfx.ping(i * 3 + 4), 300 + i * 350);
     });
-    $4("doneTxt").textContent = (kid().name ? "Congratulations, " + kid().name + "! " : "") + "You made the " + level.item + " and found the way on!" + (levelState(level.id).quick && stars === 1 ? " (Quick pass. Play again to find every piece and earn more stars.)" : "") + " Secrets found: " + Object.keys(wk().eggs || {}).length + " of 7." + (nx ? "" : " More rooms are coming soon.");
+    $4("doneTxt").textContent = (kid().name ? "Congratulations, " + kid().name + "! " : "") + "You made the " + level.item + " and found the way on!" + (levelState(level.id).quick && stars === 1 ? " (Quick pass. Play again to find every piece and earn more stars.)" : "") + " Secrets found: " + Object.keys(wk().eggs || {}).length + " of 7." + (sunny() ? "" : " Fireflies: " + Object.keys(levelState(level.id).ff || {}).length + " of 5.") + (nx ? "" : " More rooms are coming soon.");
     $4("doneNext").classList.toggle("locked", !nx);
     $4("doneAgain").classList.remove("nudge");
     $4("done").hidden = false;
@@ -6947,13 +7166,14 @@
   };
   var FRIENDS = ["flora", "chirp", "ladybug", "swan", "unicorn", "twinkle"];
   var MANOR_MONS = ["bat", "worm", "knight", "gargoyle", "owl", "skeleton"];
+  var MX = [24, 56, 88, 168, 200, 232];
   var up = (m) => m === "bat" || m === "gargoyle" || m === "flora" || m === "chirp" || m === "twinkle" ? -16 : 0;
   var endTap = (ev) => {
     if (!endOn) return;
     const cv2 = $4("endCv"), rc = cv2.getBoundingClientRect(), sc = Math.max(rc.width / 256, rc.height / 144);
     const ox = (rc.width - 256 * sc) / 2, oy = (rc.height - 144 * sc) / 2;
     const px = (ev.clientX - rc.left - ox) / sc, py = (ev.clientY - rc.top - oy) / sc;
-    const star = sunny() ? "sunbeam" : "dracula", boxes = [[star, "d", 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, "m" + i, 44 + i * 40 - 15, 40 + up(m), 30, 44]), ...heroes().map((h, i) => [h, "h" + i, 24 + i * 40 - 11, 66, 22, 38])];
+    const star = sunny() ? "sunbeam" : "dracula", boxes = [[star, "d", 108, 8, 40, 46], ...(sunny() ? FRIENDS : MANOR_MONS).map((m, i) => [m, "m" + i, MX[i] - 16, 30 + up(m), 32, 40]), ...heroes().map((h, i) => [h, "h" + i, 28 + i * 40 - 11, 70, 22, 32])];
     const hit = boxes.find((b) => px >= b[2] && px <= b[2] + b[4] && py >= b[3] && py <= b[3] + b[5]);
     if (!hit) return;
     const [id, key, bx, by, bw] = hit;
@@ -7022,8 +7242,8 @@
       r(0, 100, 256, 44, "#8fdc7a");
       r(0, 100, 256, 2, "#c0f0a0");
       for (let x = 4; x < 256; x += 17) r(x, 106 + (x % 34 ? 8 : 0), 3, 3, ["#ff7fb0", "#ffd25a", "#b992ff", "#ffffff"][x % 4]);
-      heroes().forEach((h, i) => drawHero(E2, 24 + i * 40, 68 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
-      mons.forEach((m, i) => drawMon(E2, m, 44 + i * 40, 56 + up(m) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+      heroes().forEach((h, i) => drawHero(E2, 28 + i * 40, 74 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
+      mons.forEach((m, i) => drawMon(E2, m, MX[i], 31 + up(m) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
       drawMon(E2, "sunbeam", 128, 10 + hopOf("d") + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
       for (let i = 0; i < 14; i++) r((i * 53 + Math.sin(t / 40 + i) * 12 + 256) % 256, (i * 41 + t * (0.3 + i % 3 * 0.1)) % 144, 2, 2, ["#ff7fb0", "#ffffff", "#ffd25a"][i % 3]);
       if (all) {
@@ -7062,8 +7282,8 @@
       r(0, 100, 256, 44, "#241a3c");
       r(0, 100, 256, 2, "#46345a");
       for (let x = 0; x < 256; x += 10) r(x, 106 + (x % 20 ? 4 : 0), 8, 3, "#2e2248");
-      HEROES.forEach((h, i) => drawHero(E2, 24 + i * 40, 68 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
-      mons.forEach((m, i) => drawMon(E2, m, 44 + i * 40, 56 - (m === "bat" || m === "gargoyle" ? 16 : 0) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
+      HEROES.forEach((h, i) => drawHero(E2, 28 + i * 40, 74 + hopOf("h" + i), h, "cheer", Math.floor((t + i * 7) / 10), i > 2));
+      mons.forEach((m, i) => drawMon(E2, m, MX[i], 31 + up(m) + hopOf("m" + i) + Math.round(Math.sin((t + i * 9) / 12) * 2), Math.floor(t / 10 + i), {}));
       drawMon(E2, "dracula", 128, 16 + hopOf("d") + Math.round(Math.sin(t / 14) * 2), Math.floor(t / 12), { shades: true });
       if (all) {
         for (let i = 0; i < 26; i++) {

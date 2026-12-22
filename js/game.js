@@ -13,7 +13,7 @@ const rooms = () => sunny() ? SUNNY : LEVELS;
 
 const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
-const SPEED = 1.15, HERO_TOP = 82, REACH = 22, FEET = 110;
+const SPEED = 1.35, HERO_TOP = 82, REACH = 22, FEET = 110;
 const slots = () => G.level.hotspots.length;
 let VW = W, G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
 
@@ -28,6 +28,45 @@ function setup() {
   addEventListener('pagehide', persist); document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   setInterval(() => { if (G && !G.busy) persist(); }, 3000);
   K.imageSmoothingEnabled = false;
+}
+// Five fireflies per Manor room, spread along the floors. Catching them is extra fun, never required.
+function fireflySpots(L) {
+  const total = L.platforms.reduce((n, p) => n + p.x2 - p.x1, 0), out = [];
+  for (let i = 0; i < 5; i++) {
+    let d = total * (i + 0.6) / 5.2;
+    for (const p of L.platforms) { const len = p.x2 - p.x1; if (d <= len) { out.push({ i, p: p.id, x: Math.round(Math.max(p.x1 + 22, Math.min(p.x2 - 22, p.x1 + d))), y: p.y - 14 }); break; } d -= len; }
+  }
+  return out;
+}
+const NUM = ['One', 'Two', 'Three', 'Four', 'Five'];
+function catchFireflies() {
+  if (!G.ff.length || G.trav) return;
+  G.ff.forEach(s => {
+    if (G.ls.ff[s.i] || s.p !== G.p || Math.abs(G.x - s.x) > 9) return;
+    G.ls.ff[s.i] = 1; const n = Object.keys(G.ls.ff).length; sfx.ping(n * 2 + 2); G.pop = { x: s.x, y: s.y, t: 0 }; save();
+    if (n === 5) { toast('You caught all five fireflies! They will light your way.', 5000); say('Five! You caught all the fireflies!', { rate: 0.85 }); G.cheer = 50; }
+    else say(NUM[n - 1] + '!', { rate: 0.9, cancel: false });
+  });
+}
+function drawFireflies() {
+  if (!G.ff.length) return;
+  const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
+  const fly1 = (x, y, i) => { const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2); glow(K, x, y, 6 + b * 2, 'rgba(220,255,120,' + (0.20 + b * 0.2).toFixed(2) + ')'); r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, '#f4ffb0'); r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); };
+  G.ff.forEach(s => {
+    if (all) fly1(G.x + Math.cos(t / 40 + s.i * 1.26) * 17, G.y - 18 + Math.sin(t / 27 + s.i * 1.9) * 13, s.i);
+    else if (!G.ls.ff[s.i]) fly1(s.x + Math.sin(t / 37 + s.i * 3) * 4, s.y + Math.sin(t / 23 + s.i) * 4, s.i);
+  });
+  if (G.pop && G.pop.t < 24) { const k = G.pop.t++; for (let i = 0; i < 6; i++) r(Math.round(G.pop.x + Math.cos(i) * k * 0.7), Math.round(G.pop.y + Math.sin(i) * k * 0.7 - k * 0.3), 1, 1, '#f4ffb0'); }
+}
+// After a few quiet seconds, a small arrow shows where to go next, even when it is off screen.
+function drawGuide(camX, camY) {
+  if (G.idle < 360 || G.busy || G.ended || G.trav) return;
+  const g = nextGoal(); if (!g) return;
+  const L = G.level, h = g.kind === 'hs' && L.hotspots.find(x => x.id === g.id), gy = h ? h.hit[1] - 4 : plat(g.p).y - 52;
+  const sx = g.x - camX, sy = gy - camY, bob = Math.sin(G.t / 12) * 2.5, r = R(K), c = L.sunny ? '#d6287a' : '#ffd25a', edge = L.sunny ? '#ffffff' : '#3a1a0a';
+  const arrow = (x, y, ang) => { K.save(); K.translate(x, y); K.rotate(ang); K.beginPath(); K.moveTo(0, 7); K.lineTo(-7, -1); K.lineTo(-3, -1); K.lineTo(-3, -7); K.lineTo(3, -7); K.lineTo(3, -1); K.lineTo(7, -1); K.closePath(); K.lineWidth = 2.5; K.strokeStyle = edge; K.stroke(); K.fillStyle = c; K.fill(); K.restore(); };
+  if (sx < 6) arrow(14 - bob, H / 2, Math.PI / 2); else if (sx > VW - 6) arrow(VW - 14 + bob, H / 2, -Math.PI / 2);
+  else if (sy < 4) arrow(sx, 24 - bob, Math.PI); else if (sy > H - 6) arrow(sx, H - 34 + bob, 0); else arrow(sx, Math.max(24, sy - 8) + bob, 0);
 }
 // Fill the whole screen: scale by height, then widen the logical view so wide phones show more of the room.
 function fit() {
@@ -47,7 +86,8 @@ export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   const level = rooms().find(l => l.id === id), ls = levelState(id), k = wk();
   bg = buildRoom(level);
-  G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0 };
+  G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, ff: level.sunny ? [] : fireflySpots(level) };
+  ls.ff = ls.ff || {};
   const sv = k.x != null && !ls.done && k.p && level.platforms.find(p => p.id === k.p);
   if (sv) { G.p = k.p; G.x = Math.min(Math.max(k.x, plat(k.p).x1), plat(k.p).x2); }
   G.y = plat(G.p).y;
@@ -77,6 +117,9 @@ export const debugState = () => G;
 /* ---------- helpers ---------- */
 const MON_NAME = { bat: 'bat', worm: 'bookworm', knight: 'suit of armor', gargoyle: 'gargoyle', owl: 'cuckoo owl', skeleton: 'skeleton', dracula: 'Grandpa Dracula', flora: 'butterfly', chirp: 'bluebird', ladybug: 'ladybug', swan: 'swan', unicorn: 'unicorn', twinkle: 'gem sprite', sunbeam: 'princess' };
 const FLYERS = ['bat', 'gargoyle', 'owl', 'flora', 'chirp', 'twinkle'];
+const TALL = { worm: 17, knight: 20, gargoyle: 18, owl: 17, skeleton: 20, dracula: 24, ladybug: 20, swan: 20, unicorn: 22, sunbeam: 23 };
+// flyers keep their own height; walkers are set so their feet meet the floor
+const monY = m => TALL[m.type] && !(m.type === 'gargoyle') ? plat(m.p).y - TALL[m.type] * 2 + 2 : m.y;
 const monsterActive = () => G.level.monster && G.mon.state === 'idle';
 const allPieces = () => pieces(G.level.id) >= slots();
 const doorOpen = () => (allPieces() || G.ls.quick) && !monsterActive();
@@ -150,7 +193,7 @@ function onTap(e) {
   const L = G.level, inR = ([x, y, w, h]) => lx >= x && lx <= x + w && ly >= y && ly <= y + h;
   for (const h of L.hotspots) if (!G.ls.hs[h.id] && inR(h.hit)) { setGoal({ kind: 'hs', id: h.id, x: h.cx, p: h.p }); return; }
   if (eggOpen() && inR(L.egg.hit)) { setGoal({ kind: 'egg', x: L.egg.cx, p: L.egg.p }); return; }
-  if (monsterActive()) { const m = L.monster; if (inR([G.mon.x - 24, m.y - 12, 48, 44])) { setGoal({ kind: 'monster', x: G.mon.x, p: m.p }); return; } }
+  if (monsterActive()) { const m = L.monster; if (inR([G.mon.x - 24, monY(m) - 12, 48, 52])) { setGoal({ kind: 'monster', x: G.mon.x, p: m.p }); return; } }
   if (inR(L.exit.hit)) { setGoal({ kind: 'exit', x: L.exit.cx, p: L.exit.p }); return; }
   for (const lk of L.links) { // tap a ladder or stairs to use it
     if (!usable(lk)) continue;
@@ -173,7 +216,7 @@ function startTravel(lk, dir) {
   if (G.goal && !G.steps.length && G.goal.kind === 'climb') G.goal = null;
   const from = dir > 0 ? lk.a : lk.b, to = dir > 0 ? lk.b : lk.a, fy = plat(from.p).y, ty = plat(to.p).y;
   const dist = Math.hypot(to.x - from.x, ty - fy);
-  const dur = lk.type === 'hop' ? 26 : lk.type === 'ride' ? 80 : lk.type === 'well' ? 54 : Math.max(30, Math.round(dist / 1.15));
+  const dur = lk.type === 'hop' ? 26 : lk.type === 'ride' ? 80 : lk.type === 'well' ? 54 : Math.max(30, Math.round(dist / SPEED));
   G.trav = { lk, from, to, fy, ty, t: 0, dur, dir };
   G.moving = false; input.left = input.right = false; G.target = null;
   if (lk.type === 'hop') sfx.whoosh(); else if (lk.type === 'ride') sfx.creak(); else if (lk.type === 'well') sfx.whoosh();
@@ -286,6 +329,8 @@ function update() {
     if (G.goal && Math.abs(tx - G.x) > SPEED) dx = Math.sign(tx - G.x);
   }
   G.moving = dx !== 0;
+  G.idle = G.moving ? 0 : G.idle + 1;
+  catchFireflies();
   if (G.moving && G.t % 14 === 0) sfx.step();
   if (dx) { G.dir = dx; G.x += dx * SPEED; }
   G.x = Math.max(lo, Math.min(hi, G.x));
@@ -325,12 +370,13 @@ function monUpdate() {
 /* ---------- render ---------- */
 function drawMonster() {
   const m = G.level.monster; if (!m || G.mon.state === 'gone') return;
-  const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== 'owl';
-  let x = G.mon.x, y = m.y + (flyer ? Math.sin(t / 20) * 3 : Math.sin(t / 30) * 1), f = Math.floor(t / 10);
+  const t = G.t, flyer = FLYERS.includes(m.type) && m.type !== 'owl', base = monY(m);
+  let x = G.mon.x, y = base + (flyer ? Math.sin(t / 20) * 3 : Math.round(Math.sin(t / 30) * 0.6)), f = Math.floor(t / 10);
   const away = m.dir === 'left' ? -1 : 1;
-  if (G.mon.state === 'leaving') { const p = G.mon.t / 130; f = Math.floor(t / 4); x = G.mon.x + away * p * (flyer ? 150 : 110); y = flyer ? m.y - p * 70 + Math.sin(t / 6) * 3 : m.y - Math.abs(Math.sin(p * 16)) * 10; }
+  if (G.mon.state === 'leaving') { const p = G.mon.t / 130; f = Math.floor(t / 4); x = G.mon.x + away * p * (flyer ? 150 : 110); y = flyer ? base - p * 70 + Math.sin(t / 6) * 3 : base - Math.abs(Math.sin(p * 16)) * 10; }
   else { const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2; glow(K, x, y + 8, 22 + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')'); }
   const shades = (m.type === 'dracula' || m.type === 'sunbeam') && G.mon.state === 'leaving'; // sunglasses, or the crown
+  { const fl = plat(m.p).y, sw = flyer || m.type === 'gargoyle' ? 9 : 14; K.fillStyle = 'rgba(0,0,0,0.28)'; K.beginPath(); K.ellipse(x, fl + 2, sw, 2.5, 0, 0, 7); K.fill(); }
   drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
   if (G.mon.state === 'leaving' && G.mon.t < 70) { const r = R(K); const hy = y - 8 - (G.mon.t % 30) / 3; r(x - 2, hy, 2, 2, '#ff9ac0'); r(x, hy - 1, 2, 2, '#ff9ac0'); r(x + 2, hy, 2, 2, '#ff9ac0'); r(x - 1, hy + 2, 4, 1, '#ff9ac0'); }
 }
@@ -351,6 +397,7 @@ function drawHud() {
   r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
   for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? (light ? '#f0a400' : '#ffd25a') : light ? '#e8c8da' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
   if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
+  if (G.ff.length) { const fx = 4 + hw + ((wk().eggs || {})[G.level.id] ? 20 : 4), n = Object.keys(G.ls.ff).length; r(fx, 4, 39, 14, 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n) glow(K, fx + 6 + i * 7, 11, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 10, 3, 3, i < n ? '#f4ffb0' : '#3a3054'); } }
   G.fly.forEach(f => {
     const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
@@ -364,8 +411,19 @@ function render() {
   K.drawImage(bg, camX, camY, VW, H, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);
   drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
-  drawMonster(); drawHeroLayer();
+  drawMonster(); drawHeroLayer(); drawFireflies();
   K.restore();
   if (!L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);
+  if (!L.sunny) shade();
+  drawGuide(camX, camY);
   drawHud();
+}
+// Darker corners for the Manor, built once per screen width.
+let vig = null;
+function shade() {
+  if (!vig || vig.width !== VW) {
+    vig = document.createElement('canvas'); vig.width = VW; vig.height = H; const V = vig.getContext('2d'), g = V.createRadialGradient(VW / 2, H * 0.6, H * 0.45, VW / 2, H * 0.6, Math.max(VW, H) * 0.72);
+    g.addColorStop(0, 'rgba(6,3,14,0)'); g.addColorStop(1, 'rgba(6,3,14,0.55)'); V.fillStyle = g; V.fillRect(0, 0, VW, H);
+  }
+  K.drawImage(vig, 0, 0);
 }

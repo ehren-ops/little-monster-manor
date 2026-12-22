@@ -148,3 +148,12 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - A new hedge maze game in room 5, in four sizes. The hardest has a key to find first.
 - A Flower Festival ending you can tap, plus a rainbow ride for finding all seven hidden items.
 - Fixed in both worlds: after a quick pass, the star button beside a ladder now walks to the door instead of climbing up and down.
+
+### Update: Dark Manor polish
+- Softer candle, lamp and window light, darker corners, a round moon, a distant skyline, drifting clouds, a passing bat, spiders indoors and drips in the dungeon.
+- Things to tap now have corner marks in place of full boxes.
+- Walking monsters stand on the floor and cast a shadow.
+- Five fireflies to catch in each room. Catch all five and they follow the hero.
+- After a few quiet seconds, an arrow shows where to go next (both worlds).
+- Walking is a little faster.
+- The ending has friends in a back row and heroes in front, so everyone is easy to tap.

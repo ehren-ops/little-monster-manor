@@ -10,7 +10,19 @@ export function spr(cx, fn, oc = '#0c0712', s = 1) {
   }
   fn(R(cx));
 }
-export function glow(cx, x, y, rad, c) { cx.fillStyle = c; cx.beginPath(); cx.arc(x, y, rad, 0, 7); cx.fill(); }
+const soft = {};
+function softDot(rgb) {
+  if (soft[rgb]) return soft[rgb];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const K = c.getContext('2d'), g = K.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(' + rgb + ',1)'); g.addColorStop(0.45, 'rgba(' + rgb + ',0.55)'); g.addColorStop(1, 'rgba(' + rgb + ',0)'); K.fillStyle = g; K.fillRect(0, 0, 64, 64);
+  return (soft[rgb] = c);
+}
+export function glow(cx, x, y, rad, c) {
+  const m = /rgba\((\d+,\s*\d+,\s*\d+),\s*([\d.]+)\)/.exec(c); if (!m) return;
+  const R2 = rad * 1.35, was = cx.imageSmoothingEnabled, a = cx.globalAlpha;
+  cx.imageSmoothingEnabled = true; cx.globalAlpha = a * Math.min(1, m[2] * 1.7); cx.drawImage(softDot(m[1]), x - R2, y - R2, R2 * 2, R2 * 2);
+  cx.globalAlpha = a; cx.imageSmoothingEnabled = was;
+}
 
 // Gothic pointed arch filled with color c, p = padding (use for frames).
 export function arch(r, x, y, w, h, c, p = 0) {
