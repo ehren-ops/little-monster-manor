@@ -231,9 +231,9 @@ export function say(text, o) {
       setTimeout(() => {
         try {
           speechSynthesis.resume();
-          const v = prefs.world === 'sunny' ? cheery : voice; // the voice follows the world
+          const happy = prefs.world === 'sunny', v = happy ? cheery : voice; // the voice follows the world
           const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = (v && v.lang) || 'en-US';
-          u.rate = o.rate || 0.85; u.pitch = 1.0; u.volume = 1; // same pace and pitch in both worlds: altering them sounds robotic
+          u.rate = (o.rate || 0.85) * (happy ? 1.08 : 1); u.pitch = happy ? 1.12 : 1.0; u.volume = 1; // a small lift for Sunny; bigger changes sound robotic
           let started = false;
           u.onstart = () => { started = true; }; u.onend = fin; u.onerror = fin;
           setTimeout(() => { if (!started) fin(); }, 1100);

@@ -173,3 +173,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 
 ### Update: choose a world from the title screen
 - Two buttons on the opening screen switch between Dark Manor and Sunny Kingdom. The background, characters, title, story line, music and narrator change at once, and the choice is remembered.
+
+### Update: resume, smoother maze, drawings
+- Opening the game with progress saved asks whether to resume or start a new game. Starting over takes a second tap.
+- The maze moves smoothly, keeps an arrow tap made mid-step, and is drawn at double size.
+- Redrew the "sit" and "pin" pictures and gave the runner a face. Sunny voice is a touch higher and quicker.

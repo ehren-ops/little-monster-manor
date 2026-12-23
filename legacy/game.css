@@ -374,6 +374,9 @@ body.sunny .ibtn:not(.go):not(.nudge) .lbl{color:#8a1f58}
 .worldpick .wp.sun{background:#fff3c8;color:#8a1f58}
 .worldpick .wp.on{opacity:1;border-color:#ffd25a;box-shadow:0 0 0 3px #3a1a0a,0 0 22px 4px rgba(255,210,90,.7)}
 body.sunny .worldpick .wp.on{border-color:#e0368a;box-shadow:0 0 0 3px #fff,0 0 22px 4px rgba(255,170,40,.75)}
+#resume h2{margin:0 0 6px;font-size:max(26px,min(8vh,44px))}
+#resume p{margin:0 auto 12px;max-width:520px;font-size:max(17px,min(4.6vh,26px))}
+.resume-later{margin-top:8px;border:0;background:none;color:inherit;opacity:.7;font:600 max(15px,min(3.6vh,20px)) var(--disp);text-decoration:underline;padding:8px 16px}
 #fit>.choices{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,20px)) * .5)}
 #fit>.tray{margin:calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(8px,min(2.4vh,14px)) * .5)}
 #fit>.wcards{margin:calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5) calc(max(10px,min(3vh,22px)) * .5 - max(10px,min(3vh,18px)) * .5)}

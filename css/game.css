@@ -394,3 +394,7 @@ body.sunny .ibtn:not(.go):not(.nudge) .lbl{color:#8a1f58}
 .worldpick .wp.sun{background:#fff3c8;color:#8a1f58}
 .worldpick .wp.on{opacity:1;border-color:#ffd25a;box-shadow:0 0 0 3px #3a1a0a,0 0 22px 4px rgba(255,210,90,.7)}
 body.sunny .worldpick .wp.on{border-color:#e0368a;box-shadow:0 0 0 3px #fff,0 0 22px 4px rgba(255,170,40,.75)}
+/* keep playing or start over */
+#resume h2{margin:0 0 6px;font-size:clamp(26px,8vh,44px)}
+#resume p{margin:0 auto 12px;max-width:520px;font-size:clamp(17px,4.6vh,26px)}
+.resume-later{margin-top:8px;border:0;background:none;color:inherit;opacity:.7;font:600 clamp(15px,3.6vh,20px) var(--disp);text-decoration:underline;padding:8px 16px}

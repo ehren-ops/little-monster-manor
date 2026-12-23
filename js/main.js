@@ -46,7 +46,34 @@ function show(name) {
   if (name === 'select') { buildSelBtns(); picked = Math.max(0, heroes().indexOf(myHero())); drawSelect(0); }
   if (name === 'who') buildWho();
   if (name === 'settings') paintSettings();
+  if (name === 'title') offerResume();
 }
+
+/* ---------- keep playing, or start over ---------- */
+const asked = {}; // once per player and world each time the game is opened
+const askKey = () => data.cur + ':' + (sunny() ? 'sunny' : 'dark');
+const inProgress = () => { const k = wk(); return (k.lvl || 1) > 1 || Object.keys(k.levels || {}).some(id => { const l = k.levels[id]; return l.done || l.monster || Object.keys(l.hs || {}).length; }); };
+function resumeCard(confirming) {
+  const world = sunny() ? 'Sunny Kingdom' : 'Dark Manor', k = wk(), room = rooms().find(l => l.id === (k.lvl || 1)) || rooms()[0];
+  $('resume').dataset.step = confirming ? 'confirm' : 'ask';
+  $('resumeTitle').textContent = confirming ? 'Start over?' : 'Welcome back' + (kid().name ? ', ' + kid().name : '') + '!';
+  $('resumeTxt').textContent = confirming ? 'This clears the rooms and stars in the ' + world + '.' : 'You were in the ' + room.name + '. Keep playing, or start a new game?';
+  $('resumeNew').querySelector('.lbl').textContent = confirming ? 'Start over' : 'New game';
+  $('resumeGo').querySelector('.lbl').textContent = confirming ? 'Keep my game' : 'Resume';
+}
+function offerResume() {
+  if (asked[askKey()] || !inProgress()) return;
+  asked[askKey()] = true; resumeCard(false); $('resume').hidden = false;
+  say($('resumeTitle').textContent + ' ' + $('resumeTxt').textContent, { rate: 0.85 });
+}
+$('resumeGo').onclick = () => { sfx.pop(); $('resume').hidden = true; $('playBtn').onclick(); };
+$('resumeLater').onclick = () => { sfx.pop(); stopSay(); $('resume').hidden = true; };
+$('resumeNew').onclick = () => {
+  sfx.pop();
+  if ($('resume').dataset.step !== 'confirm') { resumeCard(true); say($('resumeTxt').textContent, { rate: 0.85 }); return; } // a second tap, so it is never an accident
+  const k = wk(); k.levels = {}; k.eggs = {}; k.lvl = 1; k.x = null; k.p = null; k.golden = false; save();
+  $('resume').hidden = true; $('playBtn').onclick();
+};
 
 /* ---------- name entry ---------- */
 let nameNext = 'title';
@@ -195,6 +222,7 @@ $('selGo').onclick = () => { sfx.pop(); wk().hero = heroes()[picked]; save(); pa
 /* ---------- game ---------- */
 let lvlId = 1;
 function play() {
+  asked[askKey()] = true;
   lvlId = wk().lvl || 1; if (!rooms().find(l => l.id === lvlId)) lvlId = 1;
   show('game'); clearInterval(timer);
   startLevel(lvlId, { onComplete, onEnding, onHome: () => show('title') });

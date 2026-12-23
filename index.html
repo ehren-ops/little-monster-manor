@@ -158,6 +158,19 @@
   <canvas id="puzfx"></canvas>
 </div>
 
+<!-- KEEP PLAYING OR START OVER -->
+<div id="resume" class="card" hidden role="dialog" aria-modal="true">
+  <div class="cardbox">
+    <h2 id="resumeTitle"></h2>
+    <p id="resumeTxt"></p>
+    <div class="row-actions">
+      <button class="ibtn" id="resumeNew" aria-label="Start a new game" data-ic="replay" data-label="New game"></button>
+      <button class="ibtn go" id="resumeGo" aria-label="Keep playing" data-ic="play" data-label="Resume"></button>
+    </div>
+    <button class="resume-later" id="resumeLater">Not now</button>
+  </div>
+</div>
+
 <!-- LEVEL COMPLETE -->
 <div id="done" class="card" hidden>
   <div class="cardbox">

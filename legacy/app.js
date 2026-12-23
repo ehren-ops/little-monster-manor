@@ -4042,12 +4042,12 @@
         setTimeout(() => {
           try {
             speechSynthesis.resume();
-            const v = prefs.world === "sunny" ? cheery : voice;
+            const happy = prefs.world === "sunny", v = happy ? cheery : voice;
             const u = new SpeechSynthesisUtterance(text);
             if (v) u.voice = v;
             u.lang = v && v.lang || "en-US";
-            u.rate = o.rate || 0.85;
-            u.pitch = 1;
+            u.rate = (o.rate || 0.85) * (happy ? 1.08 : 1);
+            u.pitch = happy ? 1.12 : 1;
             u.volume = 1;
             let started = false;
             u.onstart = () => {
@@ -5039,16 +5039,20 @@
       const ends = shuffle2(open.map((o, i) => i).filter((i) => i !== 0 && i !== goal && open[i].filter(Boolean).length === 1));
       let key = diff === "expert" ? ends.length ? ends.shift() : cols - 1 : -1, hasKey = key < 0;
       const petals = new Set(ends.slice(0, 2));
+      const STEP = 180;
+      let leg = 0, t0 = 0, cells = [], pending = null, ghostWhen = 0;
       let at = 0, face2 = 1, walking = false, bumps = 0, idle = 0, hint = [], flash = 0, done = false, got = 0;
       const trail = /* @__PURE__ */ new Set([0]), dark = !sunny();
       let ghost2 = goal - cols + (rows > 1 ? 0 : cols), ghostFrom = ghost2, ghostT = 0, booed = false;
       const lairs = shuffle2(open.map((o, i) => i).filter((i) => i !== 0 && i !== goal && i !== key && !petals.has(i))).slice(0, 3);
+      const W0 = cols * C2 + 4, H0 = rows * C2 + 4, HI = 2;
       const cv2 = el2("canvas", "mazecv");
-      cv2.width = cols * C2 + 4;
-      cv2.height = rows * C2 + 4;
+      cv2.width = W0 * HI;
+      cv2.height = H0 * HI;
       cv2.setAttribute("aria-label", dark ? "Crypt maze. Walk to the door." : "Hedge maze. Walk to the flower.");
       if (dark) cv2.className += " crypt";
-      const K2 = cv2.getContext("2d"), r = R(K2);
+      let K2 = cv2.getContext("2d"), r = R(K2);
+      K2.setTransform(HI, 0, 0, HI, 0, 0);
       const pad = el2("div", "mazepad");
       [["up", 0, "M12 5l8 13H4z"], ["left", 3, "M5 12l13-8v16z"], ["right", 1, "M19 12L6 20V4z"], ["down", 2, "M12 19L4 6h16z"]].forEach(([n, d, p]) => {
         const b = el2("button", "mz " + n, '<svg viewBox="0 0 24 24"><path d="' + p + '"/></svg>');
@@ -5102,11 +5106,11 @@
       };
       const floor = () => {
         if (!dark) {
-          r(0, 0, cv2.width, cv2.height, "#fdf0c8");
+          r(0, 0, W0, H0, "#fdf0c8");
           return;
         }
-        r(0, 0, cv2.width, cv2.height, "#453c62");
-        for (let y = 2, j = 0; y < cv2.height; y += 17, j++) for (let x = j % 2 ? -9 : 2, i = 0; x < cv2.width; x += 22, i++) {
+        r(0, 0, W0, H0, "#453c62");
+        for (let y = 2, j = 0; y < H0; y += 17, j++) for (let x = j % 2 ? -9 : 2, i = 0; x < W0; x += 22, i++) {
           r(x, y, 21, 16, (i * 5 + j * 3) % 7 === 0 ? "#4e456e" : "#4a4168");
           r(x, y, 21, 1, "#584e7a");
         }
@@ -5151,7 +5155,7 @@
           r(x2 - 6, ey, 1, 3, "#1a1028");
           r(x2 + 4, ey, 1, 3, "#1a1028");
         });
-        const k = Math.min(1, ghostT / 9), [ax, ay] = mid(ghostFrom), [bx, by] = mid(ghost2), x = Math.round(ax + (bx - ax) * k), y = Math.round(ay + (by - ay) * k + Math.sin(t / 3) * 2);
+        const k = Math.min(1, (performance.now() - ghostWhen) / 1100), [ax, ay] = mid(ghostFrom), [bx, by] = mid(ghost2), x = Math.round(ax + (bx - ax) * k), y = Math.round(ay + (by - ay) * k + Math.sin(t / 3) * 2);
         glow(K2, x, y, 16, "rgba(180,220,255,0.30)");
         K2.globalAlpha = 0.85;
         r(x - 6, y - 12, 12, 2, "#eef2ff");
@@ -5171,18 +5175,38 @@
         g.addColorStop(0, "rgba(10,6,22,0)");
         g.addColorStop(1, "rgba(10,6,22," + dim + ")");
         K2.fillStyle = g;
-        K2.fillRect(0, 0, cv2.width, cv2.height);
+        K2.fillRect(0, 0, W0, H0);
         glow(K2, hx, hy, C2 * 1.1, "rgba(255,170,70,0.20)");
         const bp = t % 70 / 34;
         if (bp < 1) {
-          const x = cv2.width * bp, y = cv2.height * 0.3 + Math.sin(bp * 9) * 14, up2 = t & 1;
+          const x = W0 * bp, y = H0 * 0.3 + Math.sin(bp * 9) * 14, up2 = t & 1;
           r(x - 2, y, 4, 3, "#0c0712");
           r(x - 8, y - (up2 ? 3 : 0), 6, 3, "#0c0712");
           r(x + 2, y - (up2 ? 3 : 0), 6, 3, "#0c0712");
         }
       };
+      const layer = (fn) => {
+        const c = document.createElement("canvas"), was = K2;
+        c.width = cv2.width;
+        c.height = cv2.height;
+        K2 = c.getContext("2d");
+        K2.setTransform(HI, 0, 0, HI, 0, 0);
+        r = R(K2);
+        fn();
+        K2 = was;
+        r = R(K2);
+        return c;
+      };
+      let ground = null, fence = null;
+      const where = () => {
+        if (!walking) return mid(at);
+        const [ax, ay] = mid(at), [bx, by] = mid(leg), p = Math.min(1, (performance.now() - t0) / STEP);
+        return [ax + (bx - ax) * p, ay + (by - ay) * p];
+      };
       const draw = () => {
-        floor();
+        ground = ground || layer(floor);
+        fence = fence || layer(() => walls(dark ? stone : hedge));
+        K2.drawImage(ground, 0, 0, W0, H0);
         trail.forEach((c) => {
           const [x, y] = mid(c);
           if (dark) {
@@ -5202,16 +5226,16 @@
             r(x + 1, y - 5, 5, 6, "#b992ff");
           }
         });
-        const [hx, hy] = mid(at), [gx, gy] = mid(goal), shake = flash > 0 ? flash % 4 < 2 ? 2 : -2 : 0;
+        const [hx, hy] = where(), [gx, gy] = mid(goal), shake = flash > 0 ? flash % 4 < 2 ? 2 : -2 : 0;
         if (dark) {
           door(gx, gy);
-          walls(stone);
+          K2.drawImage(fence, 0, 0, W0, H0);
           night(hx, hy);
           eyesAndGhost();
           if (hasKey) glow(K2, gx, gy, 18 + Math.sin(t / 4) * 3, "rgba(255,220,130,0.35)");
         } else {
           flower2(gx, gy, hasKey ? "#ff5a9a" : "#b8b0b8");
-          walls(hedge);
+          K2.drawImage(fence, 0, 0, W0, H0);
         }
         if (!hasKey) {
           const [x, y] = mid(key);
@@ -5229,7 +5253,7 @@
           K2.arc(x, y, 11, 0, 7);
           K2.fill();
         });
-        drawHero(K2, Math.round(hx + shake), Math.round(hy - 14), wk().hero || (dark ? "vp" : "ro"), walking ? "walk" : done ? "cheer" : "idle", walking ? t % 4 : Math.floor(t / 6), face2 < 0);
+        drawHero(K2, Math.round(hx + shake), Math.round(hy - 14), wk().hero || (dark ? "vp" : "ro"), walking ? "walk" : done ? "cheer" : "idle", walking ? Math.floor(performance.now() / 100) % 4 : Math.floor(t / 6), face2 < 0);
       };
       const boo = () => {
         if (!dark) return;
@@ -5248,6 +5272,7 @@
           ghostFrom = ghost2;
           ghost2 = n;
           ghostT = 0;
+          ghostWhen = performance.now();
           boo();
         }
         if (t % 75 === 40) {
@@ -5277,25 +5302,39 @@
             win3(cv2, got ? "You found " + goalName + ", and " + got + " " + (dark ? got === 1 ? "candy" : "candies" : got === 1 ? "petal" : "petals") : "You found " + goalName);
           } else setPrompt2("Find the key first!", (dark ? "The door" : "The flower") + " is locked. Find the key first.");
         }
-        draw();
       };
-      const walk = (cells) => {
+      const walk = (list) => {
+        cells = list.slice();
         walking = true;
         idle = 0;
-        const next = () => {
-          if (tok !== cur.tok) return;
-          if (!cells.length || done) {
-            walking = false;
-            draw();
-            return;
+        t0 = performance.now();
+        nextLeg();
+      };
+      const nextLeg = () => {
+        if (!cells.length || done) {
+          walking = false;
+          if (pending !== null) {
+            const d = pending;
+            pending = null;
+            move(d);
           }
-          const c = cells.shift();
-          face2 = c % cols < at % cols ? -1 : c % cols > at % cols ? 1 : face2;
+          return;
+        }
+        leg = cells.shift();
+        face2 = leg % cols < at % cols ? -1 : leg % cols > at % cols ? 1 : face2;
+      };
+      let frames2 = 0;
+      const frame = () => {
+        if (tok !== cur.tok || !cv2.parentNode) return;
+        if (walking && performance.now() - t0 >= STEP) {
+          t0 += STEP;
+          if (performance.now() - t0 > STEP) t0 = performance.now();
           sfx2.step();
-          arrive(c);
-          setTimeout(next, 130);
-        };
-        next();
+          arrive(leg);
+          nextLeg();
+        }
+        if (walking || !(++frames2 % 3)) draw();
+        requestAnimationFrame(frame);
       };
       const bump = () => {
         bumps++;
@@ -5308,7 +5347,11 @@
         hint = path(at, hasKey ? goal : key).slice(0, 3);
       };
       const move = (d) => {
-        if (walking || done || cur.locked) return;
+        if (done || cur.locked) return;
+        if (walking) {
+          pending = d;
+          return;
+        }
         const n = step(at, d);
         if (n < 0) {
           bump();
@@ -5320,7 +5363,7 @@
       };
       cv2.onclick = (e) => {
         if (walking || done || cur.locked) return;
-        const rc = cv2.getBoundingClientRect(), x = Math.floor(((e.clientX - rc.left) / rc.width * cv2.width - 2) / C2), y = Math.floor(((e.clientY - rc.top) / rc.height * cv2.height - 2) / C2);
+        const rc = cv2.getBoundingClientRect(), x = Math.floor(((e.clientX - rc.left) / rc.width * W0 - 2) / C2), y = Math.floor(((e.clientY - rc.top) / rc.height * H0 - 2) / C2);
         if (x < 0 || y < 0 || x >= cols || y >= rows) return;
         const to = y * cols + x;
         if (to === at) return;
@@ -5338,7 +5381,7 @@
       draw();
       requestAnimationFrame(() => {
         size();
-        draw();
+        frame();
       });
       const timer2 = setInterval(() => {
         if (tok !== cur.tok || !cv2.parentNode) {
@@ -5353,7 +5396,6 @@
           idle = 0;
           showHint();
         }
-        draw();
       }, 120);
       addEventListener("resize", size);
     }
@@ -7160,7 +7202,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "9fbd0a5892";
+  var VERSION = "26dcf6bbf7";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7289,7 +7331,60 @@
     }
     if (name === "who") buildWho();
     if (name === "settings") paintSettings();
+    if (name === "title") offerResume();
   }
+  var asked = {};
+  var askKey = () => data.cur + ":" + (sunny() ? "sunny" : "dark");
+  var inProgress = () => {
+    const k = wk();
+    return (k.lvl || 1) > 1 || Object.keys(k.levels || {}).some((id) => {
+      const l = k.levels[id];
+      return l.done || l.monster || Object.keys(l.hs || {}).length;
+    });
+  };
+  function resumeCard(confirming) {
+    const world2 = sunny() ? "Sunny Kingdom" : "Dark Manor", k = wk(), room = rooms2().find((l) => l.id === (k.lvl || 1)) || rooms2()[0];
+    $4("resume").dataset.step = confirming ? "confirm" : "ask";
+    $4("resumeTitle").textContent = confirming ? "Start over?" : "Welcome back" + (kid().name ? ", " + kid().name : "") + "!";
+    $4("resumeTxt").textContent = confirming ? "This clears the rooms and stars in the " + world2 + "." : "You were in the " + room.name + ". Keep playing, or start a new game?";
+    $4("resumeNew").querySelector(".lbl").textContent = confirming ? "Start over" : "New game";
+    $4("resumeGo").querySelector(".lbl").textContent = confirming ? "Keep my game" : "Resume";
+  }
+  function offerResume() {
+    if (asked[askKey()] || !inProgress()) return;
+    asked[askKey()] = true;
+    resumeCard(false);
+    $4("resume").hidden = false;
+    say($4("resumeTitle").textContent + " " + $4("resumeTxt").textContent, { rate: 0.85 });
+  }
+  $4("resumeGo").onclick = () => {
+    sfx.pop();
+    $4("resume").hidden = true;
+    $4("playBtn").onclick();
+  };
+  $4("resumeLater").onclick = () => {
+    sfx.pop();
+    stopSay();
+    $4("resume").hidden = true;
+  };
+  $4("resumeNew").onclick = () => {
+    sfx.pop();
+    if ($4("resume").dataset.step !== "confirm") {
+      resumeCard(true);
+      say($4("resumeTxt").textContent, { rate: 0.85 });
+      return;
+    }
+    const k = wk();
+    k.levels = {};
+    k.eggs = {};
+    k.lvl = 1;
+    k.x = null;
+    k.p = null;
+    k.golden = false;
+    save();
+    $4("resume").hidden = true;
+    $4("playBtn").onclick();
+  };
   var nameNext = "title";
   function openName(next) {
     nameNext = next;
@@ -7608,6 +7703,7 @@
   };
   var lvlId = 1;
   function play() {
+    asked[askKey()] = true;
     lvlId = wk().lvl || 1;
     if (!rooms2().find((l) => l.id === lvlId)) lvlId = 1;
     show("game");
