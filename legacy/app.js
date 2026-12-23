@@ -190,6 +190,94 @@
     }
   }
 
+  // ../js/hires.js
+  var HI = 2;
+  var blank = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+  function hiCanvas(cv2, w, h) {
+    cv2.width = w * HI;
+    cv2.height = h * HI;
+    const K2 = cv2.getContext("2d");
+    K2.setTransform(HI, 0, 0, HI, 0, 0);
+    K2.imageSmoothingEnabled = false;
+    return K2;
+  }
+  function scale2x(src) {
+    const w = src.width, h = src.height, s = src.getContext("2d").getImageData(0, 0, w, h), out = blank(w * 2, h * 2), K2 = out.getContext("2d"), d = K2.createImageData(w * 2, h * 2);
+    const a = new Uint32Array(s.data.buffer), b = new Uint32Array(d.data.buffer), W3 = w * 2;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, p = a[i], up2 = y ? a[i - w] : p, dn = y < h - 1 ? a[i + w] : p, lf = x ? a[i - 1] : p, rt = x < w - 1 ? a[i + 1] : p, o = y * 2 * W3 + x * 2;
+      let e0 = p, e1 = p, e2 = p, e3 = p;
+      if (up2 !== dn && lf !== rt) {
+        if (lf === up2) e0 = lf;
+        if (up2 === rt) e1 = rt;
+        if (lf === dn) e2 = lf;
+        if (dn === rt) e3 = rt;
+      }
+      b[o] = e0;
+      b[o + 1] = e1;
+      b[o + W3] = e2;
+      b[o + W3 + 1] = e3;
+    }
+    K2.putImageData(d, 0, 0);
+    return out;
+  }
+  var luma = (d, i) => d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
+  var tint = (d, i, k) => {
+    for (let j = 0; j < 3; j++) d[i + j] = k > 0 ? d[i + j] + (255 - d[i + j]) * k : d[i + j] * (1 + k);
+  };
+  function shadeSprite(c, rows) {
+    const w = c.width, h = c.height, K2 = c.getContext("2d"), img = K2.getImageData(0, 0, w, h), d = img.data, src = new Uint8ClampedArray(d);
+    const edge = (x, y) => {
+      if (y < 0 || y >= h) return true;
+      const i = (y * w + x) * 4;
+      return src[i + 3] < 128 || luma(src, i) < 48;
+    };
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (src[i + 3] < 128 || luma(src, i) < 48) continue;
+      for (let n = 1; n <= rows; n++) {
+        if (edge(x, y - n)) {
+          tint(d, i, 0.3 / n);
+          break;
+        }
+        if (edge(x, y + n)) {
+          tint(d, i, -0.26 / n);
+          break;
+        }
+      }
+    }
+    K2.putImageData(img, 0, 0);
+    return c;
+  }
+  function hiRoom(src, sunny2) {
+    const c = scale2x(src), w = c.width, h = c.height, K2 = c.getContext("2d"), img = K2.getImageData(0, 0, w, h), d = img.data, src2 = new Uint8ClampedArray(d);
+    const hi = sunny2 ? 0.16 : 0.13, lo = sunny2 ? -0.12 : -0.2, grain = sunny2 ? 0.012 : 0.035;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, me = luma(src2, i), up2 = y ? luma(src2, i - w * 4) : me, dn = y < h - 1 ? luma(src2, i + w * 4) : me;
+      if (me - up2 > 14) tint(d, i, hi);
+      else if (me - dn > 14) tint(d, i, lo);
+      else {
+        const n = (x * 73 + y * 151 + x * y % 13 * 37) % 17 - 8;
+        tint(d, i, n * grain / 8);
+      }
+    }
+    K2.putImageData(img, 0, 0);
+    return c;
+  }
+  var cache = {};
+  function sprite(key, w, h, draw, doubles = 1) {
+    if (cache[key]) return cache[key];
+    let c = blank(w, h);
+    draw(c.getContext("2d"));
+    for (let i = 0; i < doubles; i++) c = scale2x(c);
+    return cache[key] = shadeSprite(c, doubles * 2);
+  }
+
   // ../js/sprites-sunny.js
   var SUN_HEROES = ["ro", "lu", "cl", "so", "br", "sp"];
   var SUN_NAMES = { ro: "Princess Rosie", lu: "Fairy Lumi", cl: "Clover the Bunny", so: "Prince Sol", br: "Bruno the Bear", sp: "Sprout the Elf" };
@@ -744,6 +832,15 @@
     if (kind === "cheer") return frame % 2 ? { up: 1, bob: -4 } : { up: 1, bob: -1 };
     return frame % 2 ? { bob: 1 } : {};
   }
+  var OX = 7;
+  var OY = 19;
+  var BW = 34;
+  var BH = 52;
+  function drawChibi(K2, x, y, t, frame = 0, pose = {}, key = "") {
+    const oc = SUN_HEROES.includes(t) ? "#4a2a4a" : void 0, f = frame % 4;
+    const c = sprite("h|" + t + "|" + f + "|" + key + "|" + JSON.stringify(pose), BW, BH, (C3) => spr(C3, (rr) => chibi(rr, OX, OY, t, f, pose), oc));
+    K2.drawImage(c, x - OX, y - OY, BW, BH);
+  }
   function drawHero(K2, cx, top, t, kind, frame, flip) {
     const pose = poseOf(kind, frame);
     K2.save();
@@ -751,16 +848,12 @@
       K2.translate(cx * 2, 0);
       K2.scale(-1, 1);
     }
-    const gf = t === "gh" ? Math.floor(frame / (kind === "idle" ? 1 : 1)) : frame;
-    spr(K2, (rr) => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose), SUN_HEROES.includes(t) ? "#4a2a4a" : void 0);
+    drawChibi(K2, cx - 9, top + (pose.bob || 0), t, frame, pose);
     K2.restore();
   }
   function drawBatBig(K2, cx, y, f) {
-    K2.save();
-    K2.translate(cx - 16, y);
-    K2.scale(2, 2);
-    spr(K2, (rr) => bat(rr, 0, 0, f), "#0c0712", 2);
-    K2.restore();
+    const c = sprite("bat|" + f % 2, 22, 14, (C3) => spr(C3, (rr) => bat(rr, 3, 3, f % 2)), 2);
+    K2.drawImage(c, cx - 22, y - 6, 44, 28);
   }
   var MON = {
     worm(r, x, y, f) {
@@ -880,10 +973,14 @@
       r(x + 4, y, 12, 3, "#d8d8e8");
       r(x + 8, y + 2, 4, 1, "#d8d8e8");
       r(x + 5, y + 1, 3, 3, "#e8e8f4");
+      r(x + 9, y + 3, 2, 1, "#8a8aa0");
+      r(x + 9, y + 7, 2, 1, "#b0acc4");
       if (shades) {
-        r(x + 5, y + 5, 10, 3, "#14101c");
-        r(x + 4, y + 5, 1, 1, "#14101c");
-        r(x + 5, y + 5, 3, 1, "#4a4a6a");
+        r(x + 5, y + 4, 4, 3, "#14101c");
+        r(x + 11, y + 4, 4, 3, "#14101c");
+        r(x + 9, y + 4, 2, 1, "#c89a3a");
+        r(x + 5, y + 4, 2, 1, "#7a7aa8");
+        r(x + 11, y + 4, 2, 1, "#7a7aa8");
       } else {
         r(x + 6, y + 5, 3, 2, "#fff");
         r(x + 11, y + 5, 3, 2, "#fff");
@@ -892,7 +989,7 @@
         r(x + 6, y + 4, 3, 1, "#8a8aa0");
         r(x + 11, y + 4, 3, 1, "#8a8aa0");
       }
-      r(x + 8, y + 8, 4, 1, "#f4f0ff");
+      r(x + 8, y + 8, 4, 1, "#7a1430");
       r(x + 8, y + 9, 1, 1, "#fff");
       r(x + 11, y + 9, 1, 1, "#fff");
       r(x + 3, y + 22 + b, 5, 2, "#14101c");
@@ -903,15 +1000,15 @@
     if (type === "bat") return drawBatBig(K2, cx, y, f);
     const fn = MON[type] || SUN_MON[type];
     if (!fn) return;
-    const wide = type === "dracula" ? 20 : SUN_WIDE[type] || 16;
+    const wide = type === "dracula" ? 20 : SUN_WIDE[type] || 16, bw = wide + 12, bh = 52, ox = 6, oy = 16;
+    const g = f % 4, c = sprite("m|" + type + "|" + g + "|" + (opt.shades ? 1 : 0), bw, bh, (C3) => spr(C3, (rr) => fn(rr, ox, oy, g, opt.shades), SUN_MON[type] ? "#4a2a4a" : "#0c0712"), 2);
     K2.save();
     K2.translate(cx - wide, y);
     if (opt.flip) {
       K2.translate(wide * 2, 0);
       K2.scale(-1, 1);
     }
-    K2.scale(2, 2);
-    spr(K2, (rr) => fn(rr, 0, 0, f, opt.shades), SUN_MON[type] ? "#4a2a4a" : "#0c0712", 2);
+    K2.drawImage(c, -ox * 2, -oy * 2, bw * 2, bh * 2);
     K2.restore();
   }
 
@@ -2796,7 +2893,16 @@
       r(Math.min(ax, bx) + 2, Math.max(ay, by) + 8, Math.abs(bx - ax) - 4, 2, "rgba(255,255,255,0.0)");
     }
   }
+  var rooms = {};
   function buildRoom(level) {
+    const key = (level.sunny ? "s" : "d") + level.id;
+    if (!rooms[key]) {
+      Object.keys(rooms).forEach((k) => delete rooms[k]);
+      rooms[key] = hiRoom(paintRoom(level), level.sunny);
+    }
+    return rooms[key];
+  }
+  function paintRoom(level) {
     if (level.sunny) return buildSunny(level);
     const w = level.w, h = level.h || H, cv2 = makeCanvas(w, h), K2 = cv2.getContext("2d"), r = R(K2), th = TH2[level.theme || "hall"], pl = (id) => level.platforms.find((p) => p.id === id);
     const t = level.theme || "hall";
@@ -5045,14 +5151,14 @@
       const trail = /* @__PURE__ */ new Set([0]), dark = !sunny();
       let ghost2 = goal - cols + (rows > 1 ? 0 : cols), ghostFrom = ghost2, ghostT = 0, booed = false;
       const lairs = shuffle2(open.map((o, i) => i).filter((i) => i !== 0 && i !== goal && i !== key && !petals.has(i))).slice(0, 3);
-      const W0 = cols * C2 + 4, H0 = rows * C2 + 4, HI = 2;
+      const W0 = cols * C2 + 4, H0 = rows * C2 + 4, HI2 = 2;
       const cv2 = el2("canvas", "mazecv");
-      cv2.width = W0 * HI;
-      cv2.height = H0 * HI;
+      cv2.width = W0 * HI2;
+      cv2.height = H0 * HI2;
       cv2.setAttribute("aria-label", dark ? "Crypt maze. Walk to the door." : "Hedge maze. Walk to the flower.");
       if (dark) cv2.className += " crypt";
       let K2 = cv2.getContext("2d"), r = R(K2);
-      K2.setTransform(HI, 0, 0, HI, 0, 0);
+      K2.setTransform(HI2, 0, 0, HI2, 0, 0);
       const pad = el2("div", "mazepad");
       [["up", 0, "M12 5l8 13H4z"], ["left", 3, "M5 12l13-8v16z"], ["right", 1, "M19 12L6 20V4z"], ["down", 2, "M12 19L4 6h16z"]].forEach(([n, d, p]) => {
         const b = el2("button", "mz " + n, '<svg viewBox="0 0 24 24"><path d="' + p + '"/></svg>');
@@ -5190,7 +5296,7 @@
         c.width = cv2.width;
         c.height = cv2.height;
         K2 = c.getContext("2d");
-        K2.setTransform(HI, 0, 0, HI, 0, 0);
+        K2.setTransform(HI2, 0, 0, HI2, 0, 0);
         r = R(K2);
         fn();
         K2 = was;
@@ -6314,7 +6420,7 @@
   }
 
   // ../js/game.js
-  var rooms = () => sunny() ? SUNNY : LEVELS;
+  var rooms2 = () => sunny() ? SUNNY : LEVELS;
   var $3 = (id) => document.getElementById(id);
   var cv = $3("gameCv");
   var K = cv.getContext("2d");
@@ -6482,10 +6588,7 @@
     const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
     scale = Math.max(1, Math.min(bh / H, bw / W));
     VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
-    if (cv.width !== VW) {
-      cv.width = VW;
-      K.imageSmoothingEnabled = false;
-    }
+    if (cv.width !== VW * HI) hiCanvas(cv, VW, H);
     cv.style.width = Math.round(VW * scale) + "px";
     cv.style.height = Math.round(H * scale) + "px";
     if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
@@ -6496,7 +6599,7 @@
   function startLevel(id, callbacks) {
     setup();
     cb = callbacks || {};
-    const level = rooms().find((l) => l.id === id), ls = levelState(id), k = wk();
+    const level = rooms2().find((l) => l.id === id), ls = levelState(id), k = wk();
     bg = buildRoom(level);
     G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
     ls.ff = ls.ff || {};
@@ -7140,9 +7243,10 @@
   function render() {
     if (!G) return;
     const L = G.level, camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
-    K.setTransform(1, 0, 0, 1, 0, 0);
+    K.setTransform(HI, 0, 0, HI, 0, 0);
+    K.imageSmoothingEnabled = false;
     K.clearRect(0, 0, VW, H);
-    K.drawImage(bg, camX, camY, VW, H, 0, 0, VW, H);
+    K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
     K.save();
     K.translate(-camX, -camY);
     drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
@@ -7169,7 +7273,7 @@
       V.fillStyle = g;
       V.fillRect(0, 0, VW, H);
     }
-    K.drawImage(vig, 0, 0);
+    K.drawImage(vig, 0, 0, VW, H);
   }
 
   // ../js/icons.js
@@ -7202,7 +7306,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "26dcf6bbf7";
+  var VERSION = "361407f796";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7276,7 +7380,7 @@
 
   // ../js/main.js
   var $4 = (id) => document.getElementById(id);
-  var rooms2 = () => sunny() ? SUNNY : LEVELS;
+  var rooms3 = () => sunny() ? SUNNY : LEVELS;
   var heroes = () => sunny() ? SUN_HEROES : HEROES;
   var myHero = () => wk().hero || heroes()[0];
   function paintWorld() {
@@ -7343,7 +7447,7 @@
     });
   };
   function resumeCard(confirming) {
-    const world2 = sunny() ? "Sunny Kingdom" : "Dark Manor", k = wk(), room = rooms2().find((l) => l.id === (k.lvl || 1)) || rooms2()[0];
+    const world2 = sunny() ? "Sunny Kingdom" : "Dark Manor", k = wk(), room = rooms3().find((l) => l.id === (k.lvl || 1)) || rooms3()[0];
     $4("resume").dataset.step = confirming ? "confirm" : "ask";
     $4("resumeTitle").textContent = confirming ? "Start over?" : "Welcome back" + (kid().name ? ", " + kid().name : "") + "!";
     $4("resumeTxt").textContent = confirming ? "This clears the rooms and stars in the " + world2 + "." : "You were in the " + room.name + ". Keep playing, or start a new game?";
@@ -7427,17 +7531,11 @@
     show(kid().name ? nameNext === "settings" ? "settings" : "title" : "title");
   };
   function portrait(cv2, heroes2) {
-    const K2 = cv2.getContext("2d");
-    K2.clearRect(0, 0, cv2.width, cv2.height);
-    K2.imageSmoothingEnabled = false;
-    heroes2.forEach((t, i) => {
-      const x = 6 + i * 32;
-      spr(K2, (rr) => chibi(rr, x, 16, t, 0));
-    });
+    const K2 = hiCanvas(cv2, heroes2.length > 1 ? 66 : 30, 40);
+    heroes2.forEach((t, i) => drawChibi(K2, 6 + i * 32, 16, t));
   }
   function paintTitleIcons() {
     portrait($4("whoCv"), [myHero()]);
-    $4("heroIc").width = 66;
     portrait($4("heroIc"), sunny() ? ["lu", "so"] : ["wi", "co"]);
   }
   function buildWho() {
@@ -7448,8 +7546,6 @@
       b.className = "pcard" + (i === data.cur ? " on" : "");
       b.setAttribute("aria-label", "Player " + (i + 1));
       const c = document.createElement("canvas");
-      c.width = 30;
-      c.height = 40;
       portrait(c, [sunny() ? k.sunny && k.sunny.hero || "ro" : k.hero || "vp"]);
       const n = document.createElement("span");
       n.className = "num";
@@ -7580,10 +7676,11 @@
   }
   function drawTitle(f) {
     if (f === 0) paintTitleIcons();
-    hall = hall || buildRoom(rooms2()[0]);
+    hall = hall || buildRoom(rooms3()[0]);
+    if (tcv.width !== 512) hiCanvas(tcv, 256, 144);
     const r = R(tK);
     tK.imageSmoothingEnabled = false;
-    tK.drawImage(hall, 0, 0, 256, 144, 0, 0, 256, 144);
+    tK.drawImage(hall, 0, 0, 512, 288, 0, 0, 256, 144);
     if (sunny()) {
       drawHero(tK, 60, 82, "cl", "idle", f, false);
       drawHero(tK, 128, 82, myHero() === "cl" ? "so" : myHero(), "idle", f, false);
@@ -7599,7 +7696,7 @@
     drawHero(tK, 60, 82, "gh", "idle", f, false);
     drawHero(tK, 128, 82, myHero() === "gh" ? "co" : myHero(), "idle", f, false);
     drawHero(tK, 196, 82, "wa", "idle", f, true);
-    spr(tK, (rr) => bat(rr, 92, 56 + f % 2 * 2, f));
+    spr(tK, (rr) => bat(rr, 92, 68 + f % 2 * 2, f));
     fog(tK, f * 3, 0);
     const g = tK.createLinearGradient(0, 0, 0, 144);
     g.addColorStop(0, "rgba(8,4,16,0.0)");
@@ -7658,6 +7755,7 @@
     });
   }
   function drawSelect(f) {
+    if (scv.width !== 512) hiCanvas(scv, 256, 64);
     const C3 = sK, r = R(C3);
     C3.imageSmoothingEnabled = false;
     if (sunny()) {
@@ -7682,7 +7780,7 @@
       }
       r(x - 4, 52, 26, 6, sunny() ? "#ffffff" : "#3d3466");
       r(x - 4, 52, 26, 1, sunny() ? "#ffd25a" : "#6a5f99");
-      spr(C3, (rr) => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}), sunny() ? "#4a2a4a" : void 0);
+      drawChibi(C3, x, 24, t, f, f % 2 ? { bob: 0 } : {});
     });
     $4("heroName").textContent = HERO_NAMES[heroes()[picked]];
     [...$4("selBtns").children].forEach((b, i) => b.classList.toggle("on", i === picked));
@@ -7705,12 +7803,12 @@
   function play() {
     asked[askKey()] = true;
     lvlId = wk().lvl || 1;
-    if (!rooms2().find((l) => l.id === lvlId)) lvlId = 1;
+    if (!rooms3().find((l) => l.id === lvlId)) lvlId = 1;
     show("game");
     clearInterval(timer);
     startLevel(lvlId, { onComplete, onEnding, onHome: () => show("title") });
   }
-  var nextLevel = () => rooms2().find((l) => l.id === lvlId + 1);
+  var nextLevel = () => rooms3().find((l) => l.id === lvlId + 1);
   function onComplete(level) {
     const nx = nextLevel(), stars = levelState(level.id).stars || 1;
     $4("rating").innerHTML = [1, 2, 3].map((i) => '<span class="' + (i <= stars ? "on" : "") + '">' + ic("star") + "</span>").join("");
@@ -7813,8 +7911,7 @@
   };
   function onEnding(level) {
     const stars = levelState(level.id).stars || 1;
-    const cv2 = $4("endCv"), E2 = cv2.getContext("2d");
-    E2.imageSmoothingEnabled = false;
+    const cv2 = $4("endCv"), E2 = hiCanvas(cv2, 256, 144);
     $4("ending").hidden = false;
     $4("endText").classList.remove("show");
     $4("endHint").classList.remove("show");

@@ -1,6 +1,7 @@
 // Room builder: draws a level's static background once to an offscreen canvas, then dynamic glows per frame.
 import { R, W, H, arch, bricks, win, glow, sconceStatic, flame, cobweb, fog } from './render.js';
 import { buildSunny, sunnyMotion } from './rooms-sunny.js';
+import { hiRoom } from './hires.js';
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
@@ -160,7 +161,14 @@ function drawLink(r, K, L, lk, pl, th) {
   else if (lk.type === 'ride') { const mx = (ax + bx) / 2, my = (ay + by) / 2; r(Math.min(ax, bx), Math.round(my) - 1, Math.abs(bx - ax), 3, '#3a2a14'); }
   else if (lk.type === 'hop') { r(Math.min(ax, bx) + 2, Math.max(ay, by) + 8, Math.abs(bx - ax) - 4, 2, 'rgba(255,255,255,0.0)'); }
 }
+// The finished room is drawn at double size: copy it using coordinates times HI.
+const rooms = {};
 export function buildRoom(level) {
+  const key = (level.sunny ? 's' : 'd') + level.id;
+  if (!rooms[key]) { Object.keys(rooms).forEach(k => delete rooms[k]); rooms[key] = hiRoom(paintRoom(level), level.sunny); } // keep one, big rooms use memory
+  return rooms[key];
+}
+function paintRoom(level) {
   if (level.sunny) return buildSunny(level);
   const w = level.w, h = level.h || H, cv = makeCanvas(w, h), K = cv.getContext('2d'), r = R(K), th = TH[level.theme || 'hall'], pl = id => level.platforms.find(p => p.id === id);
   const t = level.theme || 'hall';

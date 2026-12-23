@@ -178,3 +178,7 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - Opening the game with progress saved asks whether to resume or start a new game. Starting over takes a second tap.
 - The maze moves smoothly, keeps an arrow tap made mid-step, and is drawn at double size.
 - Redrew the "sit" and "pin" pictures and gave the runner a face. Sunny voice is a touch higher and quicker.
+
+### Update: sharper graphics
+- Everything in the rooms is drawn at twice the resolution: smoother edges, a highlight and shadow on characters, lit edges and grain on the scenery.
+- Grandpa Dracula's sunglasses now look like sunglasses.

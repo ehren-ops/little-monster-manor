@@ -2,6 +2,7 @@
 import { R, W, H, glow, fog } from './render.js';
 import { drawHero, drawMon } from './sprites.js';
 import { buildRoom, drawDynamic } from './rooms.js';
+import { HI, hiCanvas } from './hires.js';
 import { Loop, input, fitCanvas, bindKeys, holdButton } from './engine.js';
 import { runPuzzle, getRunStats } from './puzzles/core.js';
 import { say, sfx, stopSay } from './audio.js';
@@ -91,7 +92,7 @@ function fit() {
   const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
   scale = Math.max(1, Math.min(bh / H, bw / W));
   VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
-  if (cv.width !== VW) { cv.width = VW; K.imageSmoothingEnabled = false; }
+  if (cv.width !== VW * HI) hiCanvas(cv, VW, H);
   cv.style.width = Math.round(VW * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
   if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
 }
@@ -428,8 +429,8 @@ function drawHud() {
 function render() {
   if (!G) return;
   const L = G.level, camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
-  K.setTransform(1, 0, 0, 1, 0, 0); K.clearRect(0, 0, VW, H);
-  K.drawImage(bg, camX, camY, VW, H, 0, 0, VW, H);
+  K.setTransform(HI, 0, 0, HI, 0, 0); K.imageSmoothingEnabled = false; K.clearRect(0, 0, VW, H);
+  K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);
   drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
   G.fx = drawReactions(K, G.fx, L.sunny);
@@ -448,5 +449,5 @@ function shade() {
     vig = document.createElement('canvas'); vig.width = VW; vig.height = H; const V = vig.getContext('2d'), g = V.createRadialGradient(VW / 2, H * 0.6, H * 0.45, VW / 2, H * 0.6, Math.max(VW, H) * 0.72);
     g.addColorStop(0, 'rgba(6,3,14,0)'); g.addColorStop(1, 'rgba(6,3,14,0.55)'); V.fillStyle = g; V.fillRect(0, 0, VW, H);
   }
-  K.drawImage(vig, 0, 0);
+  K.drawImage(vig, 0, 0, VW, H);
 }

@@ -20,6 +20,7 @@ const FILES = [
   "./js/auth.js",
   "./js/engine.js",
   "./js/game.js",
+  "./js/hires.js",
   "./js/icons.js",
   "./js/levels-sunny.js",
   "./js/levels.js",

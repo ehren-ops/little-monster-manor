@@ -1,5 +1,6 @@
 // Heroes and monsters, ported from reference/mockup.js (chibi, ghost, bat).
 import { R, spr } from './render.js';
+import { sprite } from './hires.js';
 import { sunChibi, SUN_HEROES, SUN_NAMES, SUN_MON, SUN_WIDE } from './sprites-sunny.js';
 export { SUN_HEROES };
 
@@ -73,19 +74,23 @@ export function poseOf(kind, frame) {
   return frame % 2 ? { bob: 1 } : {};
 }
 // Hero with outline. cx = center x, top = y of head top. flip faces left.
+const OX = 7, OY = 19, BW = 34, BH = 52; // room around the sprite for hats, capes and raised arms
+export function drawChibi(K, x, y, t, frame = 0, pose = {}, key = '') {
+  const oc = SUN_HEROES.includes(t) ? '#4a2a4a' : undefined, f = frame % 4;
+  const c = sprite('h|' + t + '|' + f + '|' + key + '|' + JSON.stringify(pose), BW, BH, C => spr(C, rr => chibi(rr, OX, OY, t, f, pose), oc));
+  K.drawImage(c, x - OX, y - OY, BW, BH);
+}
 export function drawHero(K, cx, top, t, kind, frame, flip) {
   const pose = poseOf(kind, frame);
   K.save();
   if (flip) { K.translate(cx * 2, 0); K.scale(-1, 1); }
-  const gf = t === 'gh' ? Math.floor(frame / (kind === 'idle' ? 1 : 1)) : frame;
-  spr(K, rr => chibi(rr, cx - 9, top + (pose.bob || 0), t, gf, pose), SUN_HEROES.includes(t) ? '#4a2a4a' : undefined);
+  drawChibi(K, cx - 9, top + (pose.bob || 0), t, frame, pose);
   K.restore();
 }
 // Big friendly bat monster (2x). wave = faster flap.
 export function drawBatBig(K, cx, y, f) {
-  K.save(); K.translate(cx - 16, y); K.scale(2, 2);
-  spr(K, rr => bat(rr, 0, 0, f), '#0c0712', 2);
-  K.restore();
+  const c = sprite('bat|' + (f % 2), 22, 14, C => spr(C, rr => bat(rr, 3, 3, f % 2)), 2);
+  K.drawImage(c, cx - 22, y - 6, 44, 28);
 }
 
 // More castle monsters. Each is a 16 wide sprite drawn at 2x with an outline. f = animation frame.
@@ -127,16 +132,18 @@ const MON = {
     const b = f % 2;
     r(x + 1, y + 9, 18, 13, '#2a1638'); r(x + 0, y + 14, 2, 8, '#2a1638'); r(x + 18, y + 14, 2, 8, '#2a1638'); r(x + 3, y + 9, 14, 13, '#5a1430'); r(x + 7, y + 9, 6, 3, '#f4f0ff'); r(x + 9, y + 13, 2, 2, '#c89a3a');
     r(x + 5, y + 1, 10, 9, '#d8d4e4'); r(x + 13, y + 2, 2, 7, '#b0acc4'); r(x + 4, y, 12, 3, '#d8d8e8'); r(x + 8, y + 2, 4, 1, '#d8d8e8'); r(x + 5, y + 1, 3, 3, '#e8e8f4');
-    if (shades) { r(x + 5, y + 5, 10, 3, '#14101c'); r(x + 4, y + 5, 1, 1, '#14101c'); r(x + 5, y + 5, 3, 1, '#4a4a6a'); } else { r(x + 6, y + 5, 3, 2, '#fff'); r(x + 11, y + 5, 3, 2, '#fff'); r(x + 7, y + 5, 1, 2, '#c8213a'); r(x + 12, y + 5, 1, 2, '#c8213a'); r(x + 6, y + 4, 3, 1, '#8a8aa0'); r(x + 11, y + 4, 3, 1, '#8a8aa0'); }
-    r(x + 8, y + 8, 4, 1, '#f4f0ff'); r(x + 8, y + 9, 1, 1, '#fff'); r(x + 11, y + 9, 1, 1, '#fff'); r(x + 3, y + 22 + b, 5, 2, '#14101c'); r(x + 12, y + 22 + b, 5, 2, '#14101c');
+    r(x + 9, y + 3, 2, 1, '#8a8aa0'); r(x + 9, y + 7, 2, 1, '#b0acc4'); // widow's peak and nose
+    if (shades) { r(x + 5, y + 4, 4, 3, '#14101c'); r(x + 11, y + 4, 4, 3, '#14101c'); r(x + 9, y + 4, 2, 1, '#c89a3a'); r(x + 5, y + 4, 2, 1, '#7a7aa8'); r(x + 11, y + 4, 2, 1, '#7a7aa8'); } else { r(x + 6, y + 5, 3, 2, '#fff'); r(x + 11, y + 5, 3, 2, '#fff'); r(x + 7, y + 5, 1, 2, '#c8213a'); r(x + 12, y + 5, 1, 2, '#c8213a'); r(x + 6, y + 4, 3, 1, '#8a8aa0'); r(x + 11, y + 4, 3, 1, '#8a8aa0'); }
+    r(x + 8, y + 8, 4, 1, '#7a1430'); r(x + 8, y + 9, 1, 1, '#fff'); r(x + 11, y + 9, 1, 1, '#fff'); r(x + 3, y + 22 + b, 5, 2, '#14101c'); r(x + 12, y + 22 + b, 5, 2, '#14101c');
   }
 };
 export function drawMon(K, type, cx, y, f, opt = {}) {
   if (type === 'bat') return drawBatBig(K, cx, y, f);
   const fn = MON[type] || SUN_MON[type]; if (!fn) return;
-  const wide = type === 'dracula' ? 20 : SUN_WIDE[type] || 16;
-  K.save(); K.translate(cx - wide, y); if (opt.flip) { K.translate(wide * 2, 0); K.scale(-1, 1); } K.scale(2, 2);
-  spr(K, rr => fn(rr, 0, 0, f, opt.shades), SUN_MON[type] ? '#4a2a4a' : '#0c0712', 2);
+  const wide = type === 'dracula' ? 20 : SUN_WIDE[type] || 16, bw = wide + 12, bh = 52, ox = 6, oy = 16;
+  const g = f % 4, c = sprite('m|' + type + '|' + g + '|' + (opt.shades ? 1 : 0), bw, bh, C => spr(C, rr => fn(rr, ox, oy, g, opt.shades), SUN_MON[type] ? '#4a2a4a' : '#0c0712'), 2);
+  K.save(); K.translate(cx - wide, y); if (opt.flip) { K.translate(wide * 2, 0); K.scale(-1, 1); }
+  K.drawImage(c, -ox * 2, -oy * 2, bw * 2, bh * 2);
   K.restore();
 }
 export { R };

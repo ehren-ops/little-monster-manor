@@ -1,10 +1,11 @@
 // Boot, screen router and the title and hero-select screens.
 import { R, W, bricks, glow, cobweb, fog, spr } from './render.js';
-import { chibi, bat, HEROES, SUN_HEROES, HERO_NAMES, drawHero, drawMon } from './sprites.js';
+import { bat, drawChibi, HEROES, SUN_HEROES, HERO_NAMES, drawHero, drawMon } from './sprites.js';
 import { critters } from './rooms-sunny.js';
 import { SUNNY } from './levels-sunny.js';
 import { sunny, wk } from './world.js';
 import { buildRoom } from './rooms.js';
+import { hiCanvas } from './hires.js';
 import { LEVELS } from './levels.js';
 import { fitCanvas } from './engine.js';
 import { startLevel, stopLevel, stats, debugState } from './game.js';
@@ -94,12 +95,12 @@ $('nameBack').onclick = () => { sfx.pop(); $('nameIn').blur(); show(kid().name ?
 
 /* ---------- small hero portraits ---------- */
 function portrait(cv, heroes) {
-  const K = cv.getContext('2d'); K.clearRect(0, 0, cv.width, cv.height); K.imageSmoothingEnabled = false;
-  heroes.forEach((t, i) => { const x = 6 + i * 32; spr(K, rr => chibi(rr, x, 16, t, 0)); });
+  const K = hiCanvas(cv, heroes.length > 1 ? 66 : 30, 40);
+  heroes.forEach((t, i) => drawChibi(K, 6 + i * 32, 16, t));
 }
 function paintTitleIcons() {
   portrait($('whoCv'), [myHero()]);
-  $('heroIc').width = 66; portrait($('heroIc'), sunny() ? ['lu', 'so'] : ['wi', 'co']);
+  portrait($('heroIc'), sunny() ? ['lu', 'so'] : ['wi', 'co']);
 }
 
 /* ---------- who is playing (two child profiles) ---------- */
@@ -107,7 +108,7 @@ function buildWho() {
   const box = $('whoCards'); box.innerHTML = '';
   data.kids.forEach((k, i) => {
     const b = document.createElement('button'); b.className = 'pcard' + (i === data.cur ? ' on' : ''); b.setAttribute('aria-label', 'Player ' + (i + 1));
-    const c = document.createElement('canvas'); c.width = 30; c.height = 40; portrait(c, [sunny() ? (k.sunny && k.sunny.hero) || 'ro' : k.hero || 'vp']);
+    const c = document.createElement('canvas'); portrait(c, [sunny() ? (k.sunny && k.sunny.hero) || 'ro' : k.hero || 'vp']);
     const n = document.createElement('span'); n.className = 'num'; n.textContent = k.name || String(i + 1);
     b.append(c, n);
     b.onclick = () => { sfx.pop(); switchKid(i); sparkleS.seen = kid().seen; paintTitleIcons(); show(wk().hero ? 'title' : 'select'); };
@@ -164,8 +165,9 @@ function fitTitle() { fitCanvas(tcv, $('titleWell')); }
 function drawTitle(f) {
   if (f === 0) paintTitleIcons();
   hall = hall || buildRoom(rooms()[0]);
+  if (tcv.width !== 512) hiCanvas(tcv, 256, 144);
   const r = R(tK); tK.imageSmoothingEnabled = false;
-  tK.drawImage(hall, 0, 0, 256, 144, 0, 0, 256, 144);
+  tK.drawImage(hall, 0, 0, 512, 288, 0, 0, 256, 144);
   if (sunny()) {
     drawHero(tK, 60, 82, 'cl', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'cl' ? 'so' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, myHero() === 'br' ? 'sp' : 'br', 'idle', f, true);
     // two friends come to greet you: beside the heroes on wide screens, above them on squarer ones
@@ -175,7 +177,7 @@ function drawTitle(f) {
   }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
   drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'gh' ? 'co' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);
-  spr(tK, rr => bat(rr, 92, 56 + (f % 2) * 2, f));
+  spr(tK, rr => bat(rr, 92, 68 + (f % 2) * 2, f));
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
 }
@@ -205,13 +207,14 @@ function buildSelBtns() {
   });
 }
 function drawSelect(f) {
+  if (scv.width !== 512) hiCanvas(scv, 256, 64);
   const C = sK, r = R(C); C.imageSmoothingEnabled = false;
   if (sunny()) { r(0, 0, 256, 64, '#fff1b8'); for (let x = 6; x < 256; x += 24) r(x, 0, 10, 56, '#ffe89a'); r(0, 56, 256, 8, '#ff9ac0'); }
   else { r(0, 0, 256, 64, '#16122a'); bricks(r, 256, 56, '#241e3e', '#2e2750', '#1c1834', '#302a54'); r(0, 56, 256, 8, '#120f22'); }
   heroes().forEach((t, i) => {
     const x = 14 + i * 41;
     if (i === picked) { C.fillStyle = sunny() ? 'rgba(255,255,255,0.75)' : 'rgba(255,220,150,0.13)'; C.beginPath(); C.moveTo(x + 4, 0); C.lineTo(x + 14, 0); C.lineTo(x + 24, 56); C.lineTo(x - 6, 56); C.fill(); }
-    r(x - 4, 52, 26, 6, sunny() ? '#ffffff' : '#3d3466'); r(x - 4, 52, 26, 1, sunny() ? '#ffd25a' : '#6a5f99'); spr(C, rr => chibi(rr, x, 24, t, f, f % 2 ? { bob: 0 } : {}), sunny() ? '#4a2a4a' : undefined);
+    r(x - 4, 52, 26, 6, sunny() ? '#ffffff' : '#3d3466'); r(x - 4, 52, 26, 1, sunny() ? '#ffd25a' : '#6a5f99'); drawChibi(C, x, 24, t, f, f % 2 ? { bob: 0 } : {});
   });
   $('heroName').textContent = HERO_NAMES[heroes()[picked]];
   [...$('selBtns').children].forEach((b, i) => b.classList.toggle('on', i === picked));
@@ -283,7 +286,7 @@ $('endCv').addEventListener('click', endTap);
 const hopOf = key => { const s = endHops[key]; if (s == null) return 0; const d = endT - s; return d > 28 ? 0 : -Math.round(Math.abs(Math.sin(d / 28 * Math.PI * 2)) * 9); };
 function onEnding(level) {
   const stars = levelState(level.id).stars || 1;
-  const cv = $('endCv'), E = cv.getContext('2d'); E.imageSmoothingEnabled = false;
+  const cv = $('endCv'), E = hiCanvas(cv, 256, 144);
   $('ending').hidden = false; $('endText').classList.remove('show'); $('endHint').classList.remove('show'); $('endBubble').classList.remove('show'); Object.keys(endHops).forEach(k => delete endHops[k]);
   const found = Object.keys(wk().eggs || {}).length, all = found >= 7, nm = kid().name || 'little one', S = sunny();
   if (all) wk().golden = true; save();
