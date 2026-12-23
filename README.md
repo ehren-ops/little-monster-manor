@@ -182,3 +182,7 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 ### Update: sharper graphics
 - Everything in the rooms is drawn at twice the resolution: smoother edges, a highlight and shadow on characters, lit edges and grain on the scenery.
 - Grandpa Dracula's sunglasses now look like sunglasses.
+
+### Update: starting over
+- The ending has a New game button, and a finished game offers a fresh start on the home screen and from the Play button.
+- The sound game no longer prints the word under each picture.

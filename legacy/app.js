@@ -4626,7 +4626,7 @@
             others.push(x);
           }
         });
-        opts = shuffle([w, ...others]).map((x) => ({ html: P(x.pic) + '<span class="cap">' + x.word + "</span>", label: x.word, ok: x === w }));
+        opts = shuffle([w, ...others]).map((x) => ({ html: P(x.pic), label: x.word, ok: x === w }));
         big = t;
         phrase = SND[t] + " at the end, " + w.word;
         prompt = "Which one ends with this sound?";
@@ -4643,7 +4643,7 @@
             others.push(p);
           }
         });
-        opts = shuffle([item, ...others]).map((p) => ({ html: P(p[1]) + '<span class="cap">' + p[2] + "</span>", label: p[2], ok: p === item }));
+        opts = shuffle([item, ...others]).map((p) => ({ html: P(p[1]), label: p[2], ok: p === item }));
         big = t;
         phrase = SND[t] + ", " + item[2];
         prompt = "Which one starts with this sound?";
@@ -7306,7 +7306,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "361407f796";
+  var VERSION = "2a60c671df";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7446,25 +7446,39 @@
       return l.done || l.monster || Object.keys(l.hs || {}).length;
     });
   };
+  var lastRoom = () => rooms3()[rooms3().length - 1];
+  var finished = () => {
+    const l = (wk().levels || {})[lastRoom().id];
+    return !!(l && l.done);
+  };
   function resumeCard(confirming) {
-    const world2 = sunny() ? "Sunny Kingdom" : "Dark Manor", k = wk(), room = rooms3().find((l) => l.id === (k.lvl || 1)) || rooms3()[0];
+    const world2 = sunny() ? "Sunny Kingdom" : "Dark Manor", k = wk(), room = rooms3().find((l) => l.id === (k.lvl || 1)) || rooms3()[0], end = finished(), nm = kid().name ? ", " + kid().name : "";
     $4("resume").dataset.step = confirming ? "confirm" : "ask";
-    $4("resumeTitle").textContent = confirming ? "Start over?" : "Welcome back" + (kid().name ? ", " + kid().name : "") + "!";
-    $4("resumeTxt").textContent = confirming ? "This clears the rooms and stars in the " + world2 + "." : "You were in the " + room.name + ". Keep playing, or start a new game?";
+    $4("resumeTitle").textContent = confirming ? "Start over?" : end ? "You finished the game" + nm + "!" : "Welcome back" + nm + "!";
+    $4("resumeTxt").textContent = confirming ? "This clears the rooms and stars in the " + world2 + "." : end ? "Start a new game from the first room, or play the last room again?" : "You were in the " + room.name + ". Keep playing, or start a new game?";
     $4("resumeNew").querySelector(".lbl").textContent = confirming ? "Start over" : "New game";
-    $4("resumeGo").querySelector(".lbl").textContent = confirming ? "Keep my game" : "Resume";
+    $4("resumeGo").querySelector(".lbl").textContent = confirming ? "Keep my game" : end ? "Last room" : "Resume";
   }
-  function offerResume() {
-    if (asked[askKey()] || !inProgress()) return;
+  function openResume(confirming) {
     asked[askKey()] = true;
-    resumeCard(false);
+    resumeCard(confirming);
     $4("resume").hidden = false;
     say($4("resumeTitle").textContent + " " + $4("resumeTxt").textContent, { rate: 0.85 });
   }
+  function offerResume() {
+    if (!asked[askKey()] && inProgress()) openResume(false);
+  }
   $4("resumeGo").onclick = () => {
     sfx.pop();
+    stopSay();
     $4("resume").hidden = true;
-    $4("playBtn").onclick();
+    if (finished()) {
+      if ($4("resume").dataset.step === "confirm") return;
+      resetLevel(lastRoom().id);
+      wk().lvl = lastRoom().id;
+      save();
+    }
+    startPlay();
   };
   $4("resumeLater").onclick = () => {
     sfx.pop();
@@ -7474,10 +7488,12 @@
   $4("resumeNew").onclick = () => {
     sfx.pop();
     if ($4("resume").dataset.step !== "confirm") {
-      resumeCard(true);
-      say($4("resumeTxt").textContent, { rate: 0.85 });
+      openResume(true);
       return;
     }
+    newGame();
+  };
+  function newGame() {
     const k = wk();
     k.levels = {};
     k.eggs = {};
@@ -7487,8 +7503,8 @@
     k.golden = false;
     save();
     $4("resume").hidden = true;
-    $4("playBtn").onclick();
-  };
+    startPlay();
+  }
   var nameNext = "title";
   function openName(next) {
     nameNext = next;
@@ -7717,12 +7733,16 @@
     }
   }
   importName();
-  $4("playBtn").onclick = () => {
-    sfx.pop();
+  function startPlay() {
     importName();
     if (!wk().hero) show("select");
     else if (!kid().name) openName("play");
     else play();
+  }
+  $4("playBtn").onclick = () => {
+    sfx.pop();
+    if (finished()) openResume(false);
+    else startPlay();
   };
   $4("heroBtn").onclick = () => {
     sfx.pop();
@@ -7920,6 +7940,7 @@
     const found = Object.keys(wk().eggs || {}).length, all = found >= 7, nm = kid().name || "little one", S2 = sunny();
     if (all) wk().golden = true;
     save();
+    delete asked[askKey()];
     $4("endTitle").textContent = S2 ? all ? "The Rainbow Ride!" : "The Flower Festival!" : all ? "The Secret Ending!" : "The sun is up!";
     $4("endSub").textContent = S2 ? all ? "You found every secret, " + nm + "! Starlight takes you on a rainbow ride over the whole kingdom." : "The princess wears her crown and everyone celebrates. Thank you, " + nm + "! (Secrets found: " + found + " of 7. Find them all for a rainbow ride.)" : all ? "You found every secret, " + nm + "! Grandpa Dracula gives you the Golden Sunglasses and names you Guardian of the Manor." : "Thank you for playing, " + nm + "! Grandpa Dracula has his sunglasses. (Secrets found: " + found + " of 7. Can you find them all?)";
     say(S2 ? all ? "You found every secret, " + nm + "! Starlight takes you on a rainbow ride!" : "Happy Flower Festival! The princess has her crown. Thank you, " + nm + "!" : all ? "You found every secret, " + nm + "! You are the Guardian of the Manor!" : "The sun is up! Thank you for playing, " + nm + ". Grandpa Dracula has his sunglasses!", { rate: 0.8 });
@@ -8019,8 +8040,9 @@
       cancelAnimationFrame(endRaf);
       endOn = false;
       $4("ending").hidden = true;
-      resetLevel(lvlId);
-      play();
+      asked[askKey()] = true;
+      show("title");
+      openResume(true);
     };
   }
   $4("doneTitle").onclick = () => {

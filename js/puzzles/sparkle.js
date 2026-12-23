@@ -96,14 +96,14 @@ stars:{w:'reading',make(L,tok){
     const t=w.t[w.t.length-1];
     const seen=new Set([snd(t)]),others=[];
     shuffle(pool).forEach(x=>{const e=snd(x.t[x.t.length-1]);if(others.length<nOpt-1&&!seen.has(e)&&x.pic!==w.pic){seen.add(e);others.push(x);}});
-    opts=shuffle([w,...others]).map(x=>({html:P(x.pic)+'<span class="cap">'+x.word+'</span>',label:x.word,ok:x===w}));
+    opts=shuffle([w,...others]).map(x=>({html:P(x.pic),label:x.word,ok:x===w}));
     big=t;phrase=SND[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SND[t]+'?';
   }else{
     const letters=LET[L].filter(l=>pics().some(p=>p[0]===l));const t=fresh(letters,x=>x,'stars-l');cur.last=t;
     item=fresh(pics().filter(p=>p[0]===t),p=>p[1],'stars-p');
     const seen=new Set([snd(t)]),others=[];
     shuffle(pics().filter(p=>letters.includes(p[0]))).forEach(p=>{if(others.length<nOpt-1&&!seen.has(snd(p[0]))){seen.add(snd(p[0]));others.push(p);}});
-    opts=shuffle([item,...others]).map(p=>({html:P(p[1])+'<span class="cap">'+p[2]+'</span>',label:p[2],ok:p===item}));
+    opts=shuffle([item,...others]).map(p=>({html:P(p[1]),label:p[2],ok:p===item}));
     big=t;phrase=SND[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SND[t]+'?';
   }
   const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SND[big],{rate:.7});};

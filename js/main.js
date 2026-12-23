@@ -54,27 +54,38 @@ function show(name) {
 const asked = {}; // once per player and world each time the game is opened
 const askKey = () => data.cur + ':' + (sunny() ? 'sunny' : 'dark');
 const inProgress = () => { const k = wk(); return (k.lvl || 1) > 1 || Object.keys(k.levels || {}).some(id => { const l = k.levels[id]; return l.done || l.monster || Object.keys(l.hs || {}).length; }); };
+// Finished means the last room is done: then the choice is a fresh start, or that room once more.
+const lastRoom = () => rooms()[rooms().length - 1];
+const finished = () => { const l = (wk().levels || {})[lastRoom().id]; return !!(l && l.done); };
 function resumeCard(confirming) {
-  const world = sunny() ? 'Sunny Kingdom' : 'Dark Manor', k = wk(), room = rooms().find(l => l.id === (k.lvl || 1)) || rooms()[0];
+  const world = sunny() ? 'Sunny Kingdom' : 'Dark Manor', k = wk(), room = rooms().find(l => l.id === (k.lvl || 1)) || rooms()[0], end = finished(), nm = kid().name ? ', ' + kid().name : '';
   $('resume').dataset.step = confirming ? 'confirm' : 'ask';
-  $('resumeTitle').textContent = confirming ? 'Start over?' : 'Welcome back' + (kid().name ? ', ' + kid().name : '') + '!';
-  $('resumeTxt').textContent = confirming ? 'This clears the rooms and stars in the ' + world + '.' : 'You were in the ' + room.name + '. Keep playing, or start a new game?';
+  $('resumeTitle').textContent = confirming ? 'Start over?' : end ? 'You finished the game' + nm + '!' : 'Welcome back' + nm + '!';
+  $('resumeTxt').textContent = confirming ? 'This clears the rooms and stars in the ' + world + '.' : end ? 'Start a new game from the first room, or play the last room again?' : 'You were in the ' + room.name + '. Keep playing, or start a new game?';
   $('resumeNew').querySelector('.lbl').textContent = confirming ? 'Start over' : 'New game';
-  $('resumeGo').querySelector('.lbl').textContent = confirming ? 'Keep my game' : 'Resume';
+  $('resumeGo').querySelector('.lbl').textContent = confirming ? 'Keep my game' : end ? 'Last room' : 'Resume';
 }
-function offerResume() {
-  if (asked[askKey()] || !inProgress()) return;
-  asked[askKey()] = true; resumeCard(false); $('resume').hidden = false;
+function openResume(confirming) {
+  asked[askKey()] = true; resumeCard(confirming); $('resume').hidden = false;
   say($('resumeTitle').textContent + ' ' + $('resumeTxt').textContent, { rate: 0.85 });
 }
-$('resumeGo').onclick = () => { sfx.pop(); $('resume').hidden = true; $('playBtn').onclick(); };
+function offerResume() { if (!asked[askKey()] && inProgress()) openResume(false); }
+$('resumeGo').onclick = () => {
+  sfx.pop(); stopSay(); $('resume').hidden = true;
+  if (finished()) { if ($('resume').dataset.step === 'confirm') return; resetLevel(lastRoom().id); wk().lvl = lastRoom().id; save(); }
+  startPlay();
+};
 $('resumeLater').onclick = () => { sfx.pop(); stopSay(); $('resume').hidden = true; };
 $('resumeNew').onclick = () => {
   sfx.pop();
-  if ($('resume').dataset.step !== 'confirm') { resumeCard(true); say($('resumeTxt').textContent, { rate: 0.85 }); return; } // a second tap, so it is never an accident
-  const k = wk(); k.levels = {}; k.eggs = {}; k.lvl = 1; k.x = null; k.p = null; k.golden = false; save();
-  $('resume').hidden = true; $('playBtn').onclick();
+  if ($('resume').dataset.step !== 'confirm') { openResume(true); return; } // a second tap, so it is never an accident
+  newGame();
 };
+// Every room, star and secret in this world goes back to the beginning. Name, hero and difficulty stay.
+function newGame() {
+  const k = wk(); k.levels = {}; k.eggs = {}; k.lvl = 1; k.x = null; k.p = null; k.golden = false; save();
+  $('resume').hidden = true; startPlay();
+}
 
 /* ---------- name entry ---------- */
 let nameNext = 'title';
@@ -187,7 +198,8 @@ function importName() {
   try { const o = JSON.parse(localStorage.getItem('sparkle-candy-kingdom-v4') || '{}'); const n = String(o.name || '').trim().slice(0, 12); if (n) { kid().name = n.charAt(0).toUpperCase() + n.slice(1); save(); } } catch (e) { /* none */ }
 }
 importName();
-$('playBtn').onclick = () => { sfx.pop(); importName(); if (!wk().hero) show('select'); else if (!kid().name) openName('play'); else play(); };
+function startPlay() { importName(); if (!wk().hero) show('select'); else if (!kid().name) openName('play'); else play(); }
+$('playBtn').onclick = () => { sfx.pop(); if (finished()) openResume(false); else startPlay(); };
 $('heroBtn').onclick = () => { sfx.pop(); show('select'); };
 
 /* ---------- hero select ---------- */
@@ -290,6 +302,7 @@ function onEnding(level) {
   $('ending').hidden = false; $('endText').classList.remove('show'); $('endHint').classList.remove('show'); $('endBubble').classList.remove('show'); Object.keys(endHops).forEach(k => delete endHops[k]);
   const found = Object.keys(wk().eggs || {}).length, all = found >= 7, nm = kid().name || 'little one', S = sunny();
   if (all) wk().golden = true; save();
+  delete asked[askKey()]; // the home screen offers a fresh start again
   $('endTitle').textContent = S ? (all ? 'The Rainbow Ride!' : 'The Flower Festival!') : all ? 'The Secret Ending!' : 'The sun is up!';
   $('endSub').textContent = S
     ? (all ? 'You found every secret, ' + nm + '! Starlight takes you on a rainbow ride over the whole kingdom.' : 'The princess wears her crown and everyone celebrates. Thank you, ' + nm + '! (Secrets found: ' + found + ' of 7. Find them all for a rainbow ride.)')
@@ -331,7 +344,7 @@ function onEnding(level) {
   };
   draw();
   $('endHome').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); endOn = false; $('ending').hidden = true; show('title'); };
-  $('endAgain').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); endOn = false; $('ending').hidden = true; resetLevel(lvlId); play(); };
+  $('endAgain').onclick = () => { sfx.pop(); cancelAnimationFrame(endRaf); endOn = false; $('ending').hidden = true; asked[askKey()] = true; show('title'); openResume(true); };
 }
 $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title'); };
 
