@@ -7,6 +7,7 @@ import { Loop, input, fitCanvas, bindKeys, holdButton } from './engine.js';
 import { runPuzzle, getRunStats } from './puzzles/core.js';
 import { say, sfx, stopSay } from './audio.js';
 import { kid, levelState, pieces, save } from './save.js';
+import { drawItem, drawPart } from './pieces.js';
 import { LEVELS } from './levels.js';
 import { SUNNY } from './levels-sunny.js';
 import { sunny, wk } from './world.js';
@@ -17,6 +18,7 @@ const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
 const SPEED = 1.35, HERO_TOP = 82, REACH = 22, FEET = 110;
 const slots = () => G.level.hotspots.length;
+const itemKey = () => (G.level.sunny ? 's' : 'd') + G.level.id;
 let VW = W, G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
 
 function setup() {
@@ -277,7 +279,8 @@ async function trigger(g) {
   const egg = g.kind === 'egg';
   G.busy = true; loop.paused = true; G.goal = null; G.steps = []; input.left = input.right = false;
   $('toast').hidden = true;
-  const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen });
+  const prize = g.kind === 'hs' ? { key: itemKey(), got: pieces(L.id), item: L.item } : null; // the guard's game is a pass, not a piece
+  const res = await runPuzzle({ game, diff: kid().diff, seen: kid().seen, prize });
   G.busy = false; loop.paused = false; loop.last = 0;
   if (!G || G.ended) return;
   if (res === 'done' && g.kind === 'egg') { foundEgg(); return; }
@@ -415,15 +418,14 @@ function drawHeroLayer() {
   drawHero(K, Math.round(G.x + ex), Math.round(top + ey), hero, kind, fr, G.dir < 0);
 }
 function drawHud() {
-  const r = R(K); const hw = 16 + slots() * 9, light = G.level.sunny; r(4, 4, hw, 14, light ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 17, hw, 1, '#c89a3a');
-  r(7, 9, 4, 4, '#c89a3a'); r(11, 10, 5, 2, '#c89a3a'); r(14, 12, 1, 2, '#c89a3a');
-  for (let i = 0; i < slots(); i++) { const sx = 19 + i * 9, on = i < G.hud, c = on ? (light ? '#f0a400' : '#ffd25a') : light ? '#e8c8da' : '#3a3054'; r(sx + 1, 7, 4, 1, c); r(sx, 8, 6, 4, c); r(sx + 1, 12, 4, 1, c); if (on) r(sx + 1, 8, 1, 1, '#fff3b0'); }
+  const r = R(K); const hw = 34, light = G.level.sunny; r(4, 4, hw, 34, light ? 'rgba(255,255,255,0.88)' : 'rgba(8,4,16,0.7)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 37, hw, 1, '#c89a3a');
+  drawItem(K, itemKey(), G.hud, 6, 6, 30, light ? '#e6cfe0' : '#4a3d6e');
   if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
-  if (G.ff.length) { const fx = 4, n = Object.keys(G.ls.ff).length; r(fx, 20, 39, 11, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n && !G.level.sunny) glow(K, fx + 6 + i * 7, 25, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 24, 3, 3, i < n ? (G.level.sunny ? WINGS[i] : '#f4ffb0') : G.level.sunny ? '#e8c8da' : '#3a3054'); } }
+  if (G.ff.length) { const fx = 4, n = Object.keys(G.ls.ff).length; r(fx, 40, 39, 11, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); for (let i = 0; i < 5; i++) { if (i < n && !G.level.sunny) glow(K, fx + 6 + i * 7, 45, 4, 'rgba(220,255,120,0.45)'); r(fx + 5 + i * 7, 44, 3, 3, i < n ? (G.level.sunny ? WINGS[i] : '#f4ffb0') : G.level.sunny ? '#e8c8da' : '#3a3054'); } }
   G.fly.forEach(f => {
-    const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 19 + f.slot * 9 + 3, ty = 10;
+    const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 21, ty = 21;
     const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
-    r(x - 3, y - 3, 6, 6, '#ffd25a'); r(x - 1, y - 1, 2, 2, '#fff3b0'); glow(K, x, y, 9, 'rgba(255,226,140,0.25)');
+    glow(K, x, y, 16, 'rgba(255,226,140,0.45)'); drawPart(K, itemKey(), f.slot, x, y, 30 + Math.sin(p * Math.PI) * 14);
   });
 }
 function render() {

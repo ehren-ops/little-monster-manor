@@ -25,6 +25,7 @@ const FILES = [
   "./js/levels-sunny.js",
   "./js/levels.js",
   "./js/main.js",
+  "./js/pieces.js",
   "./js/puzzles/art-extra.js",
   "./js/puzzles/art.js",
   "./js/puzzles/center.js",

@@ -6,6 +6,8 @@ import { kid } from '../save.js';
 import { sunny } from '../world.js';
 import { say, sfx, stopSay, duckMusic } from '../audio.js';
 import { centerLetters } from './center.js';
+import { ITEMS, itemSVG } from '../pieces.js';
+const STAR = '<svg viewBox="0 0 100 100"><path fill="#ffd25a" stroke="#c89a3a" stroke-width="4" stroke-linejoin="round" d="M50 4L62 37L97 39L70 60L80 95L50 75L20 95L30 60L3 39L38 37z"/></svg>';
 
 const $ = id => document.getElementById(id);
 const root = $('puz'), stageEl = $('fit'), promptEl = $('prompt'), pipsEl = $('pips'), fxCv = $('puzfx');
@@ -106,7 +108,7 @@ function ask(game, i, L) {
   return new Promise(res => { resolveQ = res; ALL[game].make(L, cur.tok); });
 }
 
-export function runPuzzle({ game, diff, seen }) {
+export function runPuzzle({ game, diff, seen, prize }) {
   if (!closed) return Promise.resolve('quit');
   closed = false; completed = false; runStats = { q: 0, ft: 0 }; S.seen = seen || S.seen; fxSize();
   const boss = Array.isArray(game);
@@ -126,10 +128,19 @@ export function runPuzzle({ game, diff, seen }) {
         await sleep(50);
       }
       // reward: one shared animation, then close after 1.2 s
-      stageEl.innerHTML = '<div class="reward"><div class="gem"></div><div>' + (solo ? 'You found a secret!' : 'You found a key piece!') + '</div></div>';
-      promptEl.textContent = 'Hooray!'; sfx.fanfare(); burst(innerWidth / 2, innerHeight * 0.45, 60, 1.1);
-      say(solo ? 'You found a secret!' : 'You found a key piece!', { cancel: false });
-      await sleep(1200);
+      // a piece of this room's item: show it dropping into its place
+      let line = solo ? 'You found a secret!' : 'Well done!', art = '<div class="gem">' + STAR + '</div>', done = false;
+      if (prize) {
+        const parts = ITEMS[prize.key], got = Math.min(prize.got, parts.length - 1); done = got === parts.length - 1;
+        line = done ? 'You made the ' + prize.item + '!' : 'You found the ' + parts[got].name + '!';
+        art = '<div class="build' + (done ? ' done' : '') + '">' + itemSVG(prize.key, got, document.body.classList.contains('sunny') ? '#d9a9c4' : '#8d7cb8') + '</div>';
+        if (!done) art += '<div class="sub">' + (got + 1) + ' of ' + parts.length + ' for the ' + prize.item + '</div>';
+      }
+      stageEl.innerHTML = '<div class="reward">' + art + '<div>' + line + '</div></div>';
+      promptEl.textContent = 'Hooray!'; sfx.fanfare(); burst(innerWidth / 2, innerHeight * 0.45, done ? 80 : 40, 1.1);
+      say(line, { cancel: false });
+      await sleep(900); sfx.chime();
+      await sleep(done ? 1900 : 1300);
       close('done');
     } catch (e) { console.error(e); close('quit'); }
   });

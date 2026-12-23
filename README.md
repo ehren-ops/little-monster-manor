@@ -186,3 +186,6 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 ### Update: starting over
 - The ending has a New game button, and a finished game offers a fresh start on the home screen and from the Play button.
 - The sound game no longer prints the word under each picture.
+
+### Update: pieces that build something
+- Each room's item (keys, lantern, bat wings, gear, potion, sunglasses, compass, crown) is now drawn in parts. Winning a puzzle drops the next part into place, and the counter at the top shows the item filling in. The shapes live in `js/pieces.js`.

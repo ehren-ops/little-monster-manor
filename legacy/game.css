@@ -112,7 +112,15 @@ svg{display:block}
 .nbox{width:max(56px,min(17vh,84px));height:max(56px,min(17vh,84px));border-radius:16px;background:var(--cream);border:3px solid var(--gold);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:max(30px,min(9vh,48px));font-weight:700;color:var(--ink);font-family:var(--read)}
 .nbox.ans{border-style:dashed;background:rgba(255,255,255,.12);color:#fff}
 .reward{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:max(22px,min(6vh,36px));color:#ffe9b0;font-weight:700}.reward>:not([hidden])~:not([hidden]){margin-top:6px}
-.reward .gem{width:max(70px,min(22vh,120px));height:max(70px,min(22vh,120px));background:radial-gradient(circle at 35% 30%,#fff7c8,#ffd25a 45%,#c89a3a);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,80% 100%,50% 76%,20% 100%,30% 60%,0 38%,38% 36%);animation:pop .5s}
+.reward .gem,.reward .gem svg{width:max(70px,min(22vh,120px));height:max(70px,min(22vh,120px))}
+.reward .gem{animation:pop .5s}
+.reward .build,.reward .build svg{width:max(150px,min(44vh,280px));height:max(150px,min(44vh,280px))}
+.reward .build svg{display:block;overflow:visible}
+.reward .build .fresh{animation:dropin .9s cubic-bezier(.2,.8,.3,1.15) both}
+.reward .build .slot{opacity:.35}
+.reward .build.done svg{animation:pop .6s 1s}
+.reward .sub{font-size:.62em;font-weight:600;opacity:.85}
+@keyframes dropin{0%{opacity:0;transform:translateY(-60px)}35%{opacity:1;transform:translateY(-34px)}100%{opacity:1;transform:translateY(0)}}
 @keyframes pulse{50%{transform:scale(1.08)}}
 @keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,226,140,.55),0 0 26px 8px rgba(255,226,140,.65),0 6px 0 #6a4a1a;transform:scale(1.06)}}
 @keyframes wob{20%{transform:translateX(-8px) rotate(-3deg)}40%{transform:translateX(8px) rotate(3deg)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
