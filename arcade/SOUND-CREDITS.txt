@@ -7,3 +7,5 @@ Satie: Gymnopedie No. 1. Brahms: Lullaby. Traditional: Soldier's Joy.
 Scores: public domain and CC0 editions from the Mutopia Project. Instruments: GeneralUser GS by S. Christian Collins.
 
 Effects: CC0 (public domain) recordings from Kenney, OpenGameArt and Freesound.
+
+Voices: Sparkle Candy Kingdom lines recorded with ElevenLabs. Sprinkle Kingdom, Story Nook and the Sparkle word meanings recorded with Kokoro (Apache 2.0).

@@ -108,14 +108,17 @@ S.clips=function(text){var V=C.voice;if(!V)return null;var parts=[],w=[],t=Strin
   var n=w.length,best=[];best[n]=[];if(!n)return null;
   for(var i=n-1;i>=0;i--){best[i]=null;for(var j=Math.min(n,i+24);j>i;j--){if(!best[j])continue;var k=w.slice(i,j).map(function(x){return x.w}).join(' ');if(V[k]&&(!best[i]||best[j].length+1<best[i].length))best[i]=[[k,w[j-1].p]].concat(best[j])}}
   return best[0]};
-function vdec(k){if(vbuf[k])return vbuf[k];vkeys.push(k);if(vkeys.length>70)delete vbuf[vkeys.shift()];var p=C.voice[k];return vbuf[k]=get('voice').then(function(a){return new Promise(function(y,x){var q=ac.decodeAudioData(a.slice(p[0],p[0]+p[1]),y,x);if(q&&q.catch)q.catch(x)})}).catch(function(e){delete vbuf[k];throw e})}
+/* a game can carry several recorded voices and swap between them */
+function vname(){return C.vn?'voice-'+C.vn:'voice'}
+S.voiceSet=function(n){if(!C.voices||!C.voices[n]||C.vn===n)return;S.stopVoice();C.vn=n;C.voice=C.voices[n];vbuf={};vkeys=[];if(ac)get(vname()).catch(function(){})};
+function vdec(k){if(vbuf[k])return vbuf[k];vkeys.push(k);if(vkeys.length>70)delete vbuf[vkeys.shift()];var p=C.voice[k];return vbuf[k]=get(vname()).then(function(a){return new Promise(function(y,x){var q=ac.decodeAudioData(a.slice(p[0],p[0]+p[1]),y,x);if(q&&q.catch)q.catch(x)})}).catch(function(e){delete vbuf[k];throw e})}
 S.stopVoice=function(){vtok++;var n=ac?ac.currentTime:0;vcur.forEach(function(c){try{c.g.gain.cancelScheduledValues(n);c.g.gain.setTargetAtTime(0,n,.02);c.s.stop(n+.1)}catch(e){}});vcur=[];vend=0};
 S.say=function(text,o){o=o||{};if(!ac||on.mute||ac.state!=='running')return null;var ks=S.clips(text);if(!ks)return null;if(!o.queue)S.stopVoice();var me=vtok;
   return Promise.all(ks.map(function(k){return vdec(k[0])})).then(function(bs){if(me!==vtok)return;if(!vg)vg=gain(1.15,bus);var t=Math.max(ac.currentTime+.02,vend),t0=t;
     bs.forEach(function(b,i){var s=ac.createBufferSource(),g=gain(1,vg);s.buffer=b;s.connect(g);s.start(t);vcur.push({s:s,g:g});t+=Math.max(.05,b.duration-.05)+ks[i][1]});vend=t;if(vcur.length>12)vcur.splice(0,vcur.length-12);
     S.duck(t-ac.currentTime,.4);return new Promise(function(r){setTimeout(r,Math.max(0,t-ac.currentTime)*1000)})}).catch(function(){})};
 /* fetch quietly while the title screen is up, so nothing has to load at the first tap */
-S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get('voice')}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
+S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get(vname())}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
 if(document.readyState==='complete')setTimeout(S.early,300);else addEventListener('load',function(){setTimeout(S.early,300)});
 S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
 document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
