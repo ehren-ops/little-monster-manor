@@ -3559,18 +3559,27 @@
     const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return String(text).replace(new RegExp(",? *\\b" + n + "\\b", "g"), "");
   }
-  var PART = /^(one hundred|plus|minus|is|and|makes|leaves|take away|(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)( (one|two|three|four|five|six|seven|eight|nine))?|[a-z]+)( |$)/;
+  var TEMPLATE = /^(which one (starts|ends) with|let us spell|give me|i need|find the group with|please give me|take away|you gave me|yes|count by)\b|\b(plus|minus|and|takes? away|makes|leaves|at the end)\b/;
   function stitch(have, key) {
-    if (!/\b(plus|minus)\b/.test(key)) return null;
-    const out = [];
-    let rest = key;
-    while (rest) {
-      const m = PART.exec(rest);
-      if (!m || !have[m[1]]) return null;
-      out.push(have[m[1]]);
-      rest = rest.slice(m[0].length);
-    }
-    return out;
+    const words2 = key.split(" ");
+    if (words2.length > 4 && !TEMPLATE.test(key)) return null;
+    const best = [];
+    const from = (i) => {
+      if (i === words2.length) return [];
+      if (best[i] !== void 0) return best[i];
+      best[i] = null;
+      for (let j = words2.length; j > i; j--) {
+        const piece = words2.slice(i, j).join(" ");
+        if (!have[piece]) continue;
+        const rest = from(j);
+        if (rest) {
+          best[i] = [have[piece]].concat(rest);
+          break;
+        }
+      }
+      return best[i];
+    };
+    return from(0);
   }
   function clipsFor(world2, text) {
     const have = list[world2] || {}, keys = sentences(text).map(lineKey).filter(Boolean);
@@ -7617,7 +7626,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "09ff1a473d";
+  var VERSION = "1f1ec7c7ff";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

@@ -14,13 +14,21 @@ export function withoutName(text, name) {
   const n = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return String(text).replace(new RegExp(',? *\\b' + n + '\\b', 'g'), '');
 }
-// Big sums ("thirty four plus twenty five") are too many to record one by one, so they are joined from number words.
-const PART = /^(one hundred|plus|minus|is|and|makes|leaves|take away|(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)( (one|two|three|four|five|six|seven|eight|nine))?|[a-z]+)( |$)/;
+// Lines built from a number, a word or a sound ("Let us spell cat", "thirty four plus twenty five") are too
+// many to record one by one, so they are joined from shorter recordings: the longest pieces that fit.
+export const TEMPLATE = /^(which one (starts|ends) with|let us spell|give me|i need|find the group with|please give me|take away|you gave me|yes|count by)\b|\b(plus|minus|and|takes? away|makes|leaves|at the end)\b/;
 function stitch(have, key) {
-  if (!/\b(plus|minus)\b/.test(key)) return null;
-  const out = []; let rest = key;
-  while (rest) { const m = PART.exec(rest); if (!m || !have[m[1]]) return null; out.push(have[m[1]]); rest = rest.slice(m[0].length); }
-  return out;
+  const words = key.split(' ');
+  if (words.length > 4 && !TEMPLATE.test(key)) return null;
+  const best = [];
+  const from = i => {
+    if (i === words.length) return [];
+    if (best[i] !== undefined) return best[i];
+    best[i] = null;
+    for (let j = words.length; j > i; j--) { const piece = words.slice(i, j).join(' '); if (!have[piece]) continue; const rest = from(j); if (rest) { best[i] = [have[piece]].concat(rest); break; } }
+    return best[i];
+  };
+  return from(0);
 }
 // The files to play for a line, or null if any part of it has no recording (never mix two voices in one line).
 export function clipsFor(world, text) {

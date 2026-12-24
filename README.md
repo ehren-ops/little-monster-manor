@@ -16,6 +16,12 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Recorded storyteller voice for Dark Manor
+
+- Dark Manor now speaks in a recorded voice: a hushed, moody grandfather. Lines that join numbers, words or sounds are pieced together from short recordings.
+- Sunny Kingdom still uses the device voice until its voice is chosen and recorded.
+- To record more lines: `node tools/voice-batches.mjs <dark|sunny>` writes the takes to `tools/batches/`, then `node tools/split-take.mjs <world> <batch.txt> <take.mp3>` cuts a finished take into clips (needs ffmpeg and `pip install pocketsphinx`).
+
 ### Milestone 1: Vertical slice, Moonlit Hall
 
 - Title screen, 6-hero select screen, and level 1 (Moonlit Hall) as one 512 px scrolling hall.
