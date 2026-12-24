@@ -18,6 +18,7 @@ const $ = id => document.getElementById(id);
 const cv = $('gameCv'), K = cv.getContext('2d'), well = $('gameWell');
 const SPEED = 1.35, HERO_TOP = 82, REACH = 22, FEET = 110;
 const slots = () => G.level.hotspots.length;
+export const peek = () => G; // read by the camera tests
 const itemKey = () => (G.level.sunny ? 's' : 'd') + G.level.id;
 let VW = W, G = null, loop = null, bg = null, scale = 1, wired = false, cb = {};
 
@@ -101,7 +102,44 @@ function fit() {
 
 const plat = id => G.level.platforms.find(p => p.id === id);
 const lh = () => G.level.h || H;
-const camTargetY = y => Math.max(0, Math.min(lh() - H, Math.round(y - FEET)));
+/* ---------- camera ----------
+   The hero sits toward the back of the screen so what is coming up shows ahead of them. Walking, that is the way they face;
+   standing still, it is the way to the next piece. The turn is eased so the view never whips, and two hard limits
+   (BACK/FRONT across, LOW/HIGH up and down) keep the hero on screen however fast they fall, ride or hop. */
+const LEAD = 0.21, BACK = 0.22, FRONT = 0.78, LOW = 122, HIGH = 56, TURN = 18;
+const clampX = x => Math.max(0, Math.min(G.level.w - VW, x));
+const clampY = y => Math.max(0, Math.min(lh() - H, y));
+const snap = v => Math.round(v * HI) / HI; // hero and camera round the same way, so the hero never shivers against the view
+function lookWay() {
+  const T = G.trav;
+  if (T) return Math.sign(T.to.x - T.from.x) || G.face;
+  if (G.moving) return G.dir;
+  if (G.idle < 30) return G.face; // a short stop is not a change of mind
+  if (G.ended) return G.face;
+  const n = nextGoal(); if (!n) return G.face;
+  const r = route(G.p, n.p), x = r && r.length ? (r[0].dir > 0 ? r[0].link.a : r[0].link.b).x : n.x;
+  return Math.abs(x - G.x) < 20 ? G.face : Math.sign(x - G.x);
+}
+// where the feet should sit on screen: higher up when the way leads down, lower when it leads up
+function feetAt() { const T = G.trav; return !T || Math.abs(T.ty - T.fy) < 30 ? FEET : T.ty > T.fy ? 84 : 118; }
+function camSet() {
+  G.face = G.dir; G.want = G.dir; G.wantT = 0; G.lead = G.face * LEAD;
+  G.cam.x = clampX(G.x - VW / 2 + G.lead * VW); G.cam.y = clampY(G.y - FEET);
+}
+function camUpdate() {
+  if (G.t % 4 === 0 || G.moving) {
+    const way = lookWay();
+    if (way !== G.want) { G.want = way; G.wantT = G.t; }
+    if (G.t - G.wantT >= TURN) G.face = G.want;
+  }
+  G.lead += (G.face * LEAD - G.lead) * 0.035;
+  const tx = clampX(G.x - VW / 2 + G.lead * VW);
+  G.cam.x += (tx - G.cam.x) * 0.2; if (Math.abs(tx - G.cam.x) < 0.25) G.cam.x = tx;
+  G.cam.x = clampX(Math.max(G.x - VW * FRONT, Math.min(G.x - VW * BACK, G.cam.x)));
+  const ty = clampY(G.y - feetAt());
+  G.cam.y += (ty - G.cam.y) * 0.12; if (Math.abs(ty - G.cam.y) < 0.25) G.cam.y = ty;
+  G.cam.y = clampY(Math.max(G.y - LOW, Math.min(G.y - HIGH, G.cam.y)));
+}
 
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
@@ -113,7 +151,7 @@ export function startLevel(id, callbacks) {
   if (sv) { G.p = k.p; G.x = Math.min(Math.max(k.x, plat(k.p).x1), plat(k.p).x2); }
   G.y = plat(G.p).y;
   fit();
-  G.cam.x = Math.max(0, Math.min(level.w - VW, Math.round(G.x - VW / 2))); G.cam.y = camTargetY(G.y);
+  camSet();
   if (loop) loop.stop();
   loop = new Loop(update, render); loop.start();
   const fresh = !Object.keys(ls.hs).length && !ls.monster;
@@ -373,11 +411,6 @@ function update() {
   if (G.cheer > 0) G.cheer--;
   if (G.t % 6 === 0) updateAct();
 }
-function camUpdate() {
-  const tx = Math.max(0, Math.min(G.level.w - VW, Math.round(G.x - VW / 2)));
-  G.cam.x += (tx - G.cam.x) * 0.15; if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx;
-  const ty = camTargetY(G.y); G.cam.y += (ty - G.cam.y) * 0.12; if (Math.abs(ty - G.cam.y) < 0.5) G.cam.y = ty;
-}
 function fly() { G.fly.forEach(f => { f.t++; }); const landed = G.fly.filter(f => f.t >= 40); G.fly = G.fly.filter(f => f.t < 40); landed.forEach(pieceLanded); }
 function monUpdate() {
   const M = G.mon, m = G.level.monster;
@@ -413,9 +446,9 @@ function drawHeroLayer() {
   else if (G.moving) { kind = 'walk'; fr = Math.floor(G.t / 7); }
   const hero = wk().hero || (G.level.sunny ? 'ro' : 'vp');
   const top = G.y - (FEET - HERO_TOP) + (hero === 'gh' ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
-  const r = R(K); if (!T || T.lk.type === 'stairs') r(Math.round(G.x) - 8, Math.round(G.y), 16, 2, 'rgba(0,0,0,0.3)');
+  const r = R(K); if (!T || T.lk.type === 'stairs') r(snap(G.x) - 8, snap(G.y), 16, 2, 'rgba(0,0,0,0.3)');
   const ea = G.exitAnim; let ey = 0, ex = 0; if (ea) { ey = ea.kind === 'lift' ? -ea.t * 1.4 : -Math.sin(Math.min(1, ea.t / 70) * Math.PI / 2) * 40; ex = ea.kind === 'glide' ? ea.t * 1.6 : 0; }
-  drawHero(K, Math.round(G.x + ex), Math.round(top + ey), hero, kind, fr, G.dir < 0);
+  drawHero(K, snap(G.x + ex), snap(top + ey), hero, kind, fr, G.dir < 0);
 }
 function drawHud() {
   const r = R(K); const hw = 34, light = G.level.sunny; r(4, 4, hw, 34, light ? 'rgba(255,255,255,0.88)' : 'rgba(8,4,16,0.7)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 37, hw, 1, '#c89a3a');
@@ -430,7 +463,7 @@ function drawHud() {
 }
 function render() {
   if (!G) return;
-  const L = G.level, camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
+  const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
   K.setTransform(HI, 0, 0, HI, 0, 0); K.imageSmoothingEnabled = false; K.clearRect(0, 0, VW, H);
   K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);

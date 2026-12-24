@@ -6924,7 +6924,57 @@
   }
   var plat = (id) => G.level.platforms.find((p) => p.id === id);
   var lh = () => G.level.h || H;
-  var camTargetY = (y) => Math.max(0, Math.min(lh() - H, Math.round(y - FEET)));
+  var LEAD = 0.21;
+  var BACK = 0.22;
+  var FRONT = 0.78;
+  var LOW = 122;
+  var HIGH = 56;
+  var TURN = 18;
+  var clampX = (x) => Math.max(0, Math.min(G.level.w - VW, x));
+  var clampY = (y) => Math.max(0, Math.min(lh() - H, y));
+  var snap = (v) => Math.round(v * HI) / HI;
+  function lookWay() {
+    const T2 = G.trav;
+    if (T2) return Math.sign(T2.to.x - T2.from.x) || G.face;
+    if (G.moving) return G.dir;
+    if (G.idle < 30) return G.face;
+    if (G.ended) return G.face;
+    const n = nextGoal();
+    if (!n) return G.face;
+    const r = route(G.p, n.p), x = r && r.length ? (r[0].dir > 0 ? r[0].link.a : r[0].link.b).x : n.x;
+    return Math.abs(x - G.x) < 20 ? G.face : Math.sign(x - G.x);
+  }
+  function feetAt() {
+    const T2 = G.trav;
+    return !T2 || Math.abs(T2.ty - T2.fy) < 30 ? FEET : T2.ty > T2.fy ? 84 : 118;
+  }
+  function camSet() {
+    G.face = G.dir;
+    G.want = G.dir;
+    G.wantT = 0;
+    G.lead = G.face * LEAD;
+    G.cam.x = clampX(G.x - VW / 2 + G.lead * VW);
+    G.cam.y = clampY(G.y - FEET);
+  }
+  function camUpdate() {
+    if (G.t % 4 === 0 || G.moving) {
+      const way = lookWay();
+      if (way !== G.want) {
+        G.want = way;
+        G.wantT = G.t;
+      }
+      if (G.t - G.wantT >= TURN) G.face = G.want;
+    }
+    G.lead += (G.face * LEAD - G.lead) * 0.035;
+    const tx = clampX(G.x - VW / 2 + G.lead * VW);
+    G.cam.x += (tx - G.cam.x) * 0.2;
+    if (Math.abs(tx - G.cam.x) < 0.25) G.cam.x = tx;
+    G.cam.x = clampX(Math.max(G.x - VW * FRONT, Math.min(G.x - VW * BACK, G.cam.x)));
+    const ty = clampY(G.y - feetAt());
+    G.cam.y += (ty - G.cam.y) * 0.12;
+    if (Math.abs(ty - G.cam.y) < 0.25) G.cam.y = ty;
+    G.cam.y = clampY(Math.max(G.y - LOW, Math.min(G.y - HIGH, G.cam.y)));
+  }
   function startLevel(id, callbacks) {
     setup();
     cb = callbacks || {};
@@ -6939,8 +6989,7 @@
     }
     G.y = plat(G.p).y;
     fit();
-    G.cam.x = Math.max(0, Math.min(level.w - VW, Math.round(G.x - VW / 2)));
-    G.cam.y = camTargetY(G.y);
+    camSet();
     if (loop) loop.stop();
     loop = new Loop(update, render);
     loop.start();
@@ -7424,14 +7473,6 @@
     if (G.cheer > 0) G.cheer--;
     if (G.t % 6 === 0) updateAct();
   }
-  function camUpdate() {
-    const tx = Math.max(0, Math.min(G.level.w - VW, Math.round(G.x - VW / 2)));
-    G.cam.x += (tx - G.cam.x) * 0.15;
-    if (Math.abs(tx - G.cam.x) < 0.5) G.cam.x = tx;
-    const ty = camTargetY(G.y);
-    G.cam.y += (ty - G.cam.y) * 0.12;
-    if (Math.abs(ty - G.cam.y) < 0.5) G.cam.y = ty;
-  }
   function fly() {
     G.fly.forEach((f) => {
       f.t++;
@@ -7522,14 +7563,14 @@
     const hero = wk().hero || (G.level.sunny ? "ro" : "vp");
     const top = G.y - (FEET - HERO_TOP) + (hero === "gh" ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
     const r = R(K);
-    if (!T2 || T2.lk.type === "stairs") r(Math.round(G.x) - 8, Math.round(G.y), 16, 2, "rgba(0,0,0,0.3)");
+    if (!T2 || T2.lk.type === "stairs") r(snap(G.x) - 8, snap(G.y), 16, 2, "rgba(0,0,0,0.3)");
     const ea = G.exitAnim;
     let ey = 0, ex = 0;
     if (ea) {
       ey = ea.kind === "lift" ? -ea.t * 1.4 : -Math.sin(Math.min(1, ea.t / 70) * Math.PI / 2) * 40;
       ex = ea.kind === "glide" ? ea.t * 1.6 : 0;
     }
-    drawHero(K, Math.round(G.x + ex), Math.round(top + ey), hero, kind, fr, G.dir < 0);
+    drawHero(K, snap(G.x + ex), snap(top + ey), hero, kind, fr, G.dir < 0);
   }
   function drawHud() {
     const r = R(K);
@@ -7562,7 +7603,7 @@
   }
   function render() {
     if (!G) return;
-    const L = G.level, camX = Math.round(G.cam.x), camY = Math.round(G.cam.y);
+    const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
     K.setTransform(HI, 0, 0, HI, 0, 0);
     K.imageSmoothingEnabled = false;
     K.clearRect(0, 0, VW, H);
@@ -7626,7 +7667,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "1f1ec7c7ff";
+  var VERSION = "88eea87aaf";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

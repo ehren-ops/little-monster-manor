@@ -16,6 +16,11 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Camera follows from behind
+
+- The hero now sits about a third of the way in, so what is coming up shows ahead of them. Standing still, the view eases round toward the next piece.
+- The hero can no longer drop to the edge of the screen in the Wishing Well or other fast moves, and no longer shivers while walking.
+
 ### Recorded princess voice for Sunny Kingdom
 
 - Sunny Kingdom now speaks in a recorded voice: a mellow, gentle princess. Both worlds are fully recorded, and the device voice is only a backup.
