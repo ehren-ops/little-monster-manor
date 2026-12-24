@@ -15,7 +15,7 @@ const SCENES=[
 const THUMB=['isles','canyon','city','edge'];
 const scene2d=([n,z,x,y])=>`<img class="bgi" src="art/bg-${n}.webp" alt="" draggable="false" style="object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%">`;
 const stand=(who,c='')=>`<img class="st-${who} ${c}" src="art/stand-${who}.webp" alt="" draggable="false">`;
-for(const n of['isles','dark','canyon','canyon-storm','city','city-storm','edge','edge-storm','break','lamp','road']){const i=new Image();i.src=`art/bg-${n}.webp`;FACES.push(i)}
+for(const n of['isles','dark','canyon','canyon-storm','city','city-storm','edge','edge-storm','break','road']){const i=new Image();i.src=`art/bg-${n}.webp`;FACES.push(i)}
 /* ---------- crew ---------- */
 const CREW={
   june:{n:'Wren',ship:'The Swiftlet',c:'#12a7a0',bg:'#ffcf4a',tag:"Gale's granddaughter. Fearless in the air. Bad at sitting still.",st:[3,3,4],sp:'Gust Bomb',spd:'A blast of air clears everything near.',v:320,

@@ -55,7 +55,7 @@ function won(){
 function choose(){
   scr('over');$('ocard').innerHTML=`<h2>THE LAST LAMP</h2><div class="talk"><div class="mug">${face(sv.pilot,'ok')}</div><p>${CHOICE.say}</p></div><div class="pk two">${['a','b'].map(k=>`<button type="button" data-k="${k}"><b>${CHOICE[k].b}</b><small>${CHOICE[k].s}</small></button>`).join('')}</div>`;
   $('ocard').querySelector('.pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=CHOICE[b.dataset.k];sv.end={...(sv.end||{}),[b.dataset.k]:1};store();SFX.lamp();
-    $('ocard').innerHTML=`<h2>${c.h}</h2><div class="finale">${scene2d(b.dataset.k==='a'?['lamp',1,50,30]:['road',1,60,40])}<div>${stand('tobias')}${stand(sv.pilot)}${stand('gale')}</div></div><p class="fin">${c.t}</p><p>${sv.end.a&&sv.end.b?'You have seen both endings.':'There is another way this could have gone.'}</p><button class="go" type="button" id="o1">HOME</button>`;$('o1').onclick=()=>busy(()=>hangar('map'))}
+    $('ocard').innerHTML=`<h2>${c.h}</h2><div class="finale">${scene2d(b.dataset.k==='a'?['isles',1,50,22]:['road',1,60,40])}<div>${stand('tobias')}${stand(sv.pilot)}${stand('gale')}</div></div><p class="fin">${c.t}</p><p>${sv.end.a&&sv.end.b?'You have seen both endings.':'There is another way this could have gone.'}</p><button class="go" type="button" id="o1">HOME</button>`;$('o1').onclick=()=>busy(()=>hangar('map'))}
 }
 /* a perk to choose for every level gained */
 function perkGate(next){
