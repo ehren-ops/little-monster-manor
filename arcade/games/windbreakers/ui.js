@@ -3,16 +3,19 @@
 const ALLOC=['Trimming the wick...','Polishing the lens...','Packing scarves...','Checking the left engine...','Asking the weather nicely...','Putting the kettle on...'];
 const scr=n=>{for(const s of['title','hangar','comic','over'])$(s).hidden=s!==n};
 const hud=v=>{$('hud').hidden=!v;if(v){$('mug').innerHTML=face(sv.pilot);$('mug').style.background=CREW[sv.pilot].bg;$('bossbar').hidden=true;$('cb').textContent='';$('b_sp').firstElementChild.textContent=CREW[sv.pilot].sp.split(' ').pop().toUpperCase()}};
+/* ---------- lettering: words pop in one by one. *Stars* and CAPITALS turn into loud comic letters ---------- */
+const fmt=(t,gap=.05)=>{let em=false,n=0;return t.split(' ').map(w=>{let on=em;if(w.startsWith('*')){on=em=true;w=w.slice(1)}const m=w.match(/^(.*)\*([^*]*)$/);if(m){w=m[1]+m[2];em=false}if(/^[^a-z]*[A-Z]{3,}[^a-z]*$/.test(w))on=true;return`<span class="w${on?' em':''}" style="--d:${(n++*gap).toFixed(2)}s">${w}</span>`}).join(' ')};
 /* ---------- radio ---------- */
 let rq=[],rT=0,rCur=0;
 const radioClear=()=>{rq=[];rT=0;rCur=0;$('radio').hidden=true};
 function say(w,m,t,pr=0){if(!pr&&(rT>0||T-lastTalk<5))return;lastTalk=T;if(pr&&rCur===1&&rT>.4){if(rq.length<3)rq.push([w,m,t]);return}showTalk(w,m,t,pr)}
-function showTalk(w,m,t,pr){const r=$('radio');r.hidden=true;void r.offsetWidth;r.hidden=false;const q=r.firstElementChild;q.innerHTML=face(w,m);q.style.background=CREW[w]?CREW[w].bg:w==='tobias'?'#b8cbe6':'#9fd4ff';r.lastElementChild.textContent=t;rT=pr?1.7+t.length*.042:1.7;rCur=pr?1:0;SFX.talk(w)}
+function showTalk(w,m,t,pr){const r=$('radio');r.hidden=true;void r.offsetWidth;r.hidden=false;const q=r.firstElementChild;q.innerHTML=face(w,m);q.style.background=CREW[w]?CREW[w].bg:w==='tobias'?'#b8cbe6':'#9fd4ff';r.lastElementChild.className='say b-'+w;r.lastElementChild.innerHTML=fmt(t,.035);rT=pr?1.7+t.length*.042:1.7;rCur=pr?1:0;SFX.talk(w)}
 let alT=0;const alertMsg=t=>{const a=$('alert');a.textContent=t;a.classList.remove('on');void a.offsetWidth;a.classList.add('on')};
-const combo=()=>{$('cb').textContent=P&&P.combo>2?'x'+P.combo:''};
-let bcT=0;const bossCard=n=>{$('bcard').querySelector('b').textContent=n;$('bmug').innerHTML=face(FRIENDS[sv.pilot],'shock');$('bcard').hidden=false;bcT=2.4;$('bname').textContent=n};
+const combo=()=>{$('cb').textContent=P&&P.combo>2&&!sv.calm?'x'+P.combo:''};
+let bcT=0;const bossCard=(n,id)=>{$('bcard').querySelector('b').textContent=n;$('bmug').innerHTML=`<img src="art/foe-${id}.webp" alt="">`;$('bcard').hidden=false;bcT=3;$('bname').textContent=n};
 const bossBar=on=>{if(on)$('bossbar').hidden=false;if(boss){let h=Math.max(0,boss.core.hp);for(const p of boss.parts)h+=Math.max(0,p.hp);$('bossbar').querySelector('i').style.transform=`scaleX(${h/boss.max})`}};
 /* ---------- hangar ---------- */
+const CALMTXT='Slow and gentle. Fewer storms, soft music, no flashing or shaking, and nobody gets grounded.';
 let tab='crew',spin=0,padm=null,sel=Math.min(sv.open,3);
 function hangar(t){
   mode='hangar';hud(false);radioClear();clearAll();W.obs.forEach(o=>W.root.remove(o.m));W.obs=[];if(W.cur!==PLACES[0])W.load(0);U.bend.value.set(0,0);D=300;sel=Math.min(sv.open,3);tab=t||tab;killShip(friend);friend=null;swapShip();scr('hangar');draw();A.play(4);
@@ -25,23 +28,26 @@ function draw(){
   if(tab==='crew'){const l=lvl(sv.pilot),x=sv.xp[sv.pilot],a=XPAT[l-1],b=XPAT[l]||x;p.innerHTML='<div class="crew">'+IDS.map(i=>`<button type="button" data-p="${i}" class="${i===sv.pilot?'on':''}" style="background:${CREW[i].bg}" aria-label="${CREW[i].n}">${face(i,i===sv.pilot?'happy':'ok')}<i>${lvl(i)}</i></button>`).join('')+`</div><h2>${c.n}</h2><div class="xp"><i style="width:${l<8?(x-a)/(b-a)*100:100}%"></i><span>Level ${l}${l<8?`: ${b-x} XP to go`:', the top!'}</span></div><p>${c.tag}</p><div class="st">Power${pips(c.st[0])}Shields${pips(c.st[1])}Speed${pips(c.st[2])}</div>`+(sv.perks[sv.pilot].length?'<div class="chips">'+sv.perks[sv.pilot].map(k=>`<span title="${PERKS[k].d}">${PERKS[k].n}</span>`).join('')+'</div>':'')}
   else if(tab==='shop')p.innerHTML=SHOP.map(s=>{const l=sv.up[s.id],m=l>=5,pr=PRICE[l];return`<button type="button" class="item ${m||sv.bolts<pr?'no':''}" data-u="${s.id}"><b>${s.n}</b><small>${s.d}. Now ${s.f(l)}</small><span class="pp">${pips(l).replace(/<\/?span>/g,'')}</span><em>${m?'MAX':pr}</em></button>`}).join('');
   else if(tab==='map')p.innerHTML=MISSIONS.map((m,i)=>`<button type="button" class="item ${i===sel?'on':''} ${i>sv.open?'lock':''}" data-m="${i}" ${i>sv.open?'disabled':''}><b>${i+1}. ${m.n}</b><small>${i>sv.open?'Locked':m.sub}</small><span class="stars">${'★'.repeat(sv.stars[i]||0)}${'☆'.repeat(3-(sv.stars[i]||0))}</span><img class="th" src="art/bg-${THUMB[i]}.webp" alt=""></button>`).join('')+'<p>Stars: light the lamp, clear 70% of the storm, find all 3 lamp lenses.</p>';
-  else p.innerHTML=`<h2>How rough?</h2><div class="chips">${DIFF.map((d,i)=>`<button type="button" data-d="${i}" class="${i===sv.diff?'on':''}">${d.n}</button>`).join('')}</div><h2>Firing</h2><div class="chips"><button type="button" data-a="1" class="${sv.auto?'on':''}">Automatic</button><button type="button" data-a="0" class="${sv.auto?'':'on'}">Hold to fire</button></div><h2>Sound</h2><div class="chips"><button type="button" data-s="1" class="${sv.snd?'on':''}">On</button><button type="button" data-s="0" class="${sv.snd?'':'on'}">Off</button></div><h2>Controls</h2><p>Touch: drag anywhere to fly.<br>Keys: arrows to fly, Space fire, Shift boost, Z slow, X roll, C special.</p>`;
+  else p.innerHTML=`<h2>Calm skies</h2><p>${CALMTXT}</p><div class="chips"><button type="button" data-c="1" class="${sv.calm?'on':''}">On</button><button type="button" data-c="0" class="${sv.calm?'':'on'}">Off</button></div><h2>How rough?</h2>${sv.calm?'<p>Resting while Calm skies is on.</p>':''}<div class="chips${sv.calm?' rest':''}">${DIFF.map((d,i)=>`<button type="button" data-d="${i}" class="${i===sv.diff?'on':''}">${d.n}</button>`).join('')}</div><h2>Firing</h2><div class="chips"><button type="button" data-a="1" class="${sv.auto?'on':''}">Automatic</button><button type="button" data-a="0" class="${sv.auto?'':'on'}">Hold to fire</button></div><h2>Sound</h2><div class="chips"><button type="button" data-s="1" class="${sv.snd?'on':''}">On</button><button type="button" data-s="0" class="${sv.snd?'':'on'}">Off</button></div><h2>Controls</h2><p>Touch: drag anywhere to fly.<br>Keys: arrows to fly, Space fire, Shift boost, Z slow, X roll, C special.</p>`;
 }
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;SFX.ui();draw()}};
 $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.p){sv.pilot=d.p;SFX.talk(d.p);swapShip();spin=2.4}else if(d.u){const l=sv.up[d.u],c=PRICE[l];if(l<5&&sv.bolts>=c){sv.bolts-=c;sv.up[d.u]++;SFX.buy();spin=4}else SFX.no()}else if(d.m){sel=+d.m;SFX.ui()}else if(d.d){sv.diff=+d.d;SFX.ui()}else if(d.a){sv.auto=d.a==='1';SFX.ui()}else if(d.s){sv.snd=d.s==='1';A.mute(!sv.snd);SFX.ui()}store();draw()};
+  if(d.p){sv.pilot=d.p;SFX.talk(d.p);swapShip();spin=2.4}else if(d.u){const l=sv.up[d.u],c=PRICE[l];if(l<5&&sv.bolts>=c){sv.bolts-=c;sv.up[d.u]++;SFX.buy();spin=4}else SFX.no()}else if(d.m){sel=+d.m;SFX.ui()}else if(d.d){sv.diff=+d.d;SFX.ui()}else if(d.c){setCalm(d.c==='1');calmBtn();SFX.ui()}else if(d.a){sv.auto=d.a==='1';SFX.ui()}else if(d.s){sv.snd=d.s==='1';A.mute(!sv.snd);SFX.ui()}store();draw()};
 $('launch').onclick=()=>{A.start();SFX.go();comic(sel)};
 /* ---------- comic pages ---------- */
 let cp=0;
 function comic(i){
-  mode='comic';scr('comic');cp=0;const m=MISSIONS[i];$('page').innerHTML=m.comic.map((c,j)=>{const w=c.who==='YOU'?sv.pilot:c.who===sv.pilot&&c.who!=='gale'?c.who:c.who;return`<div class="pn" style="background:${c.bg}">${scene2d(SCENES[i][j])}${c.cap?`<div class="cap">${c.cap}</div>`:''}<div class="who">${face(w,c.mood)}</div>${c.pair?`<div class="who r">${c.pair==='YOU'?face(sv.pilot,'shock'):face(c.pair,'ok')}</div>`:''}${c.sfx?`<div class="sfx">${c.sfx}</div>`:''}<div class="bub">${c.say}</div>${c.say2?`<div class="bub two">${c.say2}</div>`:''}</div>`}).join('');A.play(4);panel();
+  mode='comic';scr('comic');cp=0;const m=MISSIONS[i];$('page').innerHTML=m.comic.map((c,j)=>{const w=c.who==='YOU'?sv.pilot:c.who===sv.pilot&&c.who!=='gale'?c.who:c.who;const y=c.pair==='YOU'?sv.pilot:c.pair;
+    return`<div class="pn${c.pair?' duo':''}" style="background:${c.bg}">${scene2d(SCENES[i][j])}<div class="line"><div class="who">${face(w,c.mood)}</div><div class="tx">${c.cap?`<div class="cap">${c.cap}</div>`:''}<div class="bub say b-${w} m-${c.mood}">${fmt(c.say)}</div>${c.sfx?`<div class="sfx">${c.sfx}</div>`:''}${c.say2?`<div class="bub two say b-${y}">${fmt(c.say2)}</div>`:''}</div>${c.pair?`<div class="who r">${face(y,c.pair==='YOU'?'shock':'ok')}</div>`:''}</div></div>`}).join('');fitText();A.play(4);panel();
 }
+/* make the words as big as each panel allows, and never bigger */
+function fitText(){for(const p of $('page').children){const t=p.querySelector('.tx');let s=Math.min(24,Math.max(15,p.clientHeight*.15));const over=()=>{let h=9;for(const k of t.children){h+=k.offsetHeight+s*.3;for(const q of k.querySelectorAll('.w'))if(q.offsetWidth>k.clientWidth-s*1.5)return true}return h>t.clientHeight};t.style.fontSize=s+'px';while(s>10&&over()){s-=.5;t.style.fontSize=s+'px'}}}
 function panel(){const L=$('page').children;if(cp<L.length){L[cp].classList.add('in');const c=MISSIONS[sel].comic[cp];SFX.panel();setTimeout(()=>SFX.talk(c.who==='YOU'?sv.pilot:c.who),180);cp++;$('next').textContent=cp<L.length?'NEXT':'FLY'}else fly()}
 $('next').onclick=e=>{e.stopPropagation();panel()};$('comic').onclick=()=>{if(cp<$('page').children.length)panel()};$('skip').onclick=e=>{e.stopPropagation();fly()};
 /* build and upload everything a mission needs before it starts, so nothing freezes mid flight */
 function warm(){
   const g=new THREE.Group(),add=m=>{m.traverse(c=>c.frustumCulled=false);m.scale.setScalar(.01);g.add(m)};if(mode==='fly'){
-    for(const n of['drone','dart','bagger','turret','mine'])add(M.get('foes',n));for(const n of['ring','heart','power','jar'])add(M.get('items',n));for(const n in M.bossParts)add(M.get('bossParts',n));add(M.get('bosses',MISSIONS[mi].boss.id));const X={ray:'raywing',wyrm:'wyrmseg',first:'swirl'}[MISSIONS[mi].boss.id];if(X)add(M.get('extra',X));
+    for(const n of['drone','dart','bagger','turret','mine'])add(M.get('foes',n));for(const n of['ring','heart','power','jar'])add(M.get('items',n));{const id=MISSIONS[mi].boss.id;add(M.painted(id));add(M.orb());add(M.halo(2));for(const n of[id,id+'-open','orb'])G.r.initTexture(M.art[n])}
     for(const k of['arch','pillar']){W.obstacle(k,0,-400,D+60)}const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),MAT.flash);add(f);for(const w of FX.words)G.r.initTexture(w.map);FX.shots([{x:0,y:-300,z:-50,vx:0,vy:0,vz:-1,s:1}],[{x:0,y:-300,z:-50,vx:0,vy:0,vz:1,s:1}],D)}
   g.position.set(0,8,-D-60);scene.add(g);if(mode==='fly')flyCam(.016);G.render();scene.remove(g);for(const o of W.obs)W.root.remove(o.m);W.obs=[];G.r.compile(scene,camera)}
 const busy=f=>{$('tip').textContent=pick(ALLOC);$('load').hidden=false;mode='load';setTimeout(()=>setTimeout(()=>{f();warm();last=0;$('load').hidden=true},30),40)};
@@ -64,7 +70,9 @@ function perkGate(next){
   $('ocard').querySelector('.pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;have.push(b.dataset.k);store();SFX.jar();perkGate(next)}}
 function pause(){if(mode!=='fly'||P.dead||endT>0)return;mode='pause';scr('over');$('ocard').innerHTML=`<h2>PAUSED</h2><div class="talk"><div class="mug">${face('gale','happy')}</div><p>Take your time, dear. The weather will wait. It never does, but say it firmly.</p></div><div class="row"><button class="go" type="button" id="o1">KEEP FLYING</button><button class="go alt" type="button" id="o3">SOUND ${sv.snd?'OFF':'ON'}</button><button class="go alt" type="button" id="o2">HANGAR</button></div>`;$('o1').onclick=resume;$('o2').onclick=()=>busy(()=>hangar('map'));$('o3').onclick=()=>{sv.snd=!sv.snd;A.mute(!sv.snd);store();$('o3').textContent='SOUND '+(sv.snd?'OFF':'ON')}}
 function resume(){scr(null);mode='fly';last=0}
-$('pause').onclick=pause;$('play').onclick=()=>{A.start();A.mute(!sv.snd);SFX.go();hangar(sv.open?'map':'crew')};
+const calmBtn=()=>{$('calm').innerHTML=`<b>CALM SKIES: ${sv.calm?'ON':'OFF'}</b><small>For younger pilots</small>`;$('calm').classList.toggle('on',sv.calm)};
+$('calm').onclick=()=>{A.start();setCalm(!sv.calm);calmBtn();SFX.ui()};
+$('pause').onclick=pause;$('play').onclick=()=>{A.start();setCalm(sv.calm);A.mute(!sv.snd);SFX.go();hangar(sv.open?'map':'crew')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();A.ctx&&A.ctx.suspend()}else A.ctx&&A.ctx.resume()});
 addEventListener('pointerdown',()=>{if(A.ctx&&A.ctx.state==='suspended')A.ctx.resume()});
 /* ---------- controls ---------- */
@@ -103,8 +111,8 @@ function tick(dt){
     if(camera.view)camera.clearViewOffset();fleet.forEach(s=>s.visible=false);const ps=window.PADSTICK;if(mode==='fly'&&window.__pad&&window.__pad.on&&ps){inp.x=ps.x||(K.l||0);inp.y=-ps.y}
     step(sd);flyCam(sd);paint();if(A.wg&&A.ctx){A.wg.gain.value=mode==='fly'?.05+(P.bst?.10:0):.02;A.wf.frequency.value=380+V*5}
   }else{idle(dt);if(A.wg)A.wg.gain.value=.02}
-  FX.D=D;FX.update(sd);W.update(D,sd);G.flash.intensity=damp(G.flash.intensity,0,7,dt);flashT=Math.max(0,flashT-dt*1.7);
-  const o=G.p.out.uniforms;o.sp.value=damp(o.sp.value,mode==='fly'&&P.bst?1:0,5,dt);o.hurt.value=mode==='fly'?hurtT*.55+(P.hp<P.max*.3&&!P.dead?.16+Math.sin(T*6)*.08:0):0;o.wht.value=flashT*.75;W.sU.sp.value=o.sp.value;W.sU.col.value.set('#ffffff');
+  FX.D=D;FX.update(sd);W.update(D,sd);G.flash.intensity=sv.calm?0:damp(G.flash.intensity,0,7,dt);flashT=Math.max(0,flashT-dt*1.7);
+  const o=G.p.out.uniforms;o.sp.value=damp(o.sp.value,mode==='fly'&&P.bst&&!sv.calm?1:0,5,dt);o.hurt.value=mode==='fly'?hurtT*.55+(P.hp<P.max*.3&&!P.dead&&!sv.calm?.16+Math.sin(T*6)*.08:0):0;o.wht.value=flashT*(sv.calm?.15:.75);W.sU.sp.value=o.sp.value;W.sU.col.value.set('#ffffff');
   const L=G.lightDir;G.sun.target.position.set(P&&mode!=='title'?P.x*.5:0,8,-D-14);G.sun.position.copy(G.sun.target.position).addScaledVector(L,130);
 }
 /* flight display */
@@ -115,11 +123,11 @@ function paint(){
 }
 /* ---------- begin ---------- */
 const fit=()=>{if(G.w!==innerWidth||G.h!==innerHeight)G.size(innerWidth,innerHeight);if(mode==='pause'||mode==='load')return};
-addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(()=>{fit();setTimeout(fit,350)},60)});
+addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(()=>{fit();if(mode==='comic')fitText();setTimeout(()=>{fit();if(mode==='comic')fitText()},350)},60)});
 setTimeout(async()=>{
-  try{await Promise.race([Promise.all([document.fonts.load('40px Bangers'),document.fonts.load('800 16px Nunito'),$('key').decode()]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('40px Bangers'),document.fonts.load('800 16px Nunito'),document.fonts.load('700 16px "Comic Neue"'),document.fonts.load('16px Chewy'),$('key').decode()]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
   try{
-    G.q=.9;G.init($('gl'));buildMaterials();W.initStreaks();W.clouds=new Clouds(100);FX.init();G.size(innerWidth,innerHeight);W.load(0);fleet=['june','brick','ink','pip'].map(makeShip);mode='title';scr('title');$('load').hidden=true;requestAnimationFrame(frame);
+    G.q=.9;G.init($('gl'));buildMaterials();W.initStreaks();W.clouds=new Clouds(100);FX.init();setCalm(sv.calm);calmBtn();G.size(innerWidth,innerHeight);W.load(0);fleet=['june','brick','ink','pip'].map(makeShip);mode='title';scr('title');$('load').hidden=true;requestAnimationFrame(frame);
   }catch(e){console.error(e);$('load').querySelector('b').textContent='NO LIGHT HERE';$('tip').textContent='This game needs 3D graphics, and this browser could not start them. Try reloading, or a newer phone or browser.'}
 },30);
 window.__wb={get s(){return{mode,D,hp:P&&P.hp,max:P&&P.max,foes:foes.length,boss:boss&&{on:boss.on,open:boss.open,parts:boss.parts.map(p=>p.hp|0),core:boss.core.hp|0,dead:boss.dead},run,T}},

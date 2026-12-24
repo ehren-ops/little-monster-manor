@@ -105,8 +105,8 @@ W.storm=0;W.stormTo=0;W.clearing=false;let boltT=4;
 W.weather=dt=>{
   W.storm+=clamp(W.stormTo-W.storm,-dt*(W.clearing?.42:1),dt*.09);U.bolt.value=Math.max(0,U.bolt.value-dt*2.2);
   /* soft, far apart flashes. Never a strobe */
-  if(W.storm>.6&&(boltT-=dt)<0){boltT=rnd(4.5,9);U.bolt.value=.55;SFX.thunder()}
-  G.weather(W.storm,W.clearing);const r=clamp(W.storm*1.6-.6,0,1);W.sU.rn.value=r*.8;W.sU.fa.value=(W.sU.fa.value+dt*56)%60;
+  if(W.storm>.6&&!sv.calm&&(boltT-=dt)<0){boltT=rnd(4.5,9);U.bolt.value=.55;SFX.thunder()}
+  G.weather(W.storm,W.clearing);const r=sv.calm?0:clamp(W.storm*1.6-.6,0,1);W.sU.rn.value=r*.8;W.sU.fa.value=(W.sU.fa.value+dt*56)%60;
   const L=W.light;if(L){if(L.on){L.on=Math.min(1,L.on+dt*1.1);L.a.value=L.on*(.55+.45*U.storm.value);L.lamp.material.color.set('#4a5064').lerp(cB.set('#fff6d0'),L.on)}L.beams.rotation.y+=dt*.75}
 };
 /* ---------- streaks: rain, or the rush of wind ---------- */

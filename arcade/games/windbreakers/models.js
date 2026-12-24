@@ -122,28 +122,24 @@ drone(){const k=new Kit(),c=stormy('#34376a','#8d88c8',1.2);puffs(k,[[0,.1,0,1.0
   turret(){const k=new Kit();k.add('matte',loft([[0,1.7,1.7],[.7,1.1,1.1],[1.4,.8,.8]],18),stormy('#2f3154','#5c5a8c',1),[0,0,0],[-HP,0,0]);k.add('matte',ball(1.15,24,16),stormy('#4a4a7c','#8f86c4',1),[0,1.9,0]);k.add('glow',ball(.62,18,12),'#ffe14a',[0,2,.75]);k.add('matte',ball(.28,12,8),'#1d1a35',[0,2,1.22]);for(let i=0;i<5;i++){const a=i/5*6.283;k.add('matte',cone(.22,1.1,7),'#6f66b0',[Math.cos(a)*1,2.7,Math.sin(a)*.8-.2],[Math.sin(a)*.5,0,-Math.cos(a)*.5])}return k},
   /* spark burr */
   mine(){const k=new Kit();k.add('matte',new THREE.IcosahedronGeometry(1.05,3),stormy('#3a3f66','#6f6a9c',1));for(let i=0;i<30;i++){const y=1-i/29*2,r=Math.sqrt(1-y*y),a=i*2.4;const d=V3(Math.cos(a)*r,y,Math.sin(a)*r);_q.setFromUnitVectors(V3(0,1,0),d);const e=new THREE.Euler().setFromQuaternion(_q);k.add(i%3?'matte':'glow',cone(.17,1.05,6),i%3?'#7b78b0':'#ffe14a',[d.x*1.3,d.y*1.3,d.z*1.3],[e.x,e.y,e.z])}return k}};
-/* ---------- the four great storms ---------- */
-M.bosses={
-  ray(){const k=new Kit();k.add('matte',loft([[-9,.6,.6,0],[-6,3.4,1.8,.2],[-1,6,3,.3],[4,5.6,2.9,.2],[8,3.8,2,-.1],[9.4,2.2,1.1,-.3]],40),(x,y,z)=>{const n=f3(x*.35,y*.5,z*.35);return y<-.3?lin('#c8d4ea').lerp(lin('#8d9cc4'),n):lin('#2c3660').lerp(lin('#5668a4'),clamp(n*1.6-.3,0,1))});
-    k.add('matte',loft([[0,.7,.7],[-9,.35,.35],[-18,.05,.05]],12),'#3a4676',[0,.2,-8.5]);k.two('matte',loft([[0,1,.7],[2,.7,.5],[4,.2,.15]],12),'#3a4676',[2.6,-.4,8]);angry(k,3.3,1.6,7.2,.75,'#ffe14a');jag(k,'#8ff0ff',[[0,3.3,4.5],[.8,3.4,2],[-.6,3.3,0],[.5,3.1,-2.5],[-.2,2.3,-5]],.17);k.two('glow',box(.25,.3,2.4),'#8ff0ff',[4,-.8,5.6],[0,.5,0]);return k},
-  wyrm(){const k=new Kit(),c=(x,y,z)=>{const n=f3(x*.5,y*.5,z*.5);return lin('#3a2a3e').lerp(lin('#8a4a48'),clamp(n*1.7-.4+y*.05,0,1))};k.add('matte',loft([[-5,2.6,2.6,.4],[-2,4.2,3.7,.8],[2,3.8,3,1],[6,2.6,1.7,.9],[9,1.9,1.1,.7],[10,1.2,.7,.7]],34),c);k.add('matte',loft([[-3,2.6,1,-2],[2,2.7,1,-2.7],[6.5,1.8,.7,-3],[8.8,1,.4,-2.9]],28),c);
-    for(let i=0;i<5;i++){k.two('matte',cone(.32,1.3,7),'#fff1d8',[1.6-i*.12,-.2-i*.02,8.4-i*1.5],[Math.PI,0,0]);k.two('matte',cone(.26,1,7),'#fff1d8',[1.5-i*.05,-1.9,7.7-i*1.5])}k.add('glow',box(2.6,.7,7),'#ff7a1e',[0,-1.1,3.6]);angry(k,2.5,2.9,4.6,.7,'#ffd23f');
-    k.two('matte',loft([[0,.9,.9],[3,.7,.7,.8],[7,.12,.12,3]],14),'#f0d8b0',[2.2,3.4,-1],[0,Math.PI-.35,0]);for(let i=0;i<4;i++)k.add('matte',cone(.7,2.4,6),'#ff9a4a',[0,4.6-i*.1,1-i*1.8],[-.5,0,0]);return k},
-  angler(){const k=new Kit(),c=(x,y,z)=>{const n=f3(x*.28,y*.28,z*.28);return y<-3?lin('#a8a0c8').lerp(lin('#6a5f98'),n):lin('#26284e').lerp(lin('#54508c'),clamp(n*1.7-.35,0,1))};
-    k.add('matte',loft([[-13,.6,1.6,0],[-10,3,4,0],[-4,7.6,7,0],[2,9.2,8.2,0],[6,8.8,7.6,0],[8,8.2,6.8,0]],46,false),c);k.add('matte',new THREE.RingGeometry(0,8.4,44),'#1a1030',[0,0,6.2]);
-    k.add('matte',tor(7.7,1.25,12,48),c,[0,0,8.2],[0,0,0],[1.05,.88,1.1]);for(let i=0;i<16;i++){const a=i/16*6.283,l=i%2?3.1:2.1;k.add('matte',cone(.55,l,8),'#f4f0e0',[Math.cos(a)*(7-l*.32),Math.sin(a)*(5.9-l*.3),8.9],[0,0,a+HP])}
-    angry(k,5.2,7.2,6,1.05,'#ffe14a');k.add('matte',new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(0,7.6,1),V3(0,13,3),V3(0,15,8),V3(0,12.6,12)]),30,.42,10),'#54508c');k.add('metal',cyl(1.1,1.1,.4,16),'#c8973a',[0,12.4,12]);k.add('glow',ball(1.25,18,12),'#fff2b8',[0,10.9,12]);
-    k.two('matte',wing(7,6,2.4,-3,1.6,.4),c,[8,0,-2]);k.add('matte',wing(6,6,3,-4,0,.4),c,[0,6.6,-4],[0,0,HP]);k.add('matte',wing(6,1,7,-5,3.4,.4),c,[0,0,-11],[0,HP,0]);return k},
-  first(){const k=new Kit(),R=seeded(77),L=[];for(let i=0;i<40;i++){const a=i/40*6.283,r=10.4+R()*2.6;L.push([Math.cos(a)*r,Math.sin(a)*r,(R()-.5)*4,2.3+R()*1.7])}for(let j=0;j<4;j++)for(let i=0;i<9;i++){const a=j*HP+i*.15,r=13+i*1.1;L.push([Math.cos(a)*r,Math.sin(a)*r,-1-i*.8,3.3-i*.28])}puffs(k,L,(x,y,z)=>lin('#5a607c').lerp(lin('#dfe3ee'),clamp(f3(x*.22,y*.22,z*.22)*1.8-.5+z*.05,0,1)));
-    for(let j=0;j<5;j++){const a=j*1.2566;jag(k,'#9ff2ff',[0,1,2,3,4].map(i=>[Math.cos(a+i*.16)*(7.6+i*1.5),Math.sin(a+i*.16)*(7.6+i*1.5),3+(i%2)*.6]),.2)}return k}};
-/* pieces that move on their own */
-M.extra={
-  raywing(){const k=new Kit(),g=wing(17,12,2.2,-5,1.2,.8);k.add('matte',g,(x,y,z,nx,ny)=>ny<-.2?lin('#aab9dc'):lin('#2c3660').lerp(lin('#5a6eb0'),clamp(f3(x*.3,y,z*.3)*1.6-.3,0,1)));jag(k,'#8ff0ff',[[1,.95,1],[4,1.1,2.2],[6,1.2,0],[9,1.35,.4],[11,1.3,-1.8],[14,1.35,-2.2]],.16);return k},
-  wyrmseg(){const k=new Kit();k.add('matte',loft([[-3.2,1.9,1.9],[0,3,2.9],[3.2,2.2,2.2]],24),(x,y,z)=>lin('#3a2a3e').lerp(lin('#94504a'),clamp(f3(x*.5,y*.5,z*.5)*1.7-.35,0,1)));k.add('glow',tor(2.45,.22,8,26),'#ff8a2e',[0,0,2]);k.add('matte',cone(.7,2.3,6),'#ff9a4a',[0,3.4,0],[-.4,0,0]);return k},
-  swirl(){const k=new Kit();k.add('matte',new THREE.CircleGeometry(9.6,48),'#141a30',[0,0,-2.5]);for(let i=0;i<15;i++){const r=2+i*.5;k.add('matte',tor(r,.24+i*.02,6,26,1.5+(i%3)*.5),i%3?'#4c5a86':'#a8b8dc',[0,0,-1.9+(i%2)*.2],[0,0,i*2.1])};return k}};
-M.bossParts={
-  heart(){const k=new Kit();k.add('glow',new THREE.IcosahedronGeometry(1.55,2),'#fff0a0');for(let i=0;i<3;i++)k.add('glow',tor(2.1,.14,8,32),'#ffb52e',[0,0,0],[i*1.05,i*.7,0]);for(let i=0;i<6;i++){const a=i/6*6.283;k.add('matte',cone(.42,2,6),'#2c2f52',[Math.cos(a)*2.1,Math.sin(a)*2.1,-.4],[0,0,a+HP])}return k},
-  eye(){const k=new Kit();k.add('matte',ball(2.3,28,18),'#f6f2e4',[0,0,-.4],[0,0,0],[1,1,.6]);k.add('glow',ball(1.45,24,16),'#ffa51e',[0,0,.45],[0,0,0],[1,1,.5]);k.add('matte',ball(.75,18,12),'#120d1c',[0,0,.95],[0,0,0],[.6,1.2,.5]);k.add('glow',ball(.2,8,6),'#ffffff',[.35,.45,1.25]);k.add('matte',tor(2.35,.4,12,40),'#3a4676');return k}};
+/* ---------- painted creatures: a picture on a soft sheet that flaps, coils, breathes and turns ---------- */
+M.art={};const artTex=(n,srgb)=>M.art[n]||(M.art[n]=(()=>{const t=new THREE.TextureLoader().load('art/foe-'+n+'.webp');if(srgb)t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;return t})());
+const PAINT={ray:{w:54,k:0},wyrm:{w:46,k:1},angler:{w:46,k:2},first:{w:58,k:3}};
+for(const n in PAINT){artTex(n);artTex(n+'-open')}artTex('orb',1);
+M.painted=id=>{const q=PAINT[id],u={a:{value:artTex(id)},b:{value:artTex(id+'-open')},mx:{value:0},t:{value:0},fl:{value:0},op:{value:1},W:{value:q.w},k:{value:q.k},uBend:U.bend};
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.5625,64,28),new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,side:THREE.DoubleSide,uniforms:u,
+    vertexShader:`uniform float t,W,k;uniform vec2 uBend;varying vec2 v;void main(){v=uv;vec2 p=position.xy;float x=abs(p.x),z=0.;vec2 q=p;
+      if(k<.5){float f=pow(max(x-.05,0.)*2.2,1.5);q.y+=sin(t*2.-x*3.2)*f*.1;q.x*=1.-abs(sin(t*2.-x*3.2))*f*.05;z=-x*x*.9+cos(t*2.-x*3.2)*f*.06;}
+      else if(k<1.5){float f=smoothstep(.12,.42,x);q.y+=sin(t*1.7+p.x*7.)*f*.034+sin(t*1.1)*.008*(1.-f);q.x+=cos(t*1.3+p.y*7.)*f*.014;z=-x*.34;}
+      else if(k<2.5){float f=smoothstep(.19,.4,x);q*=1.+sin(t*1.5)*.018;q.y+=sin(t*3.2-x*6.)*f*.04;z=-x*x*1.3;}
+      else{float r=length(p),f=smoothstep(.12,.27,r),a=f*sin(t*.4)*.42+f*sin(t*1.1+r*14.)*.03;q=mat2(cos(a),sin(a),-sin(a),cos(a))*p*(1.+sin(t*.9)*.015);z=-r*.35;}
+      vec4 m=modelViewMatrix*vec4(q*W,z*W,1.);m.xy+=uBend*m.z*m.z;gl_Position=projectionMatrix*m;}`,
+    fragmentShader:'uniform sampler2D a,b;uniform float mx,fl,op;varying vec2 v;void main(){vec4 c=mix(texture2D(a,v),texture2D(b,v),mx);float o=0.;for(int i=0;i<8;i++){float h=float(i)*.7854;o=max(o,texture2D(a,v+vec2(cos(h),sin(h)*1.78)*.0055).a);}c=vec4(mix(vec3(.09,.06,.17),c.rgb,c.a),max(c.a,o));if(c.a<.01)discard;c.rgb=mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,1.12);c.rgb=mix(c.rgb,vec3(1.,.95,.75),fl);gl_FragColor=vec4(c.rgb,c.a*op);}'}));
+  m.frustumCulled=false;m.renderOrder=6.4;m.u=u;m.q=q;return m};
+/* the same bend, worked out here, so the storm orbs ride on the painting */
+const paintDy=(k,x,t)=>{const a=Math.abs(x);if(k===0)return Math.sin(t*2-a*3.2)*Math.pow(Math.max(a-.05,0)*2.2,1.5)*.1;const s=(l,h)=>{const q=clamp((a-l)/(h-l),0,1);return q*q*(3-2*q)};if(k===1)return Math.sin(t*1.7+x*7)*s(.12,.42)*.034;if(k===2)return Math.sin(t*3.2-a*6)*s(.19,.4)*.04;return 0};
+M.orb=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6.2,6.2),M._orb||(M._orb=new THREE.MeshBasicMaterial({map:artTex('orb',1),transparent:true,depthWrite:false,toneMapped:false,fog:false})));m.renderOrder=6.6;return m};
+M.halo=r=>{const g=new THREE.Group(),c=new THREE.MeshBasicMaterial({color:'#fff2a0',transparent:true,opacity:.9,depthWrite:false,toneMapped:false,fog:false});for(const[a,b]of[[1,.09],[1.35,.05]]){const m=new THREE.Mesh(new THREE.TorusGeometry(r*a,r*b,8,44),c);m.renderOrder=6.6;g.add(m)}return g};
 /* ---------- pickups ---------- */
 M.items={
   bolt(){const k=new Kit(),s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*6.283,r=(i%6<3)?.98:.76;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const h=new THREE.Path();h.absarc(0,0,.36,0,6.283,true);s.holes.push(h);k.add('glow',new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}),'#c87400',[0,0,-.1]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,.2]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,-.2]);return k},
