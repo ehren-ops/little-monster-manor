@@ -15,7 +15,7 @@ unknown = set()
 
 
 def words_of(line):
-    found = re.findall(r"[a-z']+", line.lower().replace('-', ' '))
+    found = re.findall(r"[a-z']+", line.lower().replace('-', ' ').replace('\u2019', "'"))
     for w in found:
         if d.lookup_word(w) is None:
             if w not in EXTRA:
