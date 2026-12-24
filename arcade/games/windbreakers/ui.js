@@ -34,7 +34,7 @@ $('launch').onclick=()=>{A.start();SFX.go();comic(sel)};
 /* ---------- comic pages ---------- */
 let cp=0;
 function comic(i){
-  mode='comic';scr('comic');cp=0;const m=MISSIONS[i];$('page').innerHTML=m.comic.map(c=>{const w=c.who==='YOU'?sv.pilot:c.who===sv.pilot&&c.who!=='gale'?c.who:c.who;return`<div class="pn" style="background:${c.bg}">${c.cap?`<div class="cap">${c.cap}</div>`:''}<div class="who">${face(w,c.mood)}</div>${c.pair?`<div class="who r">${c.pair==='YOU'?face(sv.pilot,'shock'):face(c.pair,'happy')}</div>`:''}${c.sfx?`<div class="sfx">${c.sfx}</div>`:''}<div class="bub">${c.say}</div>${c.say2?`<div class="bub two">${c.say2}</div>`:''}</div>`}).join('');A.play(4);panel();
+  mode='comic';scr('comic');cp=0;const m=MISSIONS[i];$('page').innerHTML=m.comic.map(c=>{const w=c.who==='YOU'?sv.pilot:c.who===sv.pilot&&c.who!=='gale'?c.who:c.who;return`<div class="pn" style="background:${c.bg}">${c.cap?`<div class="cap">${c.cap}</div>`:''}<div class="who">${face(w,c.mood)}</div>${c.pair?`<div class="who r">${c.pair==='YOU'?face(sv.pilot,'shock'):face(c.pair,'ok')}</div>`:''}${c.sfx?`<div class="sfx">${c.sfx}</div>`:''}<div class="bub">${c.say}</div>${c.say2?`<div class="bub two">${c.say2}</div>`:''}</div>`}).join('');A.play(4);panel();
 }
 function panel(){const L=$('page').children;if(cp<L.length){L[cp].classList.add('in');const c=MISSIONS[sel].comic[cp];SFX.panel();setTimeout(()=>SFX.talk(c.who==='YOU'?sv.pilot:c.who),180);cp++;$('next').textContent=cp<L.length?'NEXT':'FLY'}else fly()}
 $('next').onclick=e=>{e.stopPropagation();panel()};$('comic').onclick=()=>{if(cp<$('page').children.length)panel()};$('skip').onclick=e=>{e.stopPropagation();fly()};
@@ -94,7 +94,7 @@ function frame(t){
   requestAnimationFrame(frame);let raw_=last?t-last:16;last=t;sm=mix(sm,Math.min(raw_,45),.25);const dt=sm/1000;if(mode==='load')return;
   /* keep it smooth: soften the picture before the motion */
   if(mode==='fly'){avg=mix(avg,Math.min(raw_,80),.04);if(++frames>150){if(avg>25&&G.q>.5){G.q=Math.max(.5,G.q-.15);G.size(innerWidth,innerHeight);frames=0;avg=16}else frames=100}}
-  tick(dt);G.render();
+  tick(dt);const k=$('key');if(mode!=='title'||!k.naturalWidth)G.render();
 }
 function tick(dt){
   if(mode==='pause')return;U.time.value+=dt;slowT-=dt;slow=damp(slow,slowT>0?.32:1,7,dt);const sd=dt*slow;
@@ -117,7 +117,7 @@ function paint(){
 const fit=()=>{if(G.w!==innerWidth||G.h!==innerHeight)G.size(innerWidth,innerHeight);if(mode==='pause'||mode==='load')return};
 addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(()=>{fit();setTimeout(fit,350)},60)});
 setTimeout(async()=>{
-  try{await Promise.race([Promise.all([document.fonts.load('40px Bangers'),document.fonts.load('800 16px Nunito')]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
+  try{await Promise.race([Promise.all([document.fonts.load('40px Bangers'),document.fonts.load('800 16px Nunito'),$('key').decode()]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
   try{
     G.q=.9;G.init($('gl'));buildMaterials();W.initStreaks();W.clouds=new Clouds(100);FX.init();G.size(innerWidth,innerHeight);W.load(0);fleet=['june','brick','ink','pip'].map(makeShip);mode='title';scr('title');$('load').hidden=true;requestAnimationFrame(frame);
   }catch(e){console.error(e);$('load').querySelector('b').textContent='NO LIGHT HERE';$('tip').textContent='This game needs 3D graphics, and this browser could not start them. Try reloading, or a newer phone or browser.'}
