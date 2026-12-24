@@ -17,9 +17,12 @@ function buildMaterials(){
   MAT.rock=S({metalness:0,roughness:.95,map:rock,bumpMap:rock,bumpScale:.14,envMapIntensity:.5});
   MAT.glass=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.75,roughness:.06,envMapIntensity:1.9});
   MAT.glow=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
-  MAT.flash=new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false});
-  MAT.window=S({metalness:.5,roughness:.25,envMapIntensity:.9,emissive:0xffffff,emissiveIntensity:1.5});
-  MAT.window.emissiveMap=tex(256,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const C=['#ffd48a','#7fe9ff','#ff8ad8','#fff2cf','#ffb35c'];for(let y=4;y<h;y+=16)for(let i=4;i<w;i+=16){const on=R();if(on<.42){x.globalAlpha=.35+R()*.65;x.fillStyle=pick(C);x.fillRect(i,y,10,9)}}},{rep:[1,1]});
+  MAT.flash=new THREE.MeshBasicMaterial({color:0xff9a3a,toneMapped:false});
+  /* comic ink line around everything that matters. Enemies get a loud color that nothing else in that place uses */
+  const line=(c,w,fog)=>new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{c:{value:raw(c)},w:{value:w},ink:U.ink,uBend:U.bend,fogC:{value:scene.fog.color},den:{value:.002},fg:{value:fog}},vertexShader:'attribute vec3 sn;uniform float w,ink;uniform vec2 uBend;varying float dz;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*sn);float z=max(-p.z,6.);p.xy+=n.xy*w*ink*min(z,150.);p.z-=.02*w;p.xy+=uBend*p.z*p.z;dz=-p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c,fogC;uniform float den,fg;varying float dz;void main(){gl_FragColor=vec4(mix(c,fogC,(1.-exp(-den*den*dz*dz))*fg),1.);}'});
+  MAT.lineInk=line('#17102b',2,0);MAT.lineFoe=line('#e0103a',2.7,0);MAT.lineRock=line('#17102b',2.6,.85);MAT.linePick=line('#17102b',2,0);
+  MAT.window=S({metalness:.5,roughness:.25,envMapIntensity:.9,emissive:0xffffff,emissiveIntensity:1.15});
+  MAT.window.emissiveMap=tex(256,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);const C=['#ffd48a','#7fe9ff','#ff8ad8','#fff2cf','#ffb35c'];for(let y=4;y<h;y+=16)for(let i=4;i<w;i+=16){const on=R();if(on<.24){x.globalAlpha=.25+R()*.45;x.fillStyle=pick(C);x.fillRect(i,y,10,9)}}},{rep:[1,1]});
 }
 /* gather parts by material, then merge each into one mesh */
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler();
@@ -37,8 +40,13 @@ class Kit{
   }
   two(mat,g,c,p,r=[0,0,0],s=[1,1,1]){if(typeof s==='number')s=[s,s,s];this.add(mat,g,c,p,r,s);return this.add(mat,g,c,[-p[0],p[1],p[2]],[r[0],-r[1],-r[2]],[-s[0],s[1],s[2]])}
   geos(){const o={};for(const k in this.b){const L=this.b[k],g=new THREE.BufferGeometry();for(const[a,sz]of[['position',3],['normal',3],['uv',2],['color',3]]){let n=0;for(const q of L)n+=q[a].length;const f=new Float32Array(n);n=0;for(const q of L){f.set(q[a],n);n+=q[a].length}g.setAttribute(a,new THREE.BufferAttribute(f,sz))}g.computeBoundingSphere();o[k]=g}return o}
-  proto(shadow=true){const g=this.geos();return()=>{const G=new THREE.Group();for(const k in g){const m=new THREE.Mesh(g[k],MAT[k]);m.userData.mat=MAT[k];m.castShadow=shadow&&k!=='glow';m.receiveShadow=k!=='glow'&&k!=='glass';G.add(m)}return G}}
+  proto(shadow=true,ol){const g=this.geos(),og=ol&&outlineGeo(g);return()=>{const G=new THREE.Group();if(og){const m=new THREE.Mesh(og,MAT[ol]);m.renderOrder=-1;G.add(m)}for(const k in g){const m=new THREE.Mesh(g[k],MAT[k]);m.userData.mat=MAT[k];m.castShadow=shadow&&k!=='glow';m.receiveShadow=k!=='glow'&&k!=='glass';G.add(m)}return G}}
 }
+function outlineGeo(g){
+  const L=Object.keys(g).filter(k=>k!=='glow'||Object.keys(g).length===1).map(k=>g[k]);let n=0;for(const q of L)n+=q.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),H=new Map(),K=new Array(n);let o=0;
+  for(const q of L){P.set(q.attributes.position.array,o*3);const a=q.attributes.normal.array,p=q.attributes.position.array;for(let i=0;i<p.length/3;i++){const k=Math.round(p[i*3]*200)+'_'+Math.round(p[i*3+1]*200)+'_'+Math.round(p[i*3+2]*200);let v=H.get(k);if(!v)H.set(k,v=[0,0,0]);v[0]+=a[i*3];v[1]+=a[i*3+1];v[2]+=a[i*3+2];K[o+i]=v}o+=p.length/3}
+  for(let i=0;i<n;i++){const v=K[i],l=Math.hypot(...v)||1;N[i*3]=v[0]/l;N[i*3+1]=v[1]/l;N[i*3+2]=v[2]/l}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('sn',new THREE.BufferAttribute(N,3));r.computeBoundingSphere();return r}
 /* smooth hull through a list of cross sections [z, half width, half height, y, squareness] */
 function loft(S,seg=28,cap=true){
   const P=[],N=[],T=[],I=[],n=S.length,pt=(s,a)=>{const e=2/(s[4]||2),c=Math.cos(a),q=Math.sin(a);return[Math.sign(c)*Math.pow(Math.abs(c),e)*s[1],Math.sign(q)*Math.pow(Math.abs(q),e)*s[2]+(s[3]||0),s[0]]};
@@ -68,10 +76,10 @@ const HP=Math.PI/2;
 const stripe=(a,b,f)=>{const A=lin(a),B=lin(b);return(x,y,z,nx,ny)=>f(x,y,z,nx,ny)?B:A};
 function engine(k,x,y,z,r,c,ring){k.two('metal',cyl(r*.82,r,r*1.6,24,true),'#8b93a8',[x,y,z],[HP,0,0]);k.two('metal',tor(r*.86,r*.13,8,24),ring||'#d8dce8',[x,y,z+r*.8]);k.two('glow',cyl(r*.72,r*.72,.06,20),c,[x,y,z+r*.5],[HP,0,0])}
 M.ships={
-  june(){const k=new Kit(),W='#f4f1e6',T='#12a7a0',O='#ff5a3c';
-    k.add('paint',loft([[-4.3,.03,.03,-.12],[-3.6,.2,.15,-.1],[-2.4,.42,.32,-.04],[-.9,.66,.52,.06,2.3],[.8,.74,.56,.08,2.6],[2.2,.58,.44,.08,2.6],[2.9,.4,.32,.08,2.4]]),stripe(W,T,(x,y,z)=>z<-3.05||Math.abs(z-1.9)<.18||(y<-.22&&z>-2.4)));
+  june(){const k=new Kit(),W='#f1ead6',T='#0d8f98',O='#ff4a2a';
+    k.add('paint',loft([[-4.3,.03,.03,-.12],[-3.6,.2,.15,-.1],[-2.4,.42,.32,-.04],[-.9,.66,.52,.06,2.3],[.8,.74,.56,.08,2.6],[2.2,.58,.44,.08,2.6],[2.9,.4,.32,.08,2.4]]),stripe(T,W,(x,y,z)=>Math.abs(x)<.2&&y>0||Math.abs(z-1.9)<.18||z<-3.3));
     k.add('glass',loft([[-1.9,.05,.04,.3],[-1.35,.3,.26,.36],[-.5,.38,.42,.42],[.45,.3,.32,.44],[1.1,.05,.06,.46]]),'#1c3448');
-    k.two('paint',wing(3.7,2.3,.85,-1.15,.32,.17),stripe(W,O,(x,y,z)=>Math.abs(x)>3.45),[.5,0,.1]);
+    k.two('paint',wing(3.7,2.3,.85,-1.15,.32,.17),stripe(O,W,(x,y,z)=>Math.abs(x)>3.2&&Math.abs(x)<3.6),[.5,0,.1]);
     k.two('paint',box(.05,.03,.9),T,[2.6,.36,.1],[0,-.29,.08],[1.6,1,1]);k.two('paint',wing(1.35,1.1,.5,.75,1.05,.09),T,[.35,.25,1.7]);k.two('paint',loft([[-.9,.03,.03],[-.5,.17,.17],[.7,.2,.2],[1.1,.13,.13]],16),O,[4.2,.33,-.5]);
     k.two('metal',cyl(.055,.07,1.7,10),'#aab0c4',[1.95,.02,-1.1],[HP,0,0]);k.two('metal',loft([[-1.5,.2,.18,0,3],[-1,.34,.3,0,3],[1.1,.36,.33]],18),'#c9cfdd',[.92,-.06,1.6]);engine(k,.92,-.06,2.9,.36,'#5ff5ff');k.two('glow',ball(.07,8,6),'#ff5040',[4.2,.33,-1.42]);return k},
   brick(){const k=new Kit(),A='#e8912b',C='#4a4654',S='#d9cdb8';
@@ -133,9 +141,9 @@ M.bossParts={
   wheel(){const k=new Kit();k.add('metal',tor(6.2,.7,12,56),'#6d6878',[0,0,0],[0,HP,0]);k.add('metal',cyl(1.6,1.6,3.4,28),'#e0a020',[0,0,0],[0,0,HP]);for(let i=0;i<6;i++)k.add('metal',box(.8,12,.8),'#4a4654',[0,0,0],[i*Math.PI/6,0,0]);for(let i=0;i<12;i++){const a=i/12*6.283;k.add('paint',loft([[-1,.3,.3,0,4],[0,1.5,1.3,0,5],[1.2,1.7,1.4,.2,5]],14),i%2?'#e0a020':'#c43a1e',[0,Math.sin(a)*6.8,Math.cos(a)*6.8],[-a,0,0])}return k}};
 /* ---------- pickups ---------- */
 M.items={
-  bolt(){const k=new Kit(),s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*6.283,r=(i%6<3)?.98:.76;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const h=new THREE.Path();h.absarc(0,0,.36,0,6.283,true);s.holes.push(h);k.add('metal',new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}),'#ffc531',[0,0,-.1]);k.add('glow',tor(.52,.05,8,28),'#ffb000',[0,0,.18]);k.add('glow',tor(.52,.05,8,28),'#ffb000',[0,0,-.18]);return k},
+  bolt(){const k=new Kit(),s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*6.283,r=(i%6<3)?.98:.76;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const h=new THREE.Path();h.absarc(0,0,.36,0,6.283,true);s.holes.push(h);k.add('glow',new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}),'#c87400',[0,0,-.1]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,.2]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,-.2]);return k},
   ring(){const k=new Kit();k.add('glow',tor(3.1,.17,12,56),'#66f6ff');k.add('metal',tor(3.1,.3,12,56),'#dff6ff',[0,0,-.2]);for(let i=0;i<8;i++){const a=i/8*6.283;k.add('metal',cone(.32,.8,10),'#ffd23f',[Math.cos(a)*3.6,Math.sin(a)*3.6,0],[0,0,a-HP])}return k},
   heart(){const k=new Kit();k.add('glow',ball(.55,18,12),'#ff5a78',[-.38,.25,0]);k.add('glow',ball(.55,18,12),'#ff5a78',[.38,.25,0]);k.add('glow',cone(.86,1.25,22),'#ff5a78',[0,-.48,0],[Math.PI,0,0],[1,1,.62]);k.add('metal',tor(1.45,.1,10,40),'#ffffff');return k},
   power(){const k=new Kit();k.add('glow',new THREE.OctahedronGeometry(.8,0),'#ffe14a',[0,0,0],[0,0,0],[.8,1.3,.8]);k.add('metal',tor(1.4,.12,10,40),'#ffd23f',[0,0,0],[.5,0,0]);k.add('metal',tor(1.4,.12,10,40),'#ffd23f',[0,0,0],[-.5,HP,0]);return k},
   jar(){const k=new Kit();k.add('glass',loft([[-1.5,.8,.8],[-1.3,1.1,1.1],[.8,1.15,1.15],[1.2,.8,.8],[1.5,.75,.75]],28),'#7fc4e8',[0,0,0],[-HP,0,0]);k.add('metal',cyl(.88,.88,.45,26),'#e3b04b',[0,1.7,0]);k.add('glow',ball(.8,18,12),'#e9fbff',[0,-.2,0]);k.add('glow',tor(1.7,.07,8,44),'#fff6b0',[0,0,0],[HP,0,0]);return k}};
-M.get=(set,n)=>{const c=M._c=M._c||{},key=set+n;if(!c[key])c[key]=M[set][n]().proto();return c[key]()};
+M.get=(set,n)=>{const c=M._c=M._c||{},key=set+n;if(!c[key])c[key]=M[set][n]().proto(false,{ships:'lineInk',foes:'lineFoe',bosses:'lineInk',bossParts:'lineFoe',items:'linePick'}[set]);return c[key]()};

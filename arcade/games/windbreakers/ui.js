@@ -38,7 +38,13 @@ function comic(i){
 }
 function panel(){const L=$('page').children;if(cp<L.length){L[cp].classList.add('in');const c=MISSIONS[sel].comic[cp];SFX.panel();setTimeout(()=>SFX.talk(c.who==='YOU'?sv.pilot:c.who),180);cp++;$('next').textContent=cp<L.length?'NEXT':'FLY!'}else fly()}
 $('next').onclick=e=>{e.stopPropagation();panel()};$('comic').onclick=()=>{if(cp<$('page').children.length)panel()};$('skip').onclick=e=>{e.stopPropagation();fly()};
-const busy=f=>{$('tip').textContent=pick(ALLOC);$('load').hidden=false;mode='load';setTimeout(()=>setTimeout(()=>{f();G.r.compile(scene,camera);last=0;$('load').hidden=true},30),40)};
+/* build and upload everything a mission needs before it starts, so nothing freezes mid flight */
+function warm(){
+  const g=new THREE.Group(),add=m=>{m.traverse(c=>c.frustumCulled=false);m.scale.setScalar(.01);g.add(m)};if(mode==='fly'){
+    for(const n of['drone','dart','bagger','turret','mine'])add(M.get('foes',n));for(const n of['ring','heart','power','jar'])add(M.get('items',n));for(const n in M.bossParts)add(M.get('bossParts',n));add(M.get('bosses',MISSIONS[mi].boss.id));
+    for(const k of['arch','pillar']){W.obstacle(k,0,-400,D+60)}const f=new THREE.Mesh(new THREE.PlaneGeometry(1,1),MAT.flash);add(f);for(const w of FX.words)G.r.initTexture(w.map);FX.shots([{x:0,y:-300,z:-50,vx:0,vy:0,vz:-1,s:1}],[{x:0,y:-300,z:-50,vx:0,vy:0,vz:1,s:1}],D)}
+  g.position.set(0,8,-D-60);scene.add(g);if(mode==='fly')flyCam(.016);G.render();scene.remove(g);for(const o of W.obs)W.root.remove(o.m);W.obs=[];G.r.compile(scene,camera)}
+const busy=f=>{$('tip').textContent=pick(ALLOC);$('load').hidden=false;mode='load';setTimeout(()=>setTimeout(()=>{f();warm();last=0;$('load').hidden=true},30),40)};
 const fly=()=>{SFX.go();busy(()=>{scr(null);if(padm)padm.visible=false;begin(sel)})};
 /* ---------- endings ---------- */
 function lost(){hud(false);radioClear();sv.bolts+=run.bolts;sv.xp[sv.pilot]+=Math.round(run.xp*.6);store();scr('over');$('ocard').innerHTML=`<h2>BLOWN AWAY</h2><div class="talk"><div class="mug">${face('gale','ok')}</div><p>${pick(['We patched the ship with a cardigan. Off you go.','You nearly had it, dear. Have a biscuit and try again.','That was a very brave crash.'])}</p></div><p>You keep your ${Math.floor(run.bolts)} bolts. Upgrades help!</p><div class="row"><button class="go" type="button" id="o1">TRY AGAIN</button><button class="go alt" type="button" id="o2">HANGAR</button></div>`;$('o1').onclick=()=>perkGate(fly);$('o2').onclick=()=>perkGate(()=>busy(()=>hangar('shop')))}
@@ -56,7 +62,7 @@ $('pause').onclick=pause;$('play').onclick=()=>{A.start();A.mute(!sv.snd);SFX.go
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();A.ctx&&A.ctx.suspend()}else A.ctx&&A.ctx.resume()});
 addEventListener('pointerdown',()=>{if(A.ctx&&A.ctx.state==='suspended')A.ctx.resume()});
 /* ---------- controls ---------- */
-{let id=null,lx=0,ly=0,tp=0;const t=$('touch');t.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;lx=e.clientX;ly=e.clientY;try{t.setPointerCapture(id)}catch(_){}inp.fire=true;const n=performance.now();if(n-tp<260)roll();tp=n});
+{let id=null,lx=0,ly=0,tp=0;const t=$('touch');t.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;lx=e.clientX;ly=e.clientY;try{t.setPointerCapture(id)}catch(_){}inp.fire=true;});
   t.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const k=G.w<G.h?33/G.w:38/G.w*1.25;inp.dx+=(e.clientX-lx)*k;inp.dy-=(e.clientY-ly)*k;lx=e.clientX;ly=e.clientY});const up=e=>{if(e.pointerId===id){id=null;inp.fire=false}};for(const n of['pointerup','pointercancel'])t.addEventListener(n,up);
   const btn=(b,d,u)=>{const e=$(b);e.addEventListener('pointerdown',v=>{v.preventDefault();e.classList.add('dn');d()});for(const n of['pointerup','pointercancel','pointerleave'])e.addEventListener(n,()=>{e.classList.remove('dn');u&&u()})};btn('b_boost',()=>inp.boost=true,()=>inp.boost=false);btn('b_roll',()=>roll());btn('b_sp',()=>special())}
 const K={};const kx=()=>{inp.x=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);inp.y=(K.ArrowUp||K.KeyW?1:0)-(K.ArrowDown||K.KeyS?1:0);inp.boost=!!(K.ShiftLeft||K.ShiftRight);inp.brake=!!K.KeyZ;inp.fire=!!K.Space};
@@ -69,7 +75,7 @@ window.PADCFG={mode:()=>mode==='fly'?'play':mode==='load'?'off':'menu',
   help:[['Fly','Left stick'],['Fire','{a}'],['Special','{x}'],['Roll','{b}, {lb} or {rb}'],['Boost and slow','{rt} and {lt}'],['Pause','{menu}'],['Hangar tabs','{lb} and {rb}']]};
 const cyc=d=>{const L=['crew','shop','map','opt'];tab=L[(L.indexOf(tab)+d+4)%4];SFX.ui();draw()};
 /* ---------- main loop ---------- */
-let last=0,slowN=0,avg=16,frames=0;
+let last=0,sm=16,slowN=0,avg=16,frames=0;
 function idle(dt){
   T+=dt;const h=mode==='hangar'||mode==='comic',por=G.w<G.h;FX.shots([],[],D);for(const m of FX.bolts)m.count=0;FX.shield.visible=false;
   if(h){spin=damp(spin,.35,1.5,dt);ship.rotation.y+=spin*dt;ship.position.set(0,9.2+Math.sin(T*1.6)*.22,-D);ship.body.rotation.z=Math.sin(T*1.1)*.05;flames(ship,-.2);ship.tr.forEach(t=>t.clear());if(padm){padm.visible=true;padm.position.set(0,5.6,-D)}
@@ -79,9 +85,9 @@ function idle(dt){
 }
 let fleet=[];
 function frame(t){
-  requestAnimationFrame(frame);let raw_=last?t-last:16;last=t;const dt=Math.min(.045,raw_/1000);if(mode==='load')return;
+  requestAnimationFrame(frame);let raw_=last?t-last:16;last=t;sm=mix(sm,Math.min(raw_,45),.25);const dt=sm/1000;if(mode==='load')return;
   /* keep it smooth: soften the picture before the motion */
-  if(mode==='fly'){avg=mix(avg,Math.min(raw_,80),.04);if(++frames>150){if(avg>25&&G.q>.5){G.q=Math.max(.5,G.q-.15);if(G.q<.75)G.r.shadowMap.enabled=false,G.sun.castShadow=false;G.size(innerWidth,innerHeight);frames=0;avg=16}else frames=100}}
+  if(mode==='fly'){avg=mix(avg,Math.min(raw_,80),.04);if(++frames>150){if(avg>25&&G.q>.5){G.q=Math.max(.5,G.q-.15);G.size(innerWidth,innerHeight);frames=0;avg=16}else frames=100}}
   tick(dt);G.render();
 }
 function tick(dt){
@@ -102,12 +108,12 @@ function paint(){
   const r=$('ret');_p.set(P.ax,P.ay,-D-75).applyMatrix4(camera.matrixWorldInverse);_p.x+=U.bend.value.x*_p.z*_p.z;_p.y+=U.bend.value.y*_p.z*_p.z;_p.applyMatrix4(camera.projectionMatrix);r.style.transform=`translate(${((_p.x*.5+.5)*G.w).toFixed(1)}px,${((.5-_p.y*.5)*G.h).toFixed(1)}px)`;r.classList.toggle('lock',!!P.lock);r.style.display=P.dead||endT>0?'none':'';
 }
 /* ---------- begin ---------- */
-const fit=()=>{G.size(innerWidth,innerHeight);if(mode==='pause'||mode==='load')return};
-addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(fit,60)});
+const fit=()=>{if(G.w!==innerWidth||G.h!==innerHeight)G.size(innerWidth,innerHeight);if(mode==='pause'||mode==='load')return};
+addEventListener('resize',()=>{clearTimeout(fit.t);fit.t=setTimeout(()=>{fit();setTimeout(fit,350)},60)});
 setTimeout(async()=>{
   try{await Promise.race([Promise.all([document.fonts.load('40px Bangers'),document.fonts.load('800 16px Nunito')]),new Promise(r=>setTimeout(r,1800))])}catch(e){}
   try{
-    G.q=Math.min(1,.9);G.init($('gl'));buildMaterials();W.initStreaks();W.clouds=new Clouds(100);FX.init();G.size(innerWidth,innerHeight);W.load(0);fleet=['june','brick','ink','pip'].map(makeShip);mode='title';scr('title');$('load').hidden=true;requestAnimationFrame(frame);
+    G.q=.9;G.init($('gl'));buildMaterials();W.initStreaks();W.clouds=new Clouds(100);FX.init();G.size(innerWidth,innerHeight);W.load(0);fleet=['june','brick','ink','pip'].map(makeShip);mode='title';scr('title');$('load').hidden=true;requestAnimationFrame(frame);
   }catch(e){console.error(e);$('load').querySelector('b').textContent='NO WIND HERE';$('tip').textContent='This game needs 3D graphics, and this browser could not start them. Try reloading, or a newer phone or browser.'}
 },30);
 window.__wb={get s(){return{mode,D,hp:P&&P.hp,max:P&&P.max,foes:foes.length,boss:boss&&{on:boss.on,open:boss.open,parts:boss.parts.map(p=>p.hp|0),core:boss.core.hp|0,dead:boss.dead},run,T}},
