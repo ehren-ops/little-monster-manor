@@ -77,23 +77,39 @@ function floatText(x,h,z,text,cls){
 // ---- camera: rides behind the active player
 const cam={target:new THREE.Vector3(0,0,WZ(1850)),dir:new THREE.Vector3(0,0,-1),yaw:0,zoom:1,user:1,map:false,intro:0,drag:null};
 function focus(p){if(p&&p.g)cam.who=p}
+/* where the path goes from here: a point a few tiles ahead, so bends are seen early */
+function ahead(p,n){let i=p.pos,h=0;const pts=[];for(let k=0;k<n;k++){const t=tiles[i];if(!t.next.length)break;const via=route&&route.ids?t.next.find(x=>route.ids.has(x)):undefined;i=via===undefined?t.next[0]:via;pts.push(tiles[i])}return pts}
+const rig={pos:new THREE.Vector3(),vel:new THREE.Vector3(),yaw:0,yv:0,k:1,kv:0,who:null,ok:false};
 function headingAt(p){
-  const t=tiles[p.pos],n=t.next.length?tiles[t.next[0]]:t,m=n.next.length?tiles[n.next[0]]:n;
-  const d=new THREE.Vector3(WX(m.x)-WX(t.x),0,WZ(m.y)-WZ(t.y)).normalize();
-  return d.multiplyScalar(.6).add(new THREE.Vector3(0,0,-.75)).normalize();
+  const t=tiles[p.pos],pts=ahead(p,5);if(!pts.length)return rig.ok?new THREE.Vector3(Math.sin(rig.yaw),0,-Math.cos(rig.yaw)):new THREE.Vector3(0,0,-1);
+  const d=new THREE.Vector3();pts.forEach((q,i)=>{const w=[.7,1,1.2,1,.7][i];d.x+=(WX(q.x)-WX(t.x))*w;d.z+=(WZ(q.y)-WZ(t.y))*w});d.normalize();
+  return d.multiplyScalar(.86).add(new THREE.Vector3(0,0,-.14)).normalize();
 }
+/* a spring that arrives without overshoot */
+function damp1(v,to,vel,T,dt){const w=2/T,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=v-to,m=(vel+w*c)*dt;return[to+(c+m)*e,(vel-w*m)*e]}
+function ride(dt,snap){
+  const p=cam.who;if(!p||!p.g)return;const w=p.tw,b=tiles[p.pos],to=new THREE.Vector3();
+  if(w)to.lerpVectors(w.from,w.to,w.k);else to.copy(p.g.position);to.y=w?w.from.y+(w.to.y-w.from.y)*w.k:to.y;
+  const d=headingAt(p);let a=Math.atan2(d.x,-d.z);
+  if(snap||!rig.ok){rig.pos.copy(to);rig.vel.set(0,0,0);rig.yaw=a;rig.yv=0;rig.ok=true;rig.who=p;return}
+  const far=rig.pos.distanceTo(to),T=rig.who!==p||far>16?.55:.2;if(far<6)rig.who=p;
+  ['x','y','z'].forEach(n=>{const r=damp1(rig.pos[n],to[n],rig.vel[n],n==='y'?.4:T,dt);rig.pos[n]=r[0];rig.vel[n]=r[1]});
+  a=rig.yaw+Math.atan2(Math.sin(a-rig.yaw),Math.cos(a-rig.yaw));const r=damp1(rig.yaw,a,rig.yv,.85,dt);rig.yaw=r[0];rig.yv=clamp1(r[1],1.9);
+  if((w||cam.moved!==p)&&!cam.drag)cam.yaw*=Math.exp(-dt*2.6);if(!w)cam.moved=p;
+}
+const clamp1=(v,m)=>Math.max(-m,Math.min(m,v));
 function desired(){
-  const p=cam.who,pos=p?p.g.position:new THREE.Vector3(0,0,WZ(1850));
-  const dir=(p?headingAt(p):new THREE.Vector3(0,0,-1)).applyAxisAngle(new THREE.Vector3(0,1,0),cam.yaw);
+  const p=cam.who,pos=p&&rig.ok?rig.pos.clone():new THREE.Vector3(0,0,WZ(1850));
+  const dir=(p&&rig.ok?new THREE.Vector3(Math.sin(rig.yaw),0,-Math.cos(rig.yaw)):new THREE.Vector3(0,0,-1)).applyAxisAngle(new THREE.Vector3(0,1,0),cam.yaw);
   const tall=camera.aspect<1?1.18:1,k=cam.zoom*cam.user*tall;
   if(cam.feature){const f=cam.feature,away=pos.clone().sub(f).setY(0).normalize();
     return{dir,look:f.clone().add(new THREE.Vector3(0,cam.featureY??5,0)),eye:f.clone().addScaledVector(away,(cam.featureDist??(camera.aspect<1?30:21))*cam.user).add(new THREE.Vector3(0,cam.featureUp??13,0))}}
   if(cam.map)return{dir,look:pos.clone(),eye:pos.clone().add(new THREE.Vector3(0,75*cam.user,22))};
-  return{dir,look:pos.clone().addScaledVector(dir,9*k).add(new THREE.Vector3(0,1.2,0)),
-    eye:pos.clone().addScaledVector(dir,-13*k).add(new THREE.Vector3(0,10*k,0))};
+  return{dir,look:pos.clone().addScaledVector(dir,(camera.aspect<1?8:10)*k).add(new THREE.Vector3(0,.8,0)),
+    eye:pos.clone().addScaledVector(dir,(camera.aspect<1?-13.5:-14)*k).add(new THREE.Vector3(0,(camera.aspect<1?12:10.5)*k,0))};
 }
 const eye=new THREE.Vector3(),look=new THREE.Vector3();
-function snapCam(){const d=desired();eye.copy(d.eye);look.copy(d.look)}
+function snapCam(){ride(0,true);const d=desired();eye.copy(d.eye);look.copy(d.look)}
 function flyover(){cam.intro=5}
 let tour=0;
 function moveCam(dt){
@@ -103,12 +119,12 @@ function moveCam(dt){
     eye.set(Math.sin(tour*.13)*9,13,z+24);look.set(0,5,z-10);
     camera.position.copy(eye);camera.lookAt(look);return;
   }
-  const d=desired();
+  ride(dt);const d=desired(),fol=!cam.feature&&!cam.map;cam.ease=fol?Math.min(1,(cam.ease||0)+dt/1.1):0;
   if(cam.intro>0){
     cam.intro-=dt;const f=Math.max(0,cam.intro/5),e=f*f*(3-2*f);
     const far=new THREE.Vector3(0,30,WZ(330)),farLook=new THREE.Vector3(0,6,WZ(120));
     eye.copy(d.eye).lerp(far,e);look.copy(d.look).lerp(farLook,e);eye.y+=Math.sin(Math.PI*e)*14;
-  }else{const a=1-Math.exp(-dt*2.2);eye.lerp(d.eye,a);look.lerp(d.look,a)}
+  }else{const a=1-Math.exp(-dt*(2.4+cam.ease*cam.ease*20));eye.lerp(d.eye,a);look.lerp(d.look,a)}
   camera.position.copy(eye);camera.lookAt(look);
 }
 function layout(){
@@ -132,8 +148,12 @@ function drawMini(){
   mini.font='18px sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText('🏰',X(CASTLE.x),Y(CASTLE.y));
   players.forEach((p,i)=>{if(p.pos===undefined)return;const t=tiles[p.pos];mini.fillStyle=p.color;mini.beginPath();mini.arc(X(t.x)+(i%2?5:-5),Y(t.y),i===turn?9:6,0,7);mini.fill();mini.fillText(p.emoji,X(t.x)+(i%2?5:-5),Y(t.y))});
 }
-let last=0,miniT=0;
+let last=0,miniT=0,seeT=0,slowN=0,fineN=0,pr=Math.min(window.devicePixelRatio||1,1.75),skip=false;
 function frame(ms){
+  const title=!document.getElementById('setup').hidden;
+  if(title&&(skip=!skip)){requestAnimationFrame(frame);return}
+  const real=(ms-last*1000)/(title?2:1);
+  if(last&&real<400){if(real>30)slowN++;else fineN++;if(slowN+fineN>=45){if(slowN>27&&pr>1){pr=Math.max(1,pr-.25);renderer.setPixelRatio(pr);layout()}slowN=fineN=0}}
   const t=ms/1000,dt=Math.min(.05,t-last||.016);last=t;
   anim.forEach(f=>f(t,dt));
   tiles.forEach(tl=>{const c=tl.candy;if(c&&!c.userData.eating){c.rotation.y=Math.sin(t*1.3+tl.i)*.7;c.position.y=tl.h+2+Math.sin(t*2+tl.i)*.25}});
@@ -142,6 +162,7 @@ function frame(ms){
   for(let i=parts.length-1;i>=0;i--){const q=parts[i];q.life-=dt;q.v.y-=14*dt;q.s.position.addScaledVector(q.v,dt);q.s.material.opacity=Math.min(1,q.life*2);
     if(q.life<=0){scene.remove(q.s);q.s.material.dispose();parts.splice(i,1)}}
   moveCam(dt);
+  if((seeT-=dt)<0){seeT=.3;const c=camera.position,R=cam.map?400:95;tiles.forEach(tl=>{if(tl.candy)tl.candy.visible=Math.abs(WZ(tl.y)-c.z)<R});camera.far=cam.map?340:200;camera.updateProjectionMatrix()}
   const fp=cam.feature||(cam.who&&cam.who.g&&cam.who.g.position);
   if(fp&&!cam.map&&!(cam.intro>0)&&document.getElementById('setup').hidden){camera.updateMatrixWorld();
     fadeFocus.value.copy(fp).applyMatrix4(camera.matrixWorld.clone().invert());fadeHeight.value=fp.y-.65}

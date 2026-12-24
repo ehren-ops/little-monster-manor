@@ -2,7 +2,7 @@
 'use strict';
 const $=i=>document.getElementById(i);
 const SAVE='windbreakers-1'/* kept so progress carries over */;
-const sv=Object.assign({pilot:'june',bolts:0,up:{guns:0,hull:0,jets:0,spec:0,mag:0},xp:{june:0,brick:0,pip:0,ink:0},perks:{june:[],brick:[],pip:[],ink:[]},open:0,stars:{},best:{},diff:1,auto:true,snd:true,seen:{},calm:false},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
+const sv=Object.assign({pilot:'june',bolts:0,up:{guns:0,hull:0,jets:0,spec:0,mag:0},xp:{june:0,brick:0,pip:0,ink:0},perks:{june:[],brick:[],pip:[],ink:[]},open:0,stars:{},best:{},diff:1,auto:true,snd:true,seen:{},calm:false,inv:false},(()=>{try{return JSON.parse(localStorage.getItem(SAVE))||{}}catch(e){return{}}})());
 const store=()=>{try{localStorage.setItem(SAVE,JSON.stringify(sv))}catch(e){}};
 const DIFF=[{n:'Fair winds',dmg:.5,hp:.75,fire:.65,help:9},{n:'Rough air',dmg:1,hp:1,fire:1,help:6},{n:'Full gale',dmg:1.6,hp:1.35,fire:1.45,help:3.5}];
 /* Calm skies: slower, softer and impossible to fail. For younger pilots, or anyone who wants a quiet flight */
@@ -162,7 +162,7 @@ function step(dt){
   if(sv.calm&&!P.dead)P.hp=Math.min(P.max,P.hp+dt*4);V=damp(V,(sv.calm?boss?38:44:boss?54:62)*(wantB?sv.calm?1.3:1.65:wantS?.55:1),4,dt);if(!P.dead)D+=V*dt;
   if(!(boss&&boss.suck>0))P.z=damp(P.z,wantB?-3.5:wantS?2:0,3,dt);
   /* steering: finger drags add to dx, dy. Sticks and keys push the target along */
-  const bx=BX(),k=P.spd;if(!P.dead&&endT<=0){P.tx=clamp(P.tx+inp.x*30*k*dt+inp.dx,-bx,bx);P.ty=clamp(P.ty+inp.y*25*k*dt+inp.dy,BY[0],BY[1])}inp.dx=inp.dy=0;
+  const bx=BX(),k=P.spd;if(!P.dead&&endT<=0){P.tx=clamp(P.tx+inp.x*30*k*dt+inp.dx,-bx,bx);P.ty=clamp(P.ty+(inp.y*25*k*dt+inp.dy)*(sv.inv?-1:1),BY[0],BY[1])}inp.dx=inp.dy=0;
   const px=P.x,py=P.y,ex=P.tx-P.x,ey=P.ty-P.y,mx=36*k;P.vx=damp(P.vx,clamp(ex*7.5,-mx,mx),13,dt);P.vy=damp(P.vy,clamp(ey*7.5,-mx,mx),13,dt);P.x=clamp(P.x+P.vx*dt,-bx-1,bx+1);P.y=clamp(P.y+P.vy*dt,BY[0]-.5,BY[1]+.5);
   if(P.dead){P.dead+=dt;P.y-=P.dead*9*dt;P.bank+=dt*7;if(Math.random()<dt*20)FX.burst(P.x+rnd(-1,1),P.y+rnd(-1,1),-D,.7,'#ff7a2a',0)}
   else P.bank=damp(P.bank,clamp(-P.vx*.034,-.95,.95),9,dt);

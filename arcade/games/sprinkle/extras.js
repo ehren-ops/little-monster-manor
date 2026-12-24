@@ -4,18 +4,15 @@ const TUNES=['spr-1','spr-3','spr-2'];
 SND.music(TUNES[0]);
 setInterval(()=>{if(!document.hidden)SND.music(TUNES[++tuneNo%3],{fade:2})},150000);
 setInterval(()=>SND.loop('birds',musicOn?.6:0,1,.8),500);
-function speak(text){
-  if(!voiceOn||!window.speechSynthesis)return;
-  SND.duck(Math.min(4,.8+String(text).length*.06),.35);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.pitch=1.25;u.rate=1;speechSynthesis.speak(u);
-}
+function speak(text){if(voiceOn)SND.say(text)}
 document.getElementById('music').onclick=e=>{musicOn=!musicOn;e.currentTarget.classList.toggle('off',!musicOn);SND.musicOn(musicOn)};
-document.getElementById('voice').onclick=e=>{voiceOn=!voiceOn;e.currentTarget.classList.toggle('off',!voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
+document.getElementById('voice').onclick=e=>{voiceOn=!voiceOn;e.currentTarget.classList.toggle('off',!voiceOn);if(!voiceOn)SND.stopVoice()};
 // ---- route arrows: show where the player is going before they hop
 let route=null;
 function clearRoute(){if(route){scene.remove(route);route=null}}
 function showRoute(from,path,color){
   clearRoute();if(!path.length)return;
-  route=new THREE.Group();scene.add(route);
+  route=new THREE.Group();route.ids=new Set(path);scene.add(route);
   const m=new THREE.MeshBasicMaterial({color}),w=new THREE.MeshBasicMaterial({color:0xffffff});
   let prev=tiles[from];
   path.forEach((i,k)=>{

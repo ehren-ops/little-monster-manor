@@ -4,7 +4,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'h
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xffd3ee,55,190);
-const camera=new THREE.PerspectiveCamera(55,1,.5,600);
+const camera=new THREE.PerspectiveCamera(55,1,.5,200);
 scene.add(new THREE.HemisphereLight(0xffffff,0xd99be8,.82));
 const sun=new THREE.DirectionalLight(0xfff0e0,.45);sun.position.set(20,40,25);scene.add(sun);
 const S=.13,WX=x=>(x-180)*S,WZ=y=>(y-1000)*S;

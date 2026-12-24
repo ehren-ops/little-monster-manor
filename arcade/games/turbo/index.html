@@ -55,7 +55,7 @@ function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
 S.wake=function(){try{
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
     bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
-    (C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)dec(k+i).catch(function(){})});ready=true;if(want)S.music(want)}
+    ready=true;var q=[];(C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)q.push(k+i)});var nx=function(){var n=q.shift();if(n)dec(n).catch(function(){}).then(function(){setTimeout(nx,30)})};setTimeout(function(){if(want)S.music(want)},250);setTimeout(nx,500)}
   if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
 S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
 S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
@@ -74,6 +74,22 @@ S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')re
 S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
   if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
 S.hush=function(){for(var k in loops)S.loop(k,0)};
+/* recorded voice: a sentence is put together from the longest recorded pieces. Resolves when it has been said, or returns null when a piece is missing */
+var NUM='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '),vcur=[],vtok=0,vend=0,vbuf={},vkeys=[],vg=null;
+S.clips=function(text){var V=C.voice;if(!V)return null;var parts=[],w=[],t=String(text).toLowerCase().replace(/\d+/g,function(m){return ' '+(NUM[+m]||m)+' '});
+  t.split(/([.,!?:;])/).forEach(function(x){if(/^[.,!?:;]$/.test(x)){if(w.length)w[w.length-1].p=x===','?.1:.2;return}x.replace(/[^a-z0-9]+/g,' ').trim().split(' ').forEach(function(y){if(y)w.push({w:y,p:0})})});
+  var n=w.length,best=[];best[n]=[];if(!n)return null;
+  for(var i=n-1;i>=0;i--){best[i]=null;for(var j=Math.min(n,i+24);j>i;j--){if(!best[j])continue;var k=w.slice(i,j).map(function(x){return x.w}).join(' ');if(V[k]&&(!best[i]||best[j].length+1<best[i].length))best[i]=[[k,w[j-1].p]].concat(best[j])}}
+  return best[0]};
+function vdec(k){if(vbuf[k])return vbuf[k];vkeys.push(k);if(vkeys.length>70)delete vbuf[vkeys.shift()];var p=C.voice[k];return vbuf[k]=get('voice').then(function(a){return new Promise(function(y,x){var q=ac.decodeAudioData(a.slice(p[0],p[0]+p[1]),y,x);if(q&&q.catch)q.catch(x)})}).catch(function(e){delete vbuf[k];throw e})}
+S.stopVoice=function(){vtok++;var n=ac?ac.currentTime:0;vcur.forEach(function(c){try{c.g.gain.cancelScheduledValues(n);c.g.gain.setTargetAtTime(0,n,.02);c.s.stop(n+.1)}catch(e){}});vcur=[];vend=0};
+S.say=function(text,o){o=o||{};if(!ac||on.mute||ac.state!=='running')return null;var ks=S.clips(text);if(!ks)return null;if(!o.queue)S.stopVoice();var me=vtok;
+  return Promise.all(ks.map(function(k){return vdec(k[0])})).then(function(bs){if(me!==vtok)return;if(!vg)vg=gain(1.15,bus);var t=Math.max(ac.currentTime+.02,vend),t0=t;
+    bs.forEach(function(b,i){var s=ac.createBufferSource(),g=gain(1,vg);s.buffer=b;s.connect(g);s.start(t);vcur.push({s:s,g:g});t+=Math.max(.05,b.duration-.05)+ks[i][1]});vend=t;if(vcur.length>12)vcur.splice(0,vcur.length-12);
+    S.duck(t-ac.currentTime,.4);return new Promise(function(r){setTimeout(r,Math.max(0,t-ac.currentTime)*1000)})}).catch(function(){})};
+/* fetch quietly while the title screen is up, so nothing has to load at the first tap */
+S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get('voice')}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
+if(document.readyState==='complete')setTimeout(S.early,300);else addEventListener('load',function(){setTimeout(S.early,300)});
 S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
 document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 ['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
