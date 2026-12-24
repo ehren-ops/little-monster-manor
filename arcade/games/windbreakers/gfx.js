@@ -1,10 +1,10 @@
-/* Windbreakers graphics: shader patches, sky, clouds, post effects. three.js r128 */
+/* The Last Lightkeepers graphics: shader patches, sky, clouds, post effects. three.js r128 */
 'use strict';
 const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),lin=h=>new THREE.Color(h).convertSRGBToLinear(),raw=h=>new THREE.Color(h);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
 /* a seeded random so islands and towers are the same every time */
 const seeded=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const U={bend:{value:new THREE.Vector2()},sunScr:{value:V3(.5,.6,1)},sunFog:{value:raw('#ffd9a0')},res:{value:new THREE.Vector2(1,1)},rim:{value:raw('#88aaff')},time:{value:0},ink:{value:.003}};
+const U={bend:{value:new THREE.Vector2()},sunScr:{value:V3(.5,.6,1)},sunFog:{value:raw('#ffd9a0')},res:{value:new THREE.Vector2(1,1)},rim:{value:raw('#88aaff')},time:{value:0},ink:{value:.003},storm:{value:0},stormDir:{value:V3(0,0,1)},bolt:{value:0}};
 {
   const S=THREE.ShaderChunk;
   S.common+='\nuniform vec2 uBend;\n';
@@ -36,7 +36,12 @@ G.init=canvas=>{
   G.pm=new THREE.PMREMGenerator(r);
   G.cube=new THREE.WebGLCubeRenderTarget(1024,{generateMipmaps:false});G.cube.texture.encoding=THREE.sRGBEncoding;
   G.cubeCam=new THREE.CubeCamera(.1,20,G.cube);
+  G.cubeS=new THREE.WebGLCubeRenderTarget(768,{generateMipmaps:false});G.cubeS.texture.encoding=THREE.sRGBEncoding;G.cubeCamS=new THREE.CubeCamera(.1,20,G.cubeS);
   buildSky();buildPost();
+  /* two skies, fair and storm. The storm front rolls across, and the lighthouse tears it open again */
+  G.dome=new THREE.Mesh(new THREE.BoxGeometry(100,100,100),new THREE.ShaderMaterial({side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false,uniforms:{a:{value:G.cube.texture},b:{value:G.cubeS.texture},s:U.storm,dr:U.stormDir,bt:U.bolt},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=viewMatrix*vec4(position,0.);gl_Position=projectionMatrix*vec4(p.xyz,1.);}',
+    fragmentShader:'uniform samplerCube a,b;uniform float s,bt;uniform vec3 dr;varying vec3 d;void main(){vec3 n=normalize(d);vec3 A=textureCube(a,n).rgb,B=textureCube(b,n).rgb;float l=dot(B,vec3(.333));float m=clamp(s*1.9-.45*(dot(n,dr)+1.)+(l-.45)*.5*s*(1.-s),0.,1.);m=smoothstep(0.,1.,m);B+=bt*vec3(.5,.55,.7)*smoothstep(.2,.7,l);gl_FragColor=vec4(mix(A,B,m),1.);}'}));
+  G.dome.frustumCulled=false;G.dome.renderOrder=-50;scene.add(G.dome);
 };
 /* ---------- sky: painted once per place into a cube, so it can be rich and still cost nothing while flying ---------- */
 function buildSky(){
@@ -51,7 +56,7 @@ function buildSky(){
       vec2 p=vec2(atan(d.x,-d.z),asin(y));float n=fbm(p*2.2+seed),n2=fbm(p*4.+n*2.+9.);
       c+=neb*pow(n*n2*2.6,3.2)*stars*.7;c+=neb.brg*pow(fbm(p*3.+20.)*1.2,7.)*stars*.5;
       for(int k=0;k<3;k++){vec2 g=p*(40.+float(k)*45.);vec2 i=floor(g),f=fract(g)-.5;float h=hs(i+float(k)*7.);vec2 o=(vec2(hs(i+3.),hs(i+9.))-.5)*.7;
-        c+=mix(vec3(.7,.85,1.),vec3(1.,.85,.65),hs(i+5.))*smoothstep(.11,.0,length(f-o))*step(.86,h)*(h-.8)*6.*stars*smoothstep(-.05,.25,y);}
+        c+=mix(vec3(.7,.85,1.),vec3(1.,.85,.65),hs(i+5.))*smoothstep(.11,.0,length(f-o))*step(.86,h)*(h-.8)*6.*stars*smoothstep(.12,.6,y);}
     }
     c+=sunc*(pow(s,5.)*.10+pow(s,40.)*.22+pow(s,500.)*.6);
     /* thin high cloud */
@@ -72,12 +77,26 @@ function buildSky(){
 G.setSky=k=>{
   for(const n of ['top','mid','hor','low','lit','shd'])G.skyU[n].value.set(k[n]);
   G.skyU.sunc.value.set(k.sunc);G.skyU.neb.value.set(k.neb||'#000');G.skyU.sun.value.set(...k.sun).normalize();G.skyU.cover.value=k.cover;G.skyU.bank.value=k.bank;G.skyU.stars.value=k.stars||0;G.skyU.seed.value=k.seed||0;
-  const tm=G.r.toneMapping;G.r.toneMapping=THREE.NoToneMapping;G.cubeCam.update(G.r,G.skyScene);G.r.toneMapping=tm;scene.background=G.cube.texture;
+  const tm=G.r.toneMapping;G.r.toneMapping=THREE.NoToneMapping;G.cubeCam.update(G.r,G.skyScene);G.r.toneMapping=tm;scene.background=null;
+  const st={...k,sunc:'#000000',stars:0,cover:.75,bank:1.25,...k.storm};{const tm2=G.r.toneMapping;G.r.toneMapping=THREE.NoToneMapping;for(const n of ['top','mid','hor','low','lit','shd'])G.skyU[n].value.set(st[n]);G.skyU.sunc.value.set('#000');G.skyU.cover.value=st.cover;G.skyU.bank.value=st.bank;G.skyU.stars.value=0;G.cubeCamS.update(G.r,G.skyScene);G.r.toneMapping=tm2}
+  G.k=k;G.st=st;
   if(G.env)G.env.dispose();G.env=G.pm.fromCubemap(G.cube.texture);scene.environment=G.env.texture;
   scene.fog.color.set(k.fog||k.hor);scene.fog.density=k.dens;U.sunFog.value.set(k.sunFog);U.rim.value.set(k.rim).multiplyScalar(k.rimI||.5);
   G.sunDir=V3(...k.sun).normalize();G.sun.color.copy(lin(k.sunLight));G.sun.intensity=k.sunI;G.hemi.color.copy(lin(k.mid));G.hemi.groundColor.copy(lin(k.ground||k.low));G.hemi.intensity=k.hemi;
   G.lightDir=k.light?V3(...k.light).normalize():G.sunDir;G.grade=k.grade||[1,1,1];G.rays=k.rays||0;G.bloom=k.bloom||.7;
 };
+/* v: 0 fair, 1 full storm */
+const cA=new THREE.Color(),cB=new THREE.Color();
+const lerpHex=(o,a,b,t)=>o.copy(cA.set(a)).lerp(cB.set(b),t);
+G.weather=(v,clear)=>{
+  const k=G.k,s=G.st;U.storm.value=v;U.stormDir.value.set(clear?.25:0,clear?.1:0,clear?-1:1).normalize();const f=v*v*(3-2*v),fl=U.bolt.value;
+  lerpHex(scene.fog.color,k.fog||k.hor,s.fog||s.hor,f);lerpHex(U.sunFog.value,k.sunFog,s.fog||s.hor,f);scene.fog.density=k.dens*(1+f*.25);
+  G.sun.intensity=k.sunI*(1-f*.5)+fl*.8;G.hemi.intensity=k.hemi*(1+f*.35)+fl*.5;G.hemi.color.copy(cA.set(k.mid).lerp(cB.set(s.lit),f)).convertSRGBToLinear();
+  for(const n in ENV)MAT[n].envMapIntensity=ENV[n]*(1-f*.4);
+  for(const q of W.seas||[]){lerpHex(q.u.a.value,q.a,s.seaLit||s.lit,f);lerpHex(q.u.b.value,q.b,s.seaShd||s.shd,f)}
+  if(W.clouds){lerpHex(W.clouds.u.lit.value,k.lit,s.lit,f);lerpHex(W.clouds.u.shd.value,k.shd,s.shd,f);lerpHex(W.clouds.u.sunc.value,k.sunFog,s.hor,f)}
+};
+const ENV={paint:.95,metal:1.25,matte:.55,rock:.5,glass:1.9,window:.9};
 /* ---------- post: glow, light shafts, grade ---------- */
 function buildPost(){
   const tri=new THREE.BufferGeometry();tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));
@@ -161,5 +180,5 @@ function cloudSea(k,y,amp=9,seg=110){
       float l=clamp(dot(n,normalize(ld+vec3(0.,.25,0.)))*.8+.25,0.,1.);l=mix(l,h,.4);vec3 c=mix(b,a,smoothstep(.2,1.,l));c+=gl*smoothstep(.55,.2,h);
       vec2 sd=(gl_FragCoord.xy/uRes-uSunScr.xy)*vec2(uRes.x/uRes.y,1.);float g=exp(-dot(sd,sd)*3.)*uSunScr.z;c+=sunc*g*pow(l,3.)*.14;
       float f=1.-exp(-den*den*dz*dz);gl_FragColor=vec4(mix(c,mix(fogC,sunc,g),f),1.);}`}));
-  m.position.y=y;m.frustumCulled=false;m.userData.follow=true;return m;
+  m.position.y=y;m.frustumCulled=false;m.userData.follow=true;(W.seas=W.seas||[]).push({u,a:k.lit,b:k.shd});return m;
 }

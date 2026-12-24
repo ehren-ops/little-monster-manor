@@ -1,4 +1,4 @@
-/* Windbreakers sound: every note and boom is made here, no files */
+/* The Last Lightkeepers sound: every note and boom is made here, no files */
 'use strict';
 const A={on:true,ctx:null};
 A.start=()=>{try{if(!A.ctx){const C=window.AudioContext||window.webkitAudioContext;A.ctx=new C();const c=A.ctx;A.comp=c.createDynamicsCompressor();A.comp.threshold.value=-16;A.out=c.createGain();A.out.gain.value=A.on?.8:0;A.comp.connect(A.out);A.out.connect(c.destination);
@@ -20,8 +20,8 @@ const SFX={
   ring:()=>[0,4,7,12].forEach((n,i)=>A.tone(hz(74+n),.22,{v:.12,w:'triangle',t:A.ctx&&A.ctx.currentTime+i*.055,e:1})),jar:()=>[0,3,7,10,14,19].forEach((n,i)=>A.tone(hz(72+n),.5,{v:.12,w:'sine',t:A.ctx&&A.ctx.currentTime+i*.08,e:1})),
   roll:()=>A.noise(.45,{w:'bandpass',f:500,to:2600,q:2,v:.4}),boost:()=>{A.noise(.8,{w:'bandpass',f:300,to:1800,q:1,v:.5})},spec:()=>{A.tone(90,.9,{to:900,v:.25,w:'sawtooth',lp:3000,lpt:1});A.noise(.9,{f:300,to:5000,v:.4})},
   ui:()=>A.tone(620,.06,{v:.1,w:'triangle'}),go:()=>{A.tone(520,.09,{v:.13});A.tone(780,.18,{v:.13,t:A.ctx&&A.ctx.currentTime+.08})},buy:()=>[0,5,9,12].forEach((n,i)=>A.tone(hz(69+n),.13,{v:.12,t:A.ctx&&A.ctx.currentTime+i*.05})),no:()=>A.tone(170,.18,{to:120,v:.14,w:'sawtooth'}),
-  warn:()=>{for(let i=0;i<3;i++)A.tone(700,.16,{to:480,v:.13,w:'square',lp:1800,t:A.ctx&&A.ctx.currentTime+i*.22})},panel:()=>{A.noise(.12,{f:3000,to:700,v:.35});A.tone(190,.12,{to:90,v:.25,w:'sine'})},warn1:()=>A.tone(880,.09,{v:.1,w:'square',lp:2400}),laser:()=>A.tone(1800,.7,{to:140,v:.17,w:'sawtooth',lp:5000}),
-  talk:p=>{const c=A.ctx;if(!c)return;const v=CREW[p]?CREW[p].v:p==='baron'?150:300;for(let i=0;i<5;i++)A.tone(v*(1+(Math.random()-.4)*.45),.06,{v:.07,w:p==='brick'||p==='baron'?'sawtooth':'triangle',lp:2400,t:c.currentTime+i*.075+Math.random()*.02})}};
+  warn:()=>{for(let i=0;i<3;i++)A.tone(700,.16,{to:480,v:.13,w:'square',lp:1800,t:A.ctx&&A.ctx.currentTime+i*.22})},panel:()=>{A.noise(.12,{f:3000,to:700,v:.35});A.tone(190,.12,{to:90,v:.25,w:'sine'})},thunder:()=>{A.noise(2.2,{f:260,to:50,v:.5});A.noise(.5,{f:900,to:120,v:.22})},lamp:()=>{[0,4,7,11,14,19,23].forEach((n,i)=>A.tone(hz(57+n),2.4,{v:.13,w:'triangle',a:.05,t:A.ctx&&A.ctx.currentTime+i*.09,e:1}));A.noise(1.6,{w:'bandpass',f:300,to:4200,q:.7,v:.35})},warn1:()=>A.tone(880,.09,{v:.1,w:'square',lp:2400}),laser:()=>A.tone(1800,.7,{to:140,v:.17,w:'sawtooth',lp:5000}),
+  talk:p=>{const c=A.ctx;if(!c)return;const v=CREW[p]?CREW[p].v:p==='tobias'?165:300;for(let i=0;i<5;i++)A.tone(v*(1+(Math.random()-.4)*.45),.06,{v:.07,w:p==='brick'||p==='tobias'?'sawtooth':'triangle',lp:2400,t:c.currentTime+i*.075+Math.random()*.02})}};
 /* ---- music: chords, bass, drums, a tune ---- */
 const SONGS=[{bpm:132,ch:[[62,66,69],[59,62,66],[55,59,62],[57,61,64]],ld:[74,0,78,81,0,78,76,0,74,0,71,74,0,76,0,0,71,0,74,79,0,78,74,0,76,0,73,76,0,81,0,0],w:'square'},
  {bpm:138,ch:[[57,60,64],[53,57,60],[55,59,62],[52,56,59]],ld:[69,0,72,0,76,74,72,0,69,0,65,0,72,71,69,0,67,0,71,0,74,72,71,0,68,0,71,0,76,0,75,0],w:'sawtooth'},

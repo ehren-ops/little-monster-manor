@@ -1,4 +1,4 @@
-/* Windbreakers effects: bursts, shots, trails, comic words */
+/* The Last Lightkeepers effects: bursts, shots, trails, comic words */
 'use strict';
 const FX={};
 FX.init=()=>{
