@@ -55,7 +55,7 @@ async function summonTroll(p){
     if(t.leave&&t.b.position.y<-9){scene.remove(t.g);const k=anim.indexOf(t.tick);if(k>=0)anim.splice(k,1)}
   };
   anim.push(t.tick);
-  beep(110,.5,'sawtooth',.1);setTimeout(()=>beep(90,.6,'sawtooth',.1),260);
+  sfx('stomp',{v:.9});sfx('stomp',{v:.8,wait:.3});sfx('troll',{v:.55,rate:1.15,wait:.35});sfx('laugh',{v:.6,rate:.8,wait:2.2});SND.duck(3,.3);
   burst(at.x,at.y,['✨','🍬','💥','🍬','✨'],'sparkle',46);
   say('The Gumdrop Troll pops up!');speak("Ho ho! Who is crossing my bridge?");
   await wait(2100);

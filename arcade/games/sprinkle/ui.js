@@ -2,13 +2,7 @@ const $=id=>document.getElementById(id);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 // pacing: ms per hop, hop animation, and how long a drawn card shows
 const STEP=520,TWEEN=440,POP=1800;
-let ac;
-function beep(f,d=.12,type='sine',v=.12){
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
-  g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
-  o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
-}
+const sfx=(k,o)=>SND.play(k,o);
 function say(m){$('msg').textContent=m}
 // modal with choices, returns chosen index
 function ask(title,text,opts,pick){

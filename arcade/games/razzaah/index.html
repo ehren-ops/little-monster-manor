@@ -67,6 +67,44 @@ button{font:inherit;font-weight:800;color:#fff;border:3px solid #fff;border-radi
 </div>
 
 <script>
+window.SNDCFG={"music":{"raz-title":[50.52633,0.68],"raz-1":[38.4,0.68],"raz-2":[36.92308,0.68],"raz-3":[37.64705,0.68],"raz-4":[36.92308,0.68],"raz-5":[34.28571,0.68]},"sfx":{"ollie":3,"flip":2,"land":3,"flap":2,"toss":2,"ding":1,"cash":1,"yum":3,"box":2,"coin":2,"pow":2,"smash":2,"bonk":3,"cat":2,"pop":2,"splat":2,"empty":1,"grind":2,"win":1,"clap":1,"lose":1,"tick":1},"loops":{"roll":4.0,"night":12.8}};
+/* Shared arcade sound: looping music with crossfades, one-shot effects with natural variation, and loops that follow the game.
+   Every game keeps its own files in snd/ and its own list in SNDCFG. */
+(function(){
+var C=window.SNDCFG||{},B=C.base||'snd/',ac=null,bus,mus,fx,lps,raw={},buf={},cur=null,want=null,loops={},on={mute:false,music:true},ready=false,last={};
+var S=window.SND={ctx:function(){return ac}};
+function load(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}))}
+function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}))}
+function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
+/* call on any tap or key: browsers only allow sound after one */
+S.wake=function(){try{
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
+    bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
+    (C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)dec(k+i).catch(function(){})});ready=true;if(want)S.music(want)}
+  if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
+S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
+S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
+S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+/* change tune: the old one fades under the new one */
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
+  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
+  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
+  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
+S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
+/* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
+S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
+  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+/* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
+S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
+  if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
+S.hush=function(){for(var k in loops)S.loop(k,0)};
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
+})();
+</script>
+<script>
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
@@ -96,23 +134,19 @@ function resize(){
 addEventListener('resize',resize);resize();
 
 /* ---------- sound ---------- */
-let ac=null,muted=false,nextT=0,note=0;
+let muted=false;
 try{muted=localStorage.getItem('razzaah-mute')==='1'}catch(e){}
-function audio(){try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){ac=null}}
-function tone(f,d,type,v,wait,to){if(!ac||muted)return;const t=ac.currentTime+(wait||0),o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
-const hz=n=>440*Math.pow(2,(n-69)/12);
-const TUNE=[72,0,76,79,0,76,72,0,74,0,77,81,0,77,74,0,76,0,79,84,0,79,76,0,77,76,74,0,71,0,67,0];
-const BASS=[48,55,48,55,50,57,50,57,52,59,52,59,43,50,43,47];
+const audio=()=>SND.wake(),sfx=(k,o)=>SND.play(k,o);
+let wasUp=false,wasGrind=false;
+SND.mute(muted);
+/* tune, wheels and evening air follow what is happening */
 setInterval(()=>{
-  if(!ac||muted||state!=='play'||ac.state!=='running'){nextT=0;return}
-  if(nextT<ac.currentTime)nextT=ac.currentTime+.05;
-  while(nextT<ac.currentTime+.25){
-    const w=nextT-ac.currentTime,n=TUNE[note%32];
-    if(n)tone(hz(n),.16,'square',.022,w);
-    if(note%2===0)tone(hz(BASS[(note/2)%16]),.2,'triangle',.07,w);
-    note++;nextT+=.15;
-  }
-},60);
+  const on=state==='play',ground=on&&P.y<=0&&!P.grind&&!L().fly;
+  SND.music(state==='title'?'raz-title':'raz-'+(lv+1));SND.level(on||state==='title'?1:.45);SND.tempo(on&&fx.rocket>0?1.12:1);
+  if(on&&wasUp&&ground)sfx('land',{v:.55});
+  SND.loop('roll',ground?.38:0,.8+Math.min(1,speed/500)*.5,.04);SND.loop('night',lv===2||lv===4||state==='title'?.5:0,1,.6);
+  wasUp=on&&!ground&&!P.grind&&!L().fly;
+},40);
 
 /* ---------- state ---------- */
 let state='title',di=1,lv=0,unlocked=0,endless=false,P,obs,houses,boxes,flying,pops,dist,speed,score,pizzas,hearts,combo,done,need,nextObs,nextHouse,nextPow,safe,banner,bannerT,t=0,shake=0,sinceBox=0,fx,held=false,late=false,area=1;
@@ -148,12 +182,12 @@ function pause(){if(state==='play'){held=false;state='paused';show('paused')}}
 function startEndless(){audio();endless=true;lv=0;area=1;reset(false);go()}
 function saveBest(){const b=best(),isNew=score>b;if(isNew)put(bestKey(),score);return isNew?' NEW BEST!':' Best: '+b+'.'}
 function over(){
-  state='over';held=false;
+  state='over';held=false;sfx('lose',{v:.8});
   $('result').textContent='Score '+score+'. '+(endless?'Areas reached: '+area+'.':'Level '+(lv+1)+', '+done+' of '+need+' delivered.')+saveBest();
   $('again').textContent=endless?'SKATE AGAIN':'TRY THIS LEVEL AGAIN';show('over');
 }
 function finishLevel(){
-  const bonus=500*(lv+1);score+=bonus;[523,659,784,1047].forEach((f,i)=>tone(f,.2,'square',.06,i*.12));
+  const bonus=500*(lv+1);score+=bonus;sfx('win',{v:.9});sfx('clap',{v:.6,wait:.5});SND.duck(2,.3);
   if(endless){
     area++;lv=(lv+1)%5;const s=score,h=hearts,a=area;reset(true);score=s;hearts=DIFFS[di].hearts?Math.min(DIFFS[di].hearts,h+1):0;
     speed*=1+Math.min(.3,(a-1)*.04);say(L().n+'  +'+bonus);return;
@@ -166,15 +200,15 @@ function finishLevel(){
 /* ---------- actions ---------- */
 function jump(){
   if(state!=='play')return;
-  if(L().fly){if(P.y<=2)P.vy=160;tone(330,.1,'triangle',.05,0,520);return}
-  if(P.y<=0||P.grind){P.vy=440;P.jumps=1;P.grind=null;P.y=Math.max(P.y,1);tone(260,.14,'square',.05,0,520)}
-  else if(P.jumps<2){P.vy=370;P.jumps=2;P.flip=.001;tone(420,.16,'square',.05,0,840);score+=25;pop('KICKFLIP +25',P.x,P.y+70,'#ffd23f')}
+  if(L().fly){if(P.y<=2)P.vy=160;sfx('flap',{v:.6});return}
+  if(P.y<=0||P.grind){P.vy=440;P.jumps=1;P.grind=null;P.y=Math.max(P.y,1);sfx('ollie',{v:.8})}
+  else if(P.jumps<2){P.vy=370;P.jumps=2;P.flip=.001;sfx('flip',{v:.9});score+=25;pop('KICKFLIP +25',P.x,P.y+70,'#ffd23f')}
 }
 const target=()=>houses.find(h=>!h.fed&&!h.coming&&h.x-P.x>20&&h.x-P.x<270);
 function toss(){
   if(state!=='play')return;
-  if(pizzas<=0){pop('OUT OF PIZZA!',P.x+20,P.y+80,'#ff8a7a');tone(150,.15,'sawtooth');return}
-  const h=target();pizzas--;P.toss=.25;tone(600,.18,'triangle',.08,0,300);
+  if(pizzas<=0){pop('OUT OF PIZZA!',P.x+20,P.y+80,'#ff8a7a');sfx('empty',{v:.5});return}
+  const h=target();pizzas--;P.toss=.25;sfx('toss',{v:.6});
   if(h)h.coming=true;
   flying.push({x:P.x,y:P.y+50,x0:P.x,y0:P.y+50,t:0,h:h||null,vx:speed*.2+160,vy:230});
 }
@@ -182,17 +216,17 @@ function deliver(h){
   h.fed=true;h.coming=false;combo++;done++;
   const tip=(100+25*Math.min(combo-1,8))*(fx.double>0?2:1);score+=tip;
   pop('YUM! +'+tip,h.x,110,'#7dffa8');if(combo>2)pop(combo+' IN A ROW!',h.x,135,'#ffd23f');
-  [660,880,1100].forEach((f,i)=>tone(f,.12,'square',.05,i*.08));
+  sfx('ding',{v:.75,pan:.35});sfx('cash',{v:.35,wait:.3});if(combo%3===0)sfx('yum',{v:.7,wait:.45});
   if(done>=need){finishLevel();return}
   if(!late&&done>=Math.ceil(need/2)){late=true;nextPow=Math.min(nextPow,dist+200);say(L().fly?'BIRDS INCOMING!':'IT IS GETTING BUSY!')}
   if(L().fly&&done===need-1)say('LAST ORDER: THE MOON IS WATCHING!');
 }
 function bonk(o){
-  if(fx.rocket>0){o.gone=true;score+=20;pop('SMASH +20',o.x,o.y+o.h+30,'#ff9a1f');tone(150,.12,'square',.06);return}
+  if(fx.rocket>0){o.gone=true;score+=20;pop('SMASH +20',o.x,o.y+o.h+30,'#ff9a1f');sfx('smash',{v:.8});return}
   if(safe>0)return;
-  if(fx.shield>0){fx.shield=0;safe=1.2;pop('SHIELD POPPED',P.x,P.y+85,'#7fe6ff');tone(700,.2,'sine',.08,0,200);return}
+  if(fx.shield>0){fx.shield=0;safe=1.2;pop('SHIELD POPPED',P.x,P.y+85,'#7fe6ff');sfx('pop',{v:.9});return}
   safe=1.4;P.hurt=.6;combo=0;shake=.3;P.grind=null;
-  tone(200,.35,'sawtooth',.1,0,60);pop(pick(['BONK!','OOF!','WIPEOUT!','MY WHISKERS!']),P.x,P.y+80,'#ff8a7a');
+  sfx(o.type==='cat'?'cat':o.type==='pigeon'?'flap':'bonk',{v:.9});if(o.type==='cat')sfx('bonk',{v:.5});SND.duck(.5,.5);pop(pick(['BONK!','OOF!','WIPEOUT!','MY WHISKERS!']),P.x,P.y+80,'#ff8a7a');
   if(DIFFS[di].hearts){hearts--;if(hearts<=0)over()}
 }
 
@@ -222,9 +256,9 @@ function spawn(){
 }
 function take(b){
   b.taken=true;
-  if(b.pow){const p=POWS[b.pow];fx[b.pow]=p.t||1;pop(p.n+'!',P.x+20,P.y+85,p.c);[520,780,1040].forEach((f,i)=>tone(f,.1,'square',.06,i*.06))}
-  else if(b.coin){score+=fx.double>0?20:10;tone(1320,.09,'square',.04)}
-  else{pizzas=Math.min(9,pizzas+3);pop('+3 PIZZAS',P.x,P.y+75,'#ffd23f');tone(440,.1,'square',.06);tone(880,.15,'square',.06,.09)}
+  if(b.pow){const p=POWS[b.pow];fx[b.pow]=p.t||1;pop(p.n+'!',P.x+20,P.y+85,p.c);sfx('pow',{v:.6})}
+  else if(b.coin){score+=fx.double>0?20:10;sfx('coin',{v:.4})}
+  else{pizzas=Math.min(9,pizzas+3);pop('+3 PIZZAS',P.x,P.y+75,'#ffd23f');sfx('box',{v:.9});sfx('coin',{v:.3,wait:.12})}
 }
 function update(dt){
   t+=dt;if(bannerT>0)bannerT-=dt;if(shake>0)shake-=dt;
@@ -263,7 +297,7 @@ function update(dt){
     if(o.hit||o.gone||!(P.x+13>o.x&&P.x-13<o.x+o.w))continue;
     if(o.type==='rail'){
       if(P.grind===o)continue;
-      if(P.vy<=0&&prevY>=o.h-6&&P.y<=o.h){P.grind=o;P.y=o.h;P.vy=0;P.jumps=0;P.flip=0;score+=50;pop('GRIND +50',P.x,o.h+75,'#7fe6ff');tone(900,.3,'sawtooth',.03)}
+      if(P.vy<=0&&prevY>=o.h-6&&P.y<=o.h){P.grind=o;P.y=o.h;P.vy=0;P.jumps=0;P.flip=0;score+=50;pop('GRIND +50',P.x,o.h+75,'#7fe6ff');sfx('grind',{v:.8})}
       else if(P.y<o.h-8){o.hit=true;bonk(o)}
     }else{
       const air=o.type==='pigeon'||o.type==='cloud'||o.type==='balloon';
@@ -284,7 +318,7 @@ function update(dt){
   for(let i=flying.length-1;i>=0;i--){
     const f=flying[i];f.t+=dt;
     if(f.h){const a=Math.min(1,f.t/.45);f.x=f.x0+(f.h.x-f.x0)*a;f.y=f.y0+(34-f.y0)*a+Math.sin(a*Math.PI)*70;if(a>=1){flying.splice(i,1);deliver(f.h);if(state!=='play')return}}
-    else{f.vy-=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y<0){flying.splice(i,1);pop('SPLAT!',f.x,30,'#ffb0a0');tone(120,.2,'triangle',.08)}}
+    else{f.vy-=900*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.y<0){flying.splice(i,1);pop('SPLAT!',f.x,30,'#ffb0a0');sfx('splat',{v:.8})}}
   }
   obs=obs.filter(o=>!o.gone&&o.x+o.w>-60);houses=houses.filter(o=>o.x>-120);boxes=boxes.filter(o=>!o.taken&&o.x>-40);
 }
@@ -557,7 +591,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape')pause();
 });
 const label=()=>{$('snd').textContent=muted?'SOUND OFF':'SOUND ON'};label();
-$('snd').onclick=()=>{muted=!muted;label();audio();try{localStorage.setItem('razzaah-mute',muted?'1':'0')}catch(e){}};
+$('snd').onclick=()=>{muted=!muted;SND.mute(muted);label();audio();try{localStorage.setItem('razzaah-mute',muted?'1':'0')}catch(e){}};
 $('start').onclick=start;$('endless').onclick=startEndless;
 $('again').onclick=()=>{audio();if(endless)startEndless();else{reset(false);go()}};
 $('cgo').onclick=()=>{audio();cardNext&&cardNext()};

@@ -1,38 +1,14 @@
-// ---- background music: a gentle, bouncy music-box loop made in the browser
-let musicOn=true,voiceOn=true,musicTimer=null,musicBus=null,nextNote=0,stepNo=0;
-const NOTE=n=>440*Math.pow(2,(n-69)/12),BEAT=60/96/2;
-const CHORDS=[[48,64,67],[43,62,67],[45,60,64],[41,60,65],[48,64,67],[41,60,65],[43,62,65],[48,64,67]];
-const TUNE=[76,0,79,76,72,0,74,76, 74,0,71,74,79,0,74,0, 72,0,76,72,69,0,72,76, 77,76,74,0,72,0,69,0,
- 76,79,81,0,79,76,72,0, 77,0,81,77,76,0,72,0, 74,76,77,74,79,0,77,74, 72,0,76,0,72,0,0,0];
-function tone(freq,at,dur,vol,type){
-  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq;
-  g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+dur);
-  o.connect(g);g.connect(musicBus);o.start(at);o.stop(at+dur+.05);
-}
-function schedule(){
-  if(nextNote<ac.currentTime)nextNote=ac.currentTime+.05;
-  while(nextNote<ac.currentTime+.4){
-    const i=stepNo%64,ch=CHORDS[Math.floor(i/8)],n=TUNE[i];
-    if(n){tone(NOTE(n),nextNote,.55,.5,'sine');tone(NOTE(n+12),nextNote,.25,.1,'triangle')}
-    if(i%4===0)tone(NOTE(ch[0]),nextNote,.7,.55,'triangle');
-    if(i%4===2){tone(NOTE(ch[1]),nextNote,.35,.16,'sine');tone(NOTE(ch[2]),nextNote,.35,.16,'sine')}
-    nextNote+=BEAT;stepNo++;
-  }
-}
-function startMusic(){
-  if(!musicOn||musicTimer)return;
-  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();
-    if(!musicBus){musicBus=ac.createGain();musicBus.gain.value=.11;musicBus.connect(ac.destination)}
-    musicTimer=setInterval(schedule,100)}catch(e){}
-}
-function stopMusic(){clearInterval(musicTimer);musicTimer=null}
-document.addEventListener('pointerdown',startMusic);
-document.addEventListener('visibilitychange',()=>document.hidden?stopMusic():startMusic());
+// ---- background music: a toy orchestra. The tune changes every couple of minutes
+let musicOn=true,voiceOn=true,tuneNo=0;
+const TUNES=['spr-1','spr-3','spr-2'];
+SND.music(TUNES[0]);
+setInterval(()=>{if(!document.hidden)SND.music(TUNES[++tuneNo%3],{fade:2})},150000);
+setInterval(()=>SND.loop('birds',musicOn?.6:0,1,.8),500);
 function speak(text){
   if(!voiceOn||!window.speechSynthesis)return;
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.pitch=1.25;u.rate=1;speechSynthesis.speak(u);
+  SND.duck(Math.min(4,.8+String(text).length*.06),.35);speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text));u.pitch=1.25;u.rate=1;speechSynthesis.speak(u);
 }
-document.getElementById('music').onclick=e=>{musicOn=!musicOn;e.currentTarget.classList.toggle('off',!musicOn);musicOn?startMusic():stopMusic()};
+document.getElementById('music').onclick=e=>{musicOn=!musicOn;e.currentTarget.classList.toggle('off',!musicOn);SND.musicOn(musicOn)};
 document.getElementById('voice').onclick=e=>{voiceOn=!voiceOn;e.currentTarget.classList.toggle('off',!voiceOn);if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel()};
 // ---- route arrows: show where the player is going before they hop
 let route=null;

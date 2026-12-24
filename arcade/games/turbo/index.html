@@ -40,6 +40,44 @@ body{display:flex;flex-direction:column;align-items:center;user-select:none;-web
 </div>
 
 <script>
+window.SNDCFG={"music":{"turbo-1":[58.18181,0.6],"turbo-2":[50.52633,0.6]},"sfx":{"bark":5,"honk":1,"toot":1,"start":1,"count":1,"crash":3,"boing":2,"time":1,"boost":2,"star":2,"ghost":1,"lap":1,"clap":1,"smash":2,"over":1,"click":1,"whoosh":2},"loops":{"engine":0.92973,"birds":12.8}};
+/* Shared arcade sound: looping music with crossfades, one-shot effects with natural variation, and loops that follow the game.
+   Every game keeps its own files in snd/ and its own list in SNDCFG. */
+(function(){
+var C=window.SNDCFG||{},B=C.base||'snd/',ac=null,bus,mus,fx,lps,raw={},buf={},cur=null,want=null,loops={},on={mute:false,music:true},ready=false,last={};
+var S=window.SND={ctx:function(){return ac}};
+function load(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}))}
+function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}))}
+function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
+/* call on any tap or key: browsers only allow sound after one */
+S.wake=function(){try{
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
+    bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
+    (C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)dec(k+i).catch(function(){})});ready=true;if(want)S.music(want)}
+  if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
+S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
+S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
+S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+/* change tune: the old one fades under the new one */
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
+  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
+  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
+  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
+S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
+/* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
+S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
+  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+/* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
+S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
+  if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
+S.hush=function(){for(var k in loops)S.loop(k,0)};
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
+})();
+</script>
+<script>
 (()=>{
 "use strict";
 const W=400,H=520,HZ=Math.round(H*0.4);
@@ -179,66 +217,45 @@ function resetGame(){
   applyDiff();position=0;
   clearCars();addCars(DIFFS[di].cars);resetItems();
   speed=0;playerX=0;time=DIFFS[di].time;score=0;distance=0;passes=0;smashes=0;stage=1;countdown=3.2;lastCount=0;overT=0;shake=0;flash=0;banner.t=0;boostT=0;ghostT=0;starT=0;stuckT=0;pops.length=0;
-  state='count';
+  state='count';races++;sfx('start',{v:.55});
 }
 applyDiff();clearCars();addCars(12);resetItems();
 
 /* ---------- audio ---------- */
-let ac=null,eng=null,engGain=null,muted=false;
-function initAudio(){
-  try{
-    if(!ac){
-      ac=new (window.AudioContext||window.webkitAudioContext)();
-      eng=ac.createOscillator();eng.type='sawtooth';
-      const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
-      engGain=ac.createGain();engGain.gain.value=0;
-      eng.connect(lp);lp.connect(engGain);engGain.connect(ac.destination);eng.start();
-    }
-    if(ac.state==='suspended')ac.resume();
-  }catch(e){ac=null}
-}
-function beep(f,d,type,v){
-  if(!ac||muted)return;
-  try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;
-    g.gain.setValueAtTime(v||0.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+d);
-    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
-}
-function crashSound(){
-  if(!ac||muted)return;
-  try{const len=Math.floor(ac.sampleRate*0.3),b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
-    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-    const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=0.18;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start()}catch(e){}
-}
+let muted=false,races=0,woofT=6;
+const initAudio=()=>SND.wake(),sfx=(k,o)=>SND.play(k,o);
+const woof=n=>{for(let i=0;i<n;i++)sfx('bark',{v:.7,wait:.1+i*.24})};
 function audioUpdate(){
-  if(!ac||!eng)return;
-  const sp=speed/maxSpeed,on=!muted&&state!=='title';
-  engGain.gain.setTargetAtTime(on?0.05+sp*0.05:0,ac.currentTime,0.05);
-  eng.frequency.setTargetAtTime(45+sp*170,ac.currentTime,0.05);
+  const sp=Math.max(0,speed/maxSpeed),go=state==='play'||state==='count';
+  SND.music(state==='title'||state==='menu'?'turbo-1':races%2?'turbo-2':'turbo-1');SND.level(state==='play'?.85:state==='over'?.45:.7);
+  SND.tempo(state==='play'&&(time<10||starT>0)?1.1:1);
+  SND.loop('engine',go?.14+sp*.17:0,.7+sp*1.25+(boostT>0?.35:0),.06);SND.loop('birds',state==='play'?.35:.8,1,.5);
+  if(state==='play'&&tick>woofT){woofT=tick+9+Math.random()*12;woof(1+Math.floor(Math.random()*2))}
 }
 
 /* ---------- game logic ---------- */
 function crash(msg){
   if(crashCd>0)return;
-  crashCd=0.4;shake=0.35;flash=0.25;crashSound();
+  crashCd=0.4;shake=0.35;flash=0.25;sfx('crash',{v:.8});if(Math.random()<.4)sfx('boing',{v:.5,wait:.12});SND.duck(.5,.5);
   pop(msg||QUIPS[Math.floor(Math.random()*QUIPS.length)],'#ff6b6b');
 }
 function honk(){
   if(state!=='play'||tick-honkT<0.5)return;
-  honkT=tick;beep(330,0.14,'square',0.07);setTimeout(()=>beep(262,0.22,'square',0.07),100);pop('HONK!','#ffffff');
+  honkT=tick;sfx(Math.random()<.25?'toot':'honk',{v:.6});pop('HONK!','#ffffff');
 }
 function collect(type){
-  if(type==='time'){time+=6;pop('+6 SEC','#7dff9a');beep(760,0.08);setTimeout(()=>beep(1140,0.14),80)}
-  else if(type==='boost'){boostT=3;pop('TURBO!','#ffb347');beep(220,0.3,'sawtooth',0.07)}
-  else if(type==='star'){starT=10;pop('RAINBOW STAR!','#ffd36b');beep(660,0.1);setTimeout(()=>beep(990,0.1),90);setTimeout(()=>beep(1320,0.2),180)}
-  else{ghostT=6;pop('GHOST MODE!','#c9a0ff');beep(520,0.12,'triangle',0.08);setTimeout(()=>beep(390,0.2,'triangle',0.08),110)}
+  if(type==='time'){time+=6;pop('+6 SEC','#7dff9a');sfx('time',{v:.7})}
+  else if(type==='boost'){boostT=3;pop('TURBO!','#ffb347');sfx('boost',{v:.8})}
+  else if(type==='star'){starT=10;pop('RAINBOW STAR!','#ffd36b');sfx('star',{v:.9});woof(3)}
+  else{ghostT=6;pop('GHOST MODE!','#c9a0ff');sfx('ghost',{v:.8})}
 }
 function lapDone(){
   stage++;time+=40;banner={t:2.4,a:'CHECKPOINT',b:'+40 SEC'};
   addCars(Math.max(0,Math.min(DIFFS[di].add,DIFFS[di].cap-cars.length)));resetItems();
-  beep(660,0.1);setTimeout(()=>beep(880,0.1),110);setTimeout(()=>beep(1320,0.2),220);
+  sfx('lap',{v:.9});sfx('clap',{v:.45,wait:.3});woof(2);SND.duck(1.4,.4);
 }
 function gameOver(){
-  state='over';overT=0;boostT=0;ghostT=0;starT=0;overMsg=OVERQ[Math.floor(Math.random()*OVERQ.length)];
+  state='over';sfx('over',{v:.9});overT=0;boostT=0;ghostT=0;starT=0;overMsg=OVERQ[Math.floor(Math.random()*OVERQ.length)];
   if(score>best){best=score;try{localStorage.setItem('turborun-best',String(best))}catch(e){}}
 }
 function updateCars(dt){
@@ -251,7 +268,7 @@ function updateCars(dt){
     const ns=findSegment(car.z);
     if(old!==ns){const i=old.cars.indexOf(car);if(i>=0)old.cars.splice(i,1);ns.cars.push(car)}
     let rel=(((car.z-pz)%L)+L)%L;if(rel>L/2)rel-=L;
-    if(state==='play'&&car.rel!==undefined&&car.rel>0&&rel<=0&&Math.abs(rel-car.rel)<L/4){passes++;if(passes%5===0)pop('SHOW OFF!','#ffd36b')}
+    if(state==='play'&&car.rel!==undefined&&car.rel>0&&rel<=0&&Math.abs(rel-car.rel)<L/4){passes++;if(passes%5===0){pop('SHOW OFF!','#ffd36b');woof(2)}if(Math.abs(car.offset-playerX)<1.2)sfx('whoosh',{v:.35,pan:(car.offset-playerX)*.8})}
     car.rel=rel;
   }
   for(const car of gone){
@@ -262,7 +279,7 @@ function updateCars(dt){
 }
 function smash(car){
   car.hit=true;car.hitT=0;car.vx=(car.offset>=playerX?1:-1)*(1.4+Math.random());
-  smashes++;pop('SMASH!','#ffd36b');beep(180,0.15,'sawtooth',0.08);shake=Math.max(shake,0.15);
+  smashes++;pop('SMASH!','#ffd36b');sfx('smash',{v:.9});shake=Math.max(shake,0.15);
 }
 function update(dt){
   tick+=dt;
@@ -281,8 +298,8 @@ function update(dt){
   }else if(state==='count'){
     countdown-=dt;
     const c=Math.ceil(countdown);
-    if(c!==lastCount){lastCount=c;if(c>0)beep(440,0.12)}
-    if(countdown<=0){state='play';goT=0.9;beep(880,0.35)}
+    if(c!==lastCount){lastCount=c;if(c>0&&c<=3)sfx('count',{v:.7,fix:1})}
+    if(countdown<=0){state='play';goT=0.9;sfx('count',{v:.9,rate:1.5,fix:1});woof(2)}
     steer=0;
   }else if(state==='play'){
     const dx=dt*2*spPct;
@@ -309,7 +326,7 @@ function update(dt){
       }
     }
     if((playerX<-1||playerX>1)&&speed<maxSpeed*0.2&&!input.brake)stuckT+=dt;else stuckT=0;
-    if(stuckT>3){stuckT=0;playerX=0;speed=maxSpeed*0.35;ghostT=Math.max(ghostT,1.5);flash=0.2;pop('BACK ON TRACK!','#7dff9a');beep(500,0.15)}
+    if(stuckT>3){stuckT=0;playerX=0;speed=maxSpeed*0.35;ghostT=Math.max(ghostT,1.5);flash=0.2;pop('BACK ON TRACK!','#7dff9a');sfx('boing',{v:.6})}
     for(let k=-1;k<=0;k++){
       const sg=segments[(playerSegment.index+k+segments.length)%segments.length];
       for(const it of sg.items)if(!it.taken&&overlap(playerX,CAR_W,it.offset,0.5,1)){it.taken=true;collect(it.type)}
@@ -649,7 +666,7 @@ document.querySelectorAll('#pad button').forEach(b=>{
 });
 document.addEventListener('contextmenu',e=>e.preventDefault());
 const snd=document.getElementById('snd');
-snd.addEventListener('click',()=>{initAudio();muted=!muted;snd.textContent=muted?'SOUND OFF':'SOUND ON'});
+snd.addEventListener('click',()=>{initAudio();muted=!muted;SND.mute(muted);snd.textContent=muted?'SOUND OFF':'SOUND ON'});
 addEventListener('blur',()=>{input.left=input.right=input.brake=false});
 
 /* ---------- layout and loop ---------- */

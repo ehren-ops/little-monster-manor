@@ -859,6 +859,44 @@ body.quiet .choice,body.quiet .tile,body.quiet .btn,body.quiet .door,body.quiet 
 <script src="legacy.js"></script>
 <script src="art-extra.js"></script>
 <script>
+window.SNDCFG={"music":{"spk-star":[55.38463,0.84],"spk-march":[31.30435,0.75],"spk-farm":[34.28571,0.76],"spr-3":[49.65517,0.84],"spr-2":[67.5,0.84]},"sfx":{"pop":3,"chime":2,"coin":2,"ping":1,"oops":1,"magic":2,"win":2,"fanfare":1,"clap":1,"sprinkle":1},"loops":{}};
+/* Shared arcade sound: looping music with crossfades, one-shot effects with natural variation, and loops that follow the game.
+   Every game keeps its own files in snd/ and its own list in SNDCFG. */
+(function(){
+var C=window.SNDCFG||{},B=C.base||'snd/',ac=null,bus,mus,fx,lps,raw={},buf={},cur=null,want=null,loops={},on={mute:false,music:true},ready=false,last={};
+var S=window.SND={ctx:function(){return ac}};
+function load(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}))}
+function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}))}
+function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
+/* call on any tap or key: browsers only allow sound after one */
+S.wake=function(){try{
+  if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
+    bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
+    (C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)dec(k+i).catch(function(){})});ready=true;if(want)S.music(want)}
+  if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
+S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
+S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
+S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+/* change tune: the old one fades under the new one */
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
+  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
+  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
+  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
+S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
+/* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
+S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
+  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+/* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
+S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
+  if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
+S.hush=function(){for(var k in loops)S.loop(k,0)};
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
+['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
+})();
+</script>
+<script>
 (function(){
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -1099,9 +1137,9 @@ const WANDI=()=>drawn()?ART[D().wand]:T().wand;
 
 /* ---------- content ---------- */
 const VOW='aeiou';
-const SND={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
+const SNDWORDS={a:'aeh',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'ah',p:'puh',r:'rrr',s:'sss',t:'tuh',u:'uh',w:'wuh',x:'ks',z:'zzz',sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ll:'lll',oo:'oooh',ee:'eee',ai:'ay',ar:'ar',ou:'ow',v:'vvv',ng:'ng',nk:'nk',oa:'oh',or:'or',ir:'er',er:'er',ur:'er',igh:'eye',ea:'ee',oy:'oy',oi:'oy',ow:'ow',ay:'ay'};
 const VT=['a','e','i','o','u','ee','ea','oa','ai','ay','oo','ow','oy','oi','ar','or','er','ir','ur','igh','ou'];
-const snd=t=>SND[t]||t;
+const snd=t=>SNDWORDS[t]||t;
 const base3='atpnmcisodgbhuefljrwzkv'.split('');
 const DIST5=['sh','ch','th','ck','ng','oo','ee','ai','oa','ar','or','ow','ou'];
 const LET={1:'atpnmcis'.split(''),2:'atpnmcisodgbh'.split(''),3:base3,4:base3,5:[...base3,'sh','ch','th']};
@@ -1199,38 +1237,19 @@ const sfx={
  fanfare(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>bell(f,i*.13,.6,.11));}
 };
 /* ---------- audio: background music, several tunes per theme ---------- */
-const SONGS={
- twinkle:{t:['girl'],step:.34,wave:'triangle',v:.16,perc:0,bass:[48,45,41,43],mel:[76,0,79,0,81,79,76,0,74,0,76,0,79,76,74,0,72,0,76,0,79,81,79,0,81,79,76,74,72,0,0,0]},
- lullaby:{t:['girl','calm'],step:.42,wave:'sine',v:.2,perc:0,bass:[48,43,45,41],mel:[72,0,0,76,0,0,79,0,0,76,0,0,74,0,0,72,0,0,67,0,0,72,0,0,76,0,74,0,72,0,0,0]},
- waltz:{t:['girl'],step:.3,wave:'triangle',v:.16,perc:0,bass:[41,38,46,48],mel:[77,0,81,0,84,0,81,0,79,0,77,0,74,0,77,0,79,0,82,0,84,0,82,0,81,0,79,0,77,0,0,0]},
- meadow:{t:['calm'],step:.36,wave:'triangle',v:.13,perc:0,bass:[48,41,43,45],mel:[72,0,76,0,79,0,76,0,77,0,76,0,74,0,72,0,71,0,74,0,77,0,74,0,72,0,0,0,67,0,0,0]},
- pads:{t:['calm'],step:.6,wave:'sine',v:.13,perc:0,bass:[48,45,41,43],mel:[76,0,0,0,79,0,0,0,84,0,0,0,79,0,0,0,77,0,0,0,81,0,0,0,84,0,0,0,81,0,0,0]},
- rainbow:{t:['girl'],step:.27,wave:'triangle',v:.15,perc:0,bass:[43,40,48,38],mel:[79,81,83,0,86,0,83,81,79,0,76,0,79,81,83,0,88,86,83,0,81,0,79,0,76,79,83,81,79,0,0,0]},
- stomp:{t:['boy'],step:.3,wave:'square',v:.06,perc:1,bass:[45,45,41,43],mel:[69,0,0,72,0,69,0,0,74,0,0,76,0,74,0,0,69,0,0,72,0,76,0,79,76,0,74,0,72,0,69,0]},
- rally:{t:['boy'],step:.25,wave:'sawtooth',v:.04,perc:1,bass:[38,38,34,36],mel:[74,0,77,0,74,0,81,0,79,0,77,0,74,0,72,0,74,0,77,0,81,0,84,0,81,79,77,74,72,74,0,0]},
- rocket:{t:['boy'],step:.26,wave:'square',v:.055,perc:1,bass:[40,45,36,43],mel:[76,79,83,0,86,83,79,0,76,79,83,0,88,86,83,0,81,0,84,0,88,0,84,0,83,0,79,0,76,0,0,0]}
-};
+/* recorded sounds in place of the made-up beeps */
+{const p=(k,o)=>{if(S.sound&&!quiet()&&!S.locked)SND.play(k,o)};Object.assign(sfx,{
+ win(){p('win',{v:.85});p('sprinkle',{v:.5,wait:.4});SND.duck(1.6,.4)},milestone(){p('fanfare',{v:.9});p('clap',{v:.6,wait:.5});p('magic',{v:.6,wait:1});SND.duck(3.5,.35)},
+ chime(){p('chime',{v:.5})},coin(){p('coin',{v:.5})},pop(){p('pop',{v:.6})},oops(){p('oops',{v:.4})},ping(i){p('ping',{v:.6,rate:Math.min(2,.85+(i||0)*.07),fix:1})},boom(){p('magic',{v:.35})},fanfare(){p('fanfare',{v:.8})}})}
+const SONGS={'spk-star':{t:['girl','calm']},'spr-3':{t:['girl','calm']},'spr-2':{t:['girl']},'spk-march':{t:['boy']},'spk-farm':{t:['boy']}};
 /* Calm mode: the big reward sounds become one soft note, and fireworks sounds are dropped. */
 ['win','milestone','chime','coin','boom','fanfare','oops'].forEach(k=>{const f=sfx[k];sfx[k]=()=>{if(S.quiet)return;if(!S.calm||k==='oops')return f.call(sfx);if(k!=='boom')bell(660,0,.45,.06);};});
 const mf=m=>440*Math.pow(2,(m-69)/12);
-let mg=null,mTimer=0,mNext=0,mStep=0,song=null,lastSong='';
-function mt(f,t,d,type,v){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05);}
+let mTimer=0,song=null,lastSong='';
 function songPool(){const m=S.musicMode,all=Object.keys(SONGS);if(m==='all')return all;const tag=m==='auto'?S.theme:m;if(tag==='mix')return all;const r=all.filter(k=>SONGS[k].t.includes(tag));return r.length?r:all;}
-function chooseSong(){const pool=songPool(),ks=pool.filter(k=>k!==lastSong);lastSong=pick(ks.length?ks:pool);return SONGS[lastSong];}
-function sched(){if(!mg||!ac)return;if(mNext<ac.currentTime)mNext=ac.currentTime+.05;
-  while(mNext<ac.currentTime+.7){
-    const i=mStep%32;if(i===0||!song)song=chooseSong();
-    const f=song.mel[i];if(f)mt(mf(f),mNext,song.step*1.6,song.wave,song.v);
-    if(i%8===0)mt(mf(song.bass[(i/8)|0]),mNext,song.step*7,'sine',.2);
-    if(i%8===4)mt(mf(song.bass[(i/8)|0]+12),mNext,song.step*2,'sine',.08);
-    if(song.perc){
-      if(i%4===0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(160,mNext);o.frequency.exponentialRampToValueAtTime(45,mNext+.15);g.gain.setValueAtTime(.35,mNext);g.gain.exponentialRampToValueAtTime(.001,mNext+.18);o.connect(g);g.connect(mg);o.start(mNext);o.stop(mNext+.2);}
-      if(i%2===1){const s=ac.createBufferSource();s.buffer=noiseBuf();const fl=ac.createBiquadFilter();fl.type='highpass';fl.frequency.value=7000;const g=ac.createGain();g.gain.setValueAtTime(.07,mNext);g.gain.exponentialRampToValueAtTime(.001,mNext+.05);s.connect(fl);fl.connect(g);g.connect(mg);s.start(mNext);s.stop(mNext+.08);}
-    }
-    mNext+=song.step;mStep++;
-  }}
-function startMusic(){const a=au();if(!a||a.state!=='running'||mTimer)return;mg=a.createGain();mg.gain.value=.55;mg.connect(a.destination);mNext=a.currentTime+.1;mStep=0;song=null;mTimer=setInterval(sched,150);sched();}
-function stopMusic(){if(mTimer){clearInterval(mTimer);mTimer=0;}if(mg){const g=mg;mg=null;try{g.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}}
+function chooseSong(){const pool=songPool(),ks=pool.filter(k=>k!==lastSong);lastSong=pick(ks.length?ks:pool);SND.music(lastSong,{fade:1.6});return SONGS[lastSong];}
+function startMusic(){const a=au();if(!a||a.state!=='running'||mTimer)return;SND.wake();SND.musicOn(true);song=chooseSong();mTimer=setInterval(chooseSong,120000);}
+function stopMusic(){if(mTimer){clearInterval(mTimer);mTimer=0;}SND.music(null);}
 function musicSync(){if(S.music&&!S.calm&&!S.mute&&ac&&ac.state==='running')startMusic();else stopMusic();}
 /* iOS keeps web audio quiet unless the page plays a real media element, so loop a silent clip */
 function makeSilent(){const n=800,sr=8000,buf=new ArrayBuffer(44+n),v=new DataView(buf);const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};ws(0,'RIFF');v.setUint32(4,36+n,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr,true);v.setUint16(32,1,true);v.setUint16(34,8,true);ws(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));}
@@ -1559,21 +1578,21 @@ stars:{w:'reading',make(L,tok){
   const nOpt=L>=4?4:3;let big,item,phrase,prompt,spoken,opts;
   const useEnd=L>=4&&Math.random()<.45;
   if(useEnd){
-    const pool=words().filter(w=>w.L<=L&&w.L>=3&&!VT.includes(w.t[w.t.length-1])&&SND[w.t[w.t.length-1]]);const w=fresh(pool,x=>x.word,'stars-end');cur.last=w.word;
+    const pool=words().filter(w=>w.L<=L&&w.L>=3&&!VT.includes(w.t[w.t.length-1])&&SNDWORDS[w.t[w.t.length-1]]);const w=fresh(pool,x=>x.word,'stars-end');cur.last=w.word;
     const t=w.t[w.t.length-1];
     const seen=new Set([snd(t)]),others=[];
     shuffle(pool).forEach(x=>{const e=snd(x.t[x.t.length-1]);if(others.length<nOpt-1&&!seen.has(e)&&x.pic!==w.pic){seen.add(e);others.push(x);}});
     opts=shuffle([w,...others]).map(x=>({html:named(P(x.pic),x.word,L),label:x.word,ok:x===w}));
-    big=t;phrase=SND[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SND[t]+'?';
+    big=t;phrase=SNDWORDS[t]+' at the end, '+w.word;prompt='Which one ends with this sound?';spoken='Which one ends with '+SNDWORDS[t]+'?';
   }else{
     const letters=LET[L].filter(l=>pics().some(p=>p[0]===l));const t=fresh(letters,x=>x,'stars-l');cur.last=t;
     item=fresh(pics().filter(p=>p[0]===t),p=>p[1],'stars-p');
     const seen=new Set([snd(t)]),others=[];
     shuffle(pics().filter(p=>letters.includes(p[0]))).forEach(p=>{if(others.length<nOpt-1&&!seen.has(snd(p[0]))){seen.add(snd(p[0]));others.push(p);}});
     opts=shuffle([item,...others]).map(p=>({html:named(P(p[1]),p[2],L),label:p[2],ok:p===item}));
-    big=t;phrase=SND[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SND[t]+'?';
+    big=t;phrase=SNDWORDS[t]+', '+item[2];prompt='Which one starts with this sound?';spoken='Which one starts with '+SNDWORDS[t]+'?';
   }
-  const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SND[big],{rate:.7});};
+  const bl=el('button','bigletter '+tokCls(big)+(big.length>1?' two':''),big);bl.setAttribute('aria-label','Hear the sound');bl.onclick=()=>{sfx.pop();say(SNDWORDS[big],{rate:.7});};
   const ch=el('div','choices');
   opts.forEach(o=>{const b=el('button','choice',o.html);b.setAttribute('aria-label',o.label);b.onclick=()=>{if(cur.locked)return;if(o.ok)win(b,phrase);else slip(b);};ch.appendChild(b);});
   stage().append(bl,ch);setPrompt(prompt,spoken);
@@ -1593,10 +1612,10 @@ spell:{w:'reading',make(L,tok){
       if(l===toks[pos]){
         const s=sl[pos];s.textContent=l;s.classList.add(tokCls(l));b.disabled=true;b.classList.remove('hint');pos++;sfx.pop();
         const rc=s.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);
-        if(pos<n){say(SND[l],{rate:.7});}
+        if(pos<n){say(SNDWORDS[l],{rate:.7});}
         else{
           cur.locked=true;
-          for(let i=0;i<n;i++){sl[i].classList.remove('lit');void sl[i].offsetWidth;sl[i].classList.add('lit');await say(SND[toks[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}
+          for(let i=0;i<n;i++){sl[i].classList.remove('lit');void sl[i].offsetWidth;sl[i].classList.add('lit');await say(SNDWORDS[toks[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}
           await say(w.word,{rate:.8,cancel:false});if(tok!==cur.tok)return;
           $('#prompt').textContent=T().castP;cur.say=T().castP;
           const wd=el('button','wand',WANDI());wd.setAttribute('aria-label','Finish the word');
@@ -1624,7 +1643,7 @@ wizard:{w:'reading',make(L,tok){
     stage().append(pc,wc);setPrompt('Which word matches the picture?','Which word matches the picture?');return;
   }
   const card=el('button','wordcard'+(w.word.length>=4?' long':''),w.t.map(t=>'<b class="'+tokCls(t)+'">'+t+'</b>').join(''));card.setAttribute('aria-label','Hear the word sounded out');
-  card.onclick=async()=>{const bs=[...card.querySelectorAll('b')];for(let i=0;i<bs.length;i++){bs[i].classList.remove('lit');void bs[i].offsetWidth;bs[i].classList.add('lit');await say(SND[w.t[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}await say(w.word,{rate:.8,cancel:false});};
+  card.onclick=async()=>{const bs=[...card.querySelectorAll('b')];for(let i=0;i<bs.length;i++){bs[i].classList.remove('lit');void bs[i].offsetWidth;bs[i].classList.add('lit');await say(SNDWORDS[w.t[i]],{rate:.65,cancel:i===0});if(tok!==cur.tok)return;}await say(w.word,{rate:.8,cancel:false});};
   const ch=el('div','choices');
   opts.forEach(o=>{const b=el('button','choice',P(o.pic));b.setAttribute('aria-label',o.word);b.onclick=()=>{if(cur.locked)return;if(o===w)win(b,w.word);else slip(b);};ch.appendChild(b);});
   stage().append(card,ch);
@@ -1738,7 +1757,7 @@ async function recLoad(){try{recDB=await idb();const all=await new Promise(res=>
 async function recSave(k,blob){REC[k]=blob;try{if(!recDB)recDB=await idb();recDB.transaction('clips','readwrite').objectStore('clips').put({k,blob});}catch(e){}}
 async function recDel(k){delete REC[k];try{if(!recDB)recDB=await idb();recDB.transaction('clips','readwrite').objectStore('clips').delete(k);}catch(e){}}
 function playClip(blob){return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res();}};try{const a=new Audio(URL.createObjectURL(blob));a.onended=fin;a.onerror=fin;const p=a.play();if(p&&p.catch)p.catch(fin);setTimeout(fin,4500);}catch(e){fin();}});}
-const SOUNDKEYS=(()=>{const m={};Object.keys(SND).forEach(t=>{(m[SND[t]]=m[SND[t]]||[]).push(t);});return Object.entries(m);})();
+const SOUNDKEYS=(()=>{const m={};Object.keys(SNDWORDS).forEach(t=>{(m[SNDWORDS[t]]=m[SNDWORDS[t]]||[]).push(t);});return Object.entries(m);})();
 let recTab='sounds',recSel=null,mrec=null,mstream=null;
 const recItems=()=>recTab==='sounds'?SOUNDKEYS.map(([k,ts])=>({k,label:ts.join(' ')})):NW.map((n,i)=>({k:n,label:String(i)}));
 function renderRec(){
@@ -1832,7 +1851,7 @@ ispy:{w:'reading',make(L,tok){
   const pool=words().filter(w=>w.L<=L);
   const get=(w,m)=>{const t=w.t;
     if(m==='begin')return(INITSET.has(t[0])&&w.word!=='gem')?t[0]:null;
-    if(m==='end'){const e=t[t.length-1];return(!VT.includes(e)&&SND[e])?e:null;}
+    if(m==='end'){const e=t[t.length-1];return(!VT.includes(e)&&SNDWORDS[e])?e:null;}
     return(t.length===3&&t[1].length===1&&VOW.includes(t[1])&&t[0].length<=2&&!VT.includes(t[2]))?t[1]:null;};
   let mode=pick(modes),cands=pool.filter(w=>get(w,mode));
   if(new Set(cands.map(w=>snd(get(w,mode)))).size<4){mode='begin';cands=pool.filter(w=>get(w,mode));}

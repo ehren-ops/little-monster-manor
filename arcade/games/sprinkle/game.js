@@ -15,7 +15,7 @@ async function stepForward(p){
   if(!t.next.length)return false;
   let n=t.next[0];
   if(t.next.length>1)n=await chooseFork(p,t);
-  p.trail.push(p.pos);place(p,n);hop(p);focus(p);beep(400+(p.trail.length%12)*30,.07,'triangle');
+  p.trail.push(p.pos);place(p,n);hop(p);focus(p);sfx('hop',{v:.55,rate:.9+(p.trail.length%8)*.06,fix:1});
   await wait(STEP);return true;
 }
 // which tiles a move will cover (stops at a fork until the player chooses)
@@ -51,7 +51,7 @@ async function walkForward(p,n){
 async function walkBack(p,n){
   const back=p.trail.slice(-n).reverse();
   if(back.length){showRoute(p.pos,back,'#e8386d');const msg=`Go back. Count ${back.length} hop${back.length>1?'s':''}!`;say(msg);speak(msg);await wait(1500)}
-  for(let k=0;k<n&&p.trail.length;k++){place(p,p.trail.pop());focus(p);beep(300-k*20,.07,'triangle');countHop(k+1,p);await wait(STEP)}
+  for(let k=0;k<n&&p.trail.length;k++){place(p,p.trail.pop());focus(p);sfx('hop',{v:.5,rate:Math.max(.55,1-k*.06),fix:1});countHop(k+1,p);await wait(STEP)}
   clearRoute();focus(p);
 }
 async function moveToColor(p,col,count){
@@ -83,7 +83,7 @@ async function megaTrip(p){
   const info=MEGA[m.tile.mega];
   await preview(p,m.path,'#ffb300',`Off to the ${info.name.toLowerCase()}.`);
   let n=0;
-  for(const i of m.path){p.trail.push(p.pos);place(p,i);focus(p);beep(500+n*25,.07,'triangle');countHop(++n,p);await wait(STEP)}
+  for(const i of m.path){p.trail.push(p.pos);place(p,i);focus(p);sfx('hop',{v:.55,rate:1+Math.min(12,n)*.05,fix:1});countHop(++n,p);await wait(STEP)}
   clearRoute();
 }
 async function megaFeast(p,t){
@@ -104,7 +104,7 @@ async function megaFeast(p,t){
   }
   say(`Yes! ${n}! Feast time!`);speak(`${n}! Great counting! Yum yum.`);
   for(let k=0;k<n;k++){
-    info.g.scale.setScalar(k%2?1.06:.92);beep(300+k*70,.1,'square',.07);
+    info.g.scale.setScalar(k%2?1.06:.92);sfx('munch',{v:.7});
     burst(t.x,t.y,[info.e,info.e,'✦','•'],'crumb',50);floatText(info.pos.x+(k%2?3:-3),8,info.pos.z,'NOM!','nom');await wait(380);
   }
   info.g.scale.setScalar(1);rain();p.candies+=n;addPts(p,n);
@@ -130,12 +130,12 @@ async function chomp(p,t,emoji,pts){
   const sizes=[.78,.56,.36,0];
   for(let b=0;b<4;b++){
     mouth.position.y=h+3.6;if(node){node.scale.set(sizes[b]*1.2,sizes[b]*.8,sizes[b]*1.2);node.position.x=x+(b%2?.3:-.3)}
-    p.g.scale.set(1.3,.95,1.3);beep(300+b*60,.09,'square',.07);burst(t.x,t.y,['·','•','✦','⋆','·','•'],'crumb',30);
+    p.g.scale.set(1.3,.95,1.3);sfx('munch',{v:.8});burst(t.x,t.y,['·','•','✦','⋆','·','•'],'crumb',30);
     floatText(x+(b%2?2:-2),h+3,z,b%2?'CRUNCH!':'NOM!','nom');
     await wait(230);mouth.position.y=h+4.6;p.g.scale.setScalar(1.15);if(node)node.scale.setScalar(sizes[b]);await wait(240);
   }
   removeCandy(t);scene.remove(mouth);
-  burst(t.x,t.y,['✨','💖','⭐','🌟','💜','✨'],'sparkle',46);beep(880,.22);beep(1180,.28,'sine',.09);
+  burst(t.x,t.y,['✨','💖','⭐','🌟','💜','✨'],'sparkle',46);sfx('good',{v:.7});sfx('chime',{v:.5,wait:.2});
   let combo=0;
   if(p.last===emoji)p.streak++;else p.streak=1;
   p.last=emoji;combo=p.streak-1;
@@ -145,7 +145,7 @@ async function chomp(p,t,emoji,pts){
   p.meter+=pts;drawScore();
   if(p.meter>=10){
     p.meter-=10;await wait(500);
-    pop('🌈','SPRINKLE BURST!','+5 points and 2 steps forward','#a46bff');rain();addPts(p,5);beep(660,.2);beep(990,.3);
+    pop('🌈','SPRINKLE BURST!','+5 points and 2 steps forward','#a46bff');rain();addPts(p,5);sfx('sprinkle',{v:.8});sfx('magic',{v:.6});
     await wait(POP);await walkForward(p,2);
   }
 }
@@ -170,9 +170,9 @@ async function land(p,depth=0){
     if(mv[0]>0)await walkForward(p,mv[0]);else await walkBack(p,-mv[0]);
     return land(p,depth+1);
   }
-  if(t.type==='honey'){p.skip=1;beep(150,.5,'sawtooth',.07);burst(t.x,t.y,['🍯','💧','🍯'],'sparkle',30);await wait(900);drawScore()}
-  else if(t.type==='dance'){extraTurn=true;burst(t.x,t.y,['🎵','🎶','💃','🎵'],'sparkle',40);beep(660,.15);await wait(1000)}
-  else if(t.type==='sour'){addPts(p,-2);burst(t.x,t.y,['🍋','💦','😖'],'sparkle',36);beep(200,.3,'sawtooth',.07);await wait(900)}
+  if(t.type==='honey'){p.skip=1;sfx('honey',{v:.9});sfx('back',{v:.6,wait:.3});burst(t.x,t.y,['🍯','💧','🍯'],'sparkle',30);await wait(900);drawScore()}
+  else if(t.type==='dance'){extraTurn=true;burst(t.x,t.y,['🎵','🎶','💃','🎵'],'sparkle',40);sfx('good',{v:.8});await wait(1000)}
+  else if(t.type==='sour'){addPts(p,-2);burst(t.x,t.y,['🍋','💦','😖'],'sparkle',36);sfx('sour',{v:.8});await wait(900)}
   else if(t.type==='bakery'&&!t.eaten){
     t.eaten=true;t.treat_tmp=true;t.candy=group(WX(t.x),t.h+2,WZ(t.y));t.candy.add(candyModel('🍪',t.i));
     await chomp(p,t,'🍪',3);

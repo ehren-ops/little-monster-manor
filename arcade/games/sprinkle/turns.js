@@ -67,21 +67,21 @@ async function playInner(){
     p.skip--;pop('🍯','Stuck!',`${p.name} is stuck in the honey`,'#e9961f');say(`${p.name} is stuck in the honey. Squish squish.`);
     await wait(1600);return endTurn();
   }
-  const c=drawCard(p);showFace(c);beep(520,.1);beep(780,.15);
+  const c=drawCard(p);showFace(c);sfx('card',{v:.9});sfx('pop',{v:.35,wait:.2});
   if(c.k==='color'){
     pop('🃏',`${p.name} drew ${c.dbl?'double ':''}${COLORS[c.col].n}!`,c.dbl?'Go to the second one':'Hop to the next one',COLORS[c.col].c);
     say(`${p.name} drew ${c.dbl?'double ':''}${COLORS[c.col].n}!`);await wait(POP);
     await moveToColor(p,c.col,c.dbl?2:1);
     if(!atEnd())await land(p);
   }else if(c.k==='mega'){
-    pop(c.d.e,'MEGA TREAT CARD!',c.d.name,'#ffb300');say(`${p.name} drew a mega treat card!`);speak('Mega treat card!');beep(660,.2);beep(880,.3);beep(1320,.35);
+    pop(c.d.e,'MEGA TREAT CARD!',c.d.name,'#ffb300');say(`${p.name} drew a mega treat card!`);speak('Mega treat card!');sfx('mega',{v:.9});sfx('magic',{v:.7,wait:.4});
     await wait(POP);await megaTrip(p);
     if(!atEnd())await land(p,1);
   }else if(c.k==='story'){
-    pop('📖','Story Card!','Something is happening on the road...','#a46bff');await wait(POP);await storyCard(p);
+    sfx('flip',{v:.8});pop('📖','Story Card!','Something is happening on the road...','#a46bff');await wait(POP);await storyCard(p);
     if(!atEnd())await land(p,1);
   }else{
-    pop(c.d.e,c.d.t,c.d.s,c.d.c);say(`${p.name}: ${c.d.t} ${c.d.s}.`);beep(c.k==='set'?180:700,.3,c.k==='set'?'sawtooth':'sine',.08);
+    pop(c.d.e,c.d.t,c.d.s,c.d.c);say(`${p.name}: ${c.d.t} ${c.d.s}.`);sfx(c.k==='set'?'back':'good',{v:.75});
     await wait(POP);await c.d.fn(p);
     if(!atEnd())await land(p,1);
   }
@@ -102,7 +102,7 @@ function announce(p,again){
   d.querySelector('.lbl').textContent=p.cpu?'Computer is playing':`${p.name}: tap to draw`;
   d.disabled=p.cpu;readyAt=Date.now()+700;
   say(p.cpu?`${p.name} is thinking...`:`${p.name}, tap Draw card!`);
-  beep(740,.1,'triangle');beep(990,.14,'triangle');
+  sfx('turn',{v:.5});
 }
 function endTurn(){
   if(!extraTurn)turn=(turn+1)%players.length;
@@ -113,7 +113,7 @@ function endTurn(){
 function finish(p){
   over=true;addPts(p,10);rain();
   const f=CASTLE;burst(f.x,f.y,['🎉','✨','💖','🌈','⭐','🍭','🎊','💜'],'sparkle',80);
-  [523,659,784,1047].forEach((n,i)=>setTimeout(()=>beep(n,.3),i*180));
+  sfx('win',{v:1});sfx('clap',{v:.8,wait:.8});SND.duck(4,.35);
   const sorted=[...players].sort((a,b)=>b.pts-a.pts);
   const m=$('modal');
   m.innerHTML=`<div class="box"><h2>${sorted[0].emoji} ${sorted[0].name} wins!</h2><p>${p.name} reached the Sugar Castle first (+10 bonus).</p>
