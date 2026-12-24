@@ -67,14 +67,16 @@ button{font:inherit;font-weight:800;color:#fff;border:3px solid #fff;border-radi
 </div>
 
 <script>
-window.SNDCFG={"music":{"raz-title":[50.52633,0.68],"raz-1":[38.4,0.68],"raz-2":[36.92308,0.68],"raz-3":[37.64705,0.68],"raz-4":[36.92308,0.68],"raz-5":[34.28571,0.68]},"sfx":{"ollie":3,"flip":2,"land":3,"flap":2,"toss":2,"ding":1,"cash":1,"yum":3,"box":2,"coin":2,"pow":2,"smash":2,"bonk":3,"cat":2,"pop":2,"splat":2,"empty":1,"grind":2,"win":1,"clap":1,"lose":1,"tick":1},"loops":{"roll":4.0,"night":12.8}};
+window.SNDCFG={"music":{"raz-title":[50.52633,0.68],"raz-1":[38.4,0.68],"raz-2":[36.92308,0.68],"raz-3":[37.64705,0.68],"raz-4":[36.92308,0.68],"raz-5":[34.28571,0.68]},"sfx":{"ollie":3,"flip":2,"land":3,"flap":2,"toss":2,"ding":1,"cash":1,"yum":3,"box":2,"coin":2,"pow":2,"smash":2,"bonk":3,"cat":2,"pop":2,"splat":2,"empty":1,"grind":2,"win":1,"clap":1,"lose":1,"tick":1},"loops":{"roll":4.0,"night":12.8},"pack":{"bonk1":[0,1715],"bonk2":[1715,1715],"bonk3":[3430,1506],"box1":[4936,2342],"box2":[7278,2551],"cash1":[9829,10910],"cat1":[20739,7776],"cat2":[28515,11328],"clap1":[39843,25539],"coin1":[65382,4850],"coin2":[70232,1506],"ding1":[71738,7149],"empty1":[78887,1297],"flap1":[80184,3805],"flap2":[83989,4641],"flip1":[88630,1088],"flip2":[89718,1506],"grind1":[91224,2969],"grind2":[94193,3805],"land1":[97998,2342],"land2":[100340,2133],"land3":[102473,2342],"lose1":[104815,5268],"night":[110083,105369],"ollie1":[215452,2133],"ollie2":[217585,2342],"ollie3":[219927,4014],"pop1":[223941,2133],"pop2":[226074,2760],"pow1":[228834,2342],"pow2":[231176,3178],"roll":[234354,34943],"smash1":[269297,2133],"smash2":[271430,4014],"splat1":[275444,4432],"splat2":[279876,3178],"tick1":[283054,879],"toss1":[283933,6104],"toss2":[290037,1506],"win1":[291543,14463],"yum1":[306006,7358],"yum2":[313364,7149],"yum3":[320513,7358]}};
 /* Shared arcade sound: looping music with crossfades, one-shot effects with natural variation, and loops that follow the game.
    Every game keeps its own files in snd/ and its own list in SNDCFG. */
 (function(){
 var C=window.SNDCFG||{},B=C.base||'snd/',ac=null,bus,mus,fx,lps,raw={},buf={},cur=null,want=null,loops={},on={mute:false,music:true},ready=false,last={};
 var S=window.SND={ctx:function(){return ac}};
-function load(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}))}
-function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}))}
+/* all effects travel in one file, snd/sfx.mp3; C.pack says which bytes belong to which sound */
+function get(n){return raw[n]||(raw[n]=fetch(B+n+'.mp3').then(function(r){if(!r.ok)throw Error(n);return r.arrayBuffer()}).catch(function(e){delete raw[n];throw e}))}
+function load(n){var p=(C.pack||{})[n];return p?get('sfx').then(function(a){return a.slice(p[0],p[0]+p[1])}):get(n)}
+function dec(n){return buf[n]||(buf[n]=load(n).then(function(a){return new Promise(function(k,x){var p=ac.decodeAudioData(a.slice(0),k,x);if(p&&p.catch)p.catch(x)})}).catch(function(e){delete buf[n];throw e}))}
 function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
 /* call on any tap or key: browsers only allow sound after one */
 S.wake=function(){try{
