@@ -189,3 +189,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 
 ### Update: pieces that build something
 - Each room's item (keys, lantern, bat wings, gear, potion, sunglasses, compass, crown) is now drawn in parts. Winning a puzzle drops the next part into place, and the counter at the top shows the item filling in. The shapes live in `js/pieces.js`.
+
+## Arcade
+
+The `arcade/` folder is a full screen menu for all the family games: https://ehren-ops.github.io/little-monster-manor/arcade/
+Its Little Monster Manor entry runs from this repo's own files, so changes here show up there too. Story Nook opens in Claude.

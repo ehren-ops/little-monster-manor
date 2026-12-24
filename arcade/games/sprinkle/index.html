@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sprinkle Kingdom: A Candy Board Game</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<meta name="claude:search" content="A playable candy board game in the style of Candyland for one to four players, with computer opponents. Draw cards to travel a branching map through lollipop forest, chocolate river, cotton candy hills, gumdrop mountain and gingerbread village, eat candy for points, and race to the Sugar Castle. Pink and purple 3D candy world with a camera that follows each player.">
+<link rel="stylesheet" href="../../lib/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>Sprinkle Kingdom</h1>
+  <div id="score"></div>
+</header>
+<div id="stage">
+  <canvas id="board"></canvas>
+  <canvas id="mini" width="120" height="480" aria-label="Mini map"></canvas>
+  <div id="floats"></div>
+  <div id="pop"></div>
+  <div id="tools"><button id="find" aria-label="Back to my player">🎯</button><button id="mapbtn" aria-label="Bird's eye view">🗺️</button><button id="music" aria-label="Music on or off">🎵</button><button id="voice" aria-label="Counting voice on or off">🗣️</button></div>
+</div>
+<div id="bar">
+  <div id="msg">Welcome!</div>
+  <div id="row">
+    <button id="deck" aria-label="Draw a card"><span id="cardface">?</span><span class="lbl">Draw card</span></button>
+    <button id="help" aria-label="How to play">?</button>
+  </div>
+</div>
+</div>
+<div id="banner"></div>
+<div id="rain" hidden></div>
+<div id="modal" class="overlay" hidden></div>
+<div id="setup" hidden></div>
+<script src="../../lib/three.min.js"></script>
+<script src="data.js"></script>
+<script src="world3d.js"></script>
+<script src="scenery3d.js"></script>
+<script src="ui.js"></script>
+<script src="actors3d.js"></script>
+<script src="extras.js"></script>
+<script src="game.js"></script>
+<script src="troll.js"></script>
+<script src="turns.js"></script>
+<script>
+$('help').onclick=()=>ask('How to play','Draw a card and hop to the next square of that color. Double cards go to the second one. Follow the arrows and count your hops. Mega treat cards take you to a giant treat where you count and feast. Eat candies for points. Eat the same candy twice in a row for a combo. Every 10 candy points fills your Sprinkle Meter for a bonus burst. Watch out for sticky spills, gnomes and honey. First to the Sugar Castle gets 10 bonus points, and the highest score wins.',['Got it']);
+
+window.PADCFG={
+  prefer:()=>['modal','setup'].map(i=>document.getElementById(i)).filter(m=>m&&!m.hidden).map(m=>m.querySelector('.go,.big,button.primary')||[...m.querySelectorAll('button')].pop())[0]||document.getElementById('deck'),
+  on:{x:()=>document.getElementById('find').click(),y:()=>document.getElementById('mapbtn').click()},
+  rstick:(x,y,dt)=>{cam.yaw+=x*2.2*dt;cam.intro=0;cam.user=Math.max(.6,Math.min(2,cam.user+y*dt))},
+  help:[['Draw a card','{a}'],['Look around','Right stick'],['Find me','{x}'],['Map','{y}']]
+};
+</script>
+<script src="pad.js"></script>
+<script src="../../arcade.js"></script>
+</body>
+</html>
