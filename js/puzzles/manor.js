@@ -7,7 +7,7 @@ import { sunny } from '../world.js';
 const { el, rnd, pick, shuffle, sleep, setPrompt, slip, win, stage, say, sfx, burst, fresh, NW, numChoices, tokCls, SND, SIGHT } = HX;
 
 const $ = s => document.querySelector(s);
-const numWord = n => { if (n <= 20) return NW[n]; const T = ['', '', 'twenty', 'thirty', 'forty'], t = Math.floor(n / 10), o = n % 10; return T[t] + (o ? ' ' + NW[o] : ''); };
+const numWord = n => { if (n >= 100) return 'one hundred' + (n > 100 ? ' ' + numWord(n - 100) : ''); if (n <= 20) return NW[n]; const T = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'], t = Math.floor(n / 10), o = n % 10; return T[t] + (o ? ' ' + NW[o] : ''); };
 
 /* ---------- shapes for patterns ---------- */
 const COLORS = ['#e0364f', '#3a7ad0', '#ffd25a', '#3fb86a', '#a05ae0', '#ff8a3a'];

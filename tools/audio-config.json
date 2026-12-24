@@ -1,0 +1,72 @@
+{
+  "model": "eleven_multilingual_v2",
+  "format": "mp3_22050_32",
+  "voices": {
+    "dark": {
+      "id": "",
+      "name": "Manor Storyteller",
+      "description": "A warm, playful old vampire grandfather telling a story to a preschooler. Gentle British accent with a little Transylvanian colour, rich and expressive, smiling, slow and clear. Spooky in a fun way, never frightening.",
+      "settings": { "stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "speed": 0.9 }
+    },
+    "sunny": {
+      "id": "",
+      "name": "Sunny Fairy",
+      "description": "A sweet, happy fairy godmother speaking to a preschooler. Young woman, light and bright, soft and kind, full of wonder, clear and unhurried. Cheerful without shouting or squeaking.",
+      "settings": { "stability": 0.4, "similarity_boost": 0.8, "style": 0.35, "speed": 0.92 }
+    }
+  },
+  "samples": {
+    "dark": "Welcome to my manor, little one! Tap the glowing things to find the pieces of the Moon Key. You found the moon! Spooktacular! Hmm, try again. You can do it.",
+    "sunny": "Good morning! Tap the glowing things to find the pieces of the Sun Key. You found the sunshine! Wonderful! Hmm, try again. You can do it."
+  },
+  "sfx": {
+    "dark/chime": ["soft gothic music box chime, correct answer, three rising notes", 1.2],
+    "dark/pop": ["tiny soft bubble pop button tap, mellow", 0.5],
+    "dark/oops": ["gentle friendly two note wooden xylophone, try again, not harsh", 0.8],
+    "dark/fanfare": ["short triumphant pipe organ and bells fanfare for children, playful gothic", 2.5],
+    "dark/piece": ["magical golden key piece clicking into place with a warm bell shimmer", 1.5],
+    "dark/sparkle": ["mysterious twinkling magic shimmer, celesta", 1.2],
+    "dark/creak": ["old wooden door creak, cartoon, not scary", 1],
+    "dark/doorOpen": ["heavy old castle door unlocking and swinging open, then a warm bell", 2.5],
+    "dark/whoosh": ["soft magical swoosh of a cape", 0.9],
+    "dark/squeak": ["cute cartoon baby bat squeaking twice", 0.8],
+    "dark/boom": ["small soft firework sparkle pop", 1],
+    "sunny/chime": ["sweet fairy chime, correct answer, three rising glassy notes", 1.2],
+    "sunny/pop": ["tiny happy bubble pop button tap, bright", 0.5],
+    "sunny/oops": ["gentle friendly two note marimba, try again, not harsh", 0.8],
+    "sunny/fanfare": ["short joyful harp, flute and bells fanfare for children, fairytale", 2.5],
+    "sunny/piece": ["magic crystal piece clicking into place with a sparkling harp run", 1.5],
+    "sunny/sparkle": ["fairy dust sparkle, high glittering wind chimes", 1.2],
+    "sunny/creak": ["soft garden gate opening with a little bell", 1],
+    "sunny/doorOpen": ["fairytale palace doors opening with a harp glissando and birdsong", 2.5],
+    "sunny/whoosh": ["light airy fairy wing swoosh", 0.9],
+    "sunny/squeak": ["cute cartoon bird chirping twice", 0.8],
+    "sunny/boom": ["small soft firework sparkle pop, bright", 1],
+    "hero-vp": ["two tiny bat squeaks and a bright little bell, cute", 1.2],
+    "hero-wi": ["cute little witch giggle, child friendly", 1.5],
+    "hero-gh": ["friendly little ghost saying woooo, playful", 1.5],
+    "hero-co": ["playful little vampire laugh ah ah ah, child friendly", 1.8],
+    "hero-fr": ["cartoon electric zap then a happy little monster grunt", 1.3],
+    "hero-wa": ["young wizard casting a spell, magic swirl and soft thud", 1.3],
+    "hero-ro": ["little princess crown chime, sweet bells", 1.2],
+    "hero-lu": ["fairy wind chimes and a tiny giggle", 1.3],
+    "hero-cl": ["cartoon bunny boing and a happy giggle", 1.2],
+    "hero-so": ["tiny toy trumpet royal ta da", 1.3],
+    "hero-br": ["happy friendly teddy bear growl, cute", 1.2],
+    "hero-sp": ["leafy pop and a cheerful elf whistle", 1.2],
+    "mon-bat": ["cute cartoon bat squeaking and flapping", 1.2],
+    "mon-worm": ["cute cartoon worm wiggle squish and hello hum", 1.2],
+    "mon-knight": ["empty suit of armor clanking, cartoon", 1.2],
+    "mon-gargoyle": ["friendly stone gargoyle low rumbling purr", 1.3],
+    "mon-owl": ["soft owl hoot hoot", 1.3],
+    "mon-skeleton": ["playful xylophone skeleton bones rattle", 1.2],
+    "mon-dracula": ["jolly old grandpa vampire chuckle, warm, not scary", 1.8],
+    "mon-flora": ["butterfly wings fluttering with tiny chimes", 1.2],
+    "mon-chirp": ["cheerful bluebird tweeting", 1.3],
+    "mon-ladybug": ["tiny bug marching salute with a toy horn", 1.2],
+    "mon-swan": ["soft swan honk and a little water splash", 1.3],
+    "mon-unicorn": ["gentle magical horse whinny with sparkles", 1.5],
+    "mon-twinkle": ["crystal gem twinkle chimes", 1],
+    "mon-sunbeam": ["royal soft bells and harp, a princess arriving", 1.5]
+  }
+}

@@ -189,3 +189,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 
 ### Update: pieces that build something
 - Each room's item (keys, lantern, bat wings, gear, potion, sunglasses, compass, crown) is now drawn in parts. Winning a puzzle drops the next part into place, and the counter at the top shows the item filling in. The shapes live in `js/pieces.js`.
+
+### Update: recorded voices (plumbing)
+- `say()` plays recorded lines from `audio/` when every sentence has one, and uses the device voice otherwise. Sound effects work the same way over the synth sounds.
+- `node tools/voice-lines.mjs` lists every sentence; `node tools/make-audio.mjs` records them with ElevenLabs (the key stays in `ELEVENLABS_API_KEY`).
+- Fixed: large sums were read aloud as "undefined".

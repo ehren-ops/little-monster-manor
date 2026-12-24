@@ -1,4 +1,5 @@
-// Narration (device speech for now; clips arrive in milestone 6) and WebAudio sound effects.
+// Narration (recorded lines, device speech as the backup) and sound effects (recordings, synth as the backup).
+import { clipsReady, clipsFor, sfxFile, load, loaded, warm, withoutName, allClips } from './clips.js';
 export const prefs = { sound: true, music: true, voice: true, track: 'waltz' };
 
 let ac = null, mst = null, nb = null, voice = null, cheery = null;
@@ -120,9 +121,18 @@ const MON_SND = {
   twinkle() { [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * .09, .45, .045)); },
   sunbeam() { [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * .14, .7, .07)); }
 };
+// Swap in recordings for any effect that has one. step and soft stay synth: they fire too often to need a file.
+function playSfx(url) {
+  const a = au(), b = loaded.get(url); if (!a || !b || !prefs.sound || a.state !== 'running') return false;
+  const s = a.createBufferSource(), g = a.createGain(); g.gain.value = 0.7; s.buffer = b; s.connect(g); g.connect(a.destination); s.start(); return true;
+}
+const worldSfx = name => { const u = sfxFile(prefs.world === 'sunny' ? 'sunny' : 'dark', name); if (!u) return false; if (playSfx(u)) return true; const a = au(); if (a) warm(a, u); return false; };
+['chime', 'pop', 'oops', 'boom', 'fanfare', 'piece', 'sparkle', 'squeak', 'whoosh', 'doorOpen', 'creak'].forEach(n => { const synth = sfx[n]; sfx[n] = (...x) => { if (!worldSfx(n)) synth(...x); }; });
+const heroSynth = sfx.hero; sfx.hero = t => { if (!worldSfx('hero-' + t)) heroSynth(t); };
+export function warmSfx(names) { clipsReady.then(() => { const a = au(); if (!a) return; names.forEach(n => { const u = sfxFile(prefs.world === 'sunny' ? 'sunny' : 'dark', n); if (u) warm(a, u); }); }); }
 sfx.noise = (at, d, v, freq) => noise(at, d, v, 'bandpass', freq);
 sfx.slide = (pts, d, v, at) => glide(at || 0, d, pts, 'triangle', v);
-sfx.mon = t => { try { if (MON_SND[t]) MON_SND[t](); } catch (e) { /* sound is optional */ } };
+sfx.mon = t => { if (worldSfx('mon-' + t)) return; try { if (MON_SND[t]) MON_SND[t](); } catch (e) { /* sound is optional */ } };
 const TRACKS = {
   lullaby: {
     eighth: 0.44, bars: 16, vol: 0.26, lp: 2200, echo: [0.52, 0.34, 0.32],
@@ -220,9 +230,34 @@ function pickVoice() {
 try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* no speech */ }
 
 // say(text, {rate, cancel, max, quiet}) returns a promise that resolves when speech ends (or soon after if there is no voice).
+// Recorded lines. One at a time: a new line stops the old one unless cancel is false, which queues it.
+let speaking = [], tail = 0, turn = 0;
+function stopClips() { turn++; tail = 0; speaking.forEach(s => { try { s.stop(); } catch (e) { /* ended */ } }); speaking = []; }
+function playClips(urls, o) {
+  const a = au(); if (!a) return Promise.resolve();
+  if (o.cancel !== false) { stopClips(); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+  const mine = turn;
+  return Promise.all(urls.map(u => load(a, u))).then(bufs => new Promise(res => {
+    if (mine !== turn) return res();
+    if (!bufs.every(Boolean)) return res(deviceSay(o.text, o));
+    let at = Math.max(a.currentTime + 0.02, tail);
+    bufs.forEach(b => { const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(at); at += b.duration + 0.12; speaking.push(s); });
+    tail = at; setTimeout(res, Math.min(o.max || 30000, (at - a.currentTime) * 1000));
+  }));
+}
+let kidName = () => '';
+export const setNameSource = fn => { kidName = fn; };
+
 export function say(text, o) {
   o = o || {};
-  if (!prefs.voice || !('speechSynthesis' in window)) return sleep(o.quiet || 350);
+  if (!prefs.voice) return sleep(o.quiet || 350);
+  const world = prefs.world === 'sunny' ? 'sunny' : 'dark', urls = clipsFor(world, withoutName(text, kidName()));
+  if (urls) return playClips(urls, Object.assign({ text }, o));
+  if (o.cancel !== false) stopClips();
+  return deviceSay(text, o);
+}
+function deviceSay(text, o) {
+  if (!('speechSynthesis' in window)) return sleep(o.quiet || 350);
   return new Promise(res => {
     let done = false; const fin = () => { if (!done) { done = true; res(); } };
     try {
@@ -244,4 +279,8 @@ export function say(text, o) {
     } catch (e) { fin(); }
   });
 }
-export function stopSay() { try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+export function saveForOffline() {
+  if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
+  clipsReady.then(() => { const urls = allClips(prefs.world === 'sunny' ? 'sunny' : 'dark'); const next = i => { if (i < urls.length) fetch(urls[i]).catch(() => {}).then(() => setTimeout(next, 60, i + 1)); }; next(0); });
+}
+export function stopSay() { stopClips(); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }

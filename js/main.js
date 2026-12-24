@@ -14,6 +14,10 @@ import { say, sfx, prefs, stopSay, setMusic, setTrack } from './audio.js';
 import { paintIcons, ic } from './icons.js';
 import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
+import { setNameSource, warmSfx, saveForOffline } from './audio.js';
+setNameSource(() => kid().name);
+setTimeout(saveForOffline, 15000);
+warmSfx(['chime', 'pop', 'oops', 'fanfare', 'piece', 'sparkle', 'creak', 'doorOpen', 'whoosh']);
 
 const $ = id => document.getElementById(id);
 const rooms = () => sunny() ? SUNNY : LEVELS;

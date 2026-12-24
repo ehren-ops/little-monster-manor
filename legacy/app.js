@@ -3544,6 +3544,63 @@
     E2A[nz(k)] = v;
   });
 
+  // ../js/clips.js
+  var BASE = /\/legacy\//.test(location.pathname) ? "../audio/" : "audio/";
+  var list = { dark: {}, sunny: {}, sfx: {} };
+  var buffers = /* @__PURE__ */ new Map();
+  var clipsReady = fetch(BASE + "manifest.json").then((r) => r.ok ? r.json() : null).then((m) => {
+    if (m) list = Object.assign(list, m);
+  }).catch(() => {
+  });
+  var lineKey = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  var sentences = (text) => String(text).match(/[^.!?]+[.!?]*/g) || [];
+  function withoutName(text, name) {
+    if (!name) return text;
+    const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return String(text).replace(new RegExp(",? *\\b" + n + "\\b", "g"), "");
+  }
+  var PART = /^(one hundred|plus|minus|is|and|makes|leaves|take away|(twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)( (one|two|three|four|five|six|seven|eight|nine))?|[a-z]+)( |$)/;
+  function stitch(have, key) {
+    if (!/\b(plus|minus)\b/.test(key)) return null;
+    const out = [];
+    let rest = key;
+    while (rest) {
+      const m = PART.exec(rest);
+      if (!m || !have[m[1]]) return null;
+      out.push(have[m[1]]);
+      rest = rest.slice(m[0].length);
+    }
+    return out;
+  }
+  function clipsFor(world2, text) {
+    const have = list[world2] || {}, keys = sentences(text).map(lineKey).filter(Boolean);
+    const files = keys.map((k) => have[k] ? [have[k]] : stitch(have, k));
+    if (!keys.length || !files.every(Boolean)) return null;
+    return [].concat(...files).map((f) => BASE + world2 + "/" + f);
+  }
+  var sfxFile = (world2, name) => {
+    const f = list.sfx[world2 + "/" + name] || list.sfx[name];
+    return f ? BASE + "sfx/" + f : null;
+  };
+  var allClips = (world2) => Object.values(list[world2] || {}).map((f) => BASE + world2 + "/" + f).concat(Object.values(list.sfx || {}).map((f) => BASE + "sfx/" + f));
+  function load2(ac2, url) {
+    if (!buffers.has(url)) {
+      buffers.set(url, fetch(url).then((r) => {
+        if (!r.ok) throw new Error(url);
+        return r.arrayBuffer();
+      }).then((b) => new Promise((ok, no) => ac2.decodeAudioData(b, ok, no))).catch(() => {
+        buffers.delete(url);
+        return null;
+      }));
+    }
+    return buffers.get(url);
+  }
+  var loaded = /* @__PURE__ */ new Map();
+  var warm = (ac2, url) => load2(ac2, url).then((b) => {
+    if (b) loaded.set(url, b);
+    return b;
+  });
+
   // ../js/audio.js
   var prefs = { sound: true, music: true, voice: true, track: "waltz" };
   var ac = null;
@@ -3934,9 +3991,49 @@
       [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.14, 0.7, 0.07));
     }
   };
+  function playSfx(url) {
+    const a = au(), b = loaded.get(url);
+    if (!a || !b || !prefs.sound || a.state !== "running") return false;
+    const s = a.createBufferSource(), g = a.createGain();
+    g.gain.value = 0.7;
+    s.buffer = b;
+    s.connect(g);
+    g.connect(a.destination);
+    s.start();
+    return true;
+  }
+  var worldSfx = (name) => {
+    const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", name);
+    if (!u) return false;
+    if (playSfx(u)) return true;
+    const a = au();
+    if (a) warm(a, u);
+    return false;
+  };
+  ["chime", "pop", "oops", "boom", "fanfare", "piece", "sparkle", "squeak", "whoosh", "doorOpen", "creak"].forEach((n) => {
+    const synth = sfx[n];
+    sfx[n] = (...x) => {
+      if (!worldSfx(n)) synth(...x);
+    };
+  });
+  var heroSynth = sfx.hero;
+  sfx.hero = (t) => {
+    if (!worldSfx("hero-" + t)) heroSynth(t);
+  };
+  function warmSfx(names) {
+    clipsReady.then(() => {
+      const a = au();
+      if (!a) return;
+      names.forEach((n) => {
+        const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", n);
+        if (u) warm(a, u);
+      });
+    });
+  }
   sfx.noise = (at, d, v, freq) => noise(at, d, v, "bandpass", freq);
   sfx.slide = (pts, d, v, at) => glide(at || 0, d, pts, "triangle", v);
   sfx.mon = (t) => {
+    if (worldSfx("mon-" + t)) return;
     try {
       if (MON_SND[t]) MON_SND[t]();
     } catch (e) {
@@ -4131,9 +4228,61 @@
     speechSynthesis.onvoiceschanged = pickVoice;
   } catch (e) {
   }
+  var speaking = [];
+  var tail = 0;
+  var turn = 0;
+  function stopClips() {
+    turn++;
+    tail = 0;
+    speaking.forEach((s) => {
+      try {
+        s.stop();
+      } catch (e) {
+      }
+    });
+    speaking = [];
+  }
+  function playClips(urls, o) {
+    const a = au();
+    if (!a) return Promise.resolve();
+    if (o.cancel !== false) {
+      stopClips();
+      try {
+        speechSynthesis.cancel();
+      } catch (e) {
+      }
+    }
+    const mine = turn;
+    return Promise.all(urls.map((u) => load2(a, u))).then((bufs) => new Promise((res) => {
+      if (mine !== turn) return res();
+      if (!bufs.every(Boolean)) return res(deviceSay(o.text, o));
+      let at = Math.max(a.currentTime + 0.02, tail);
+      bufs.forEach((b) => {
+        const s = a.createBufferSource();
+        s.buffer = b;
+        s.connect(a.destination);
+        s.start(at);
+        at += b.duration + 0.12;
+        speaking.push(s);
+      });
+      tail = at;
+      setTimeout(res, Math.min(o.max || 3e4, (at - a.currentTime) * 1e3));
+    }));
+  }
+  var kidName = () => "";
+  var setNameSource = (fn) => {
+    kidName = fn;
+  };
   function say(text, o) {
     o = o || {};
-    if (!prefs.voice || !("speechSynthesis" in window)) return sleep(o.quiet || 350);
+    if (!prefs.voice) return sleep(o.quiet || 350);
+    const world2 = prefs.world === "sunny" ? "sunny" : "dark", urls = clipsFor(world2, withoutName(text, kidName()));
+    if (urls) return playClips(urls, Object.assign({ text }, o));
+    if (o.cancel !== false) stopClips();
+    return deviceSay(text, o);
+  }
+  function deviceSay(text, o) {
+    if (!("speechSynthesis" in window)) return sleep(o.quiet || 350);
     return new Promise((res) => {
       let done = false;
       const fin = () => {
@@ -4175,7 +4324,19 @@
       }
     });
   }
+  function saveForOffline() {
+    if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+    clipsReady.then(() => {
+      const urls = allClips(prefs.world === "sunny" ? "sunny" : "dark");
+      const next = (i) => {
+        if (i < urls.length) fetch(urls[i]).catch(() => {
+        }).then(() => setTimeout(next, 60, i + 1));
+      };
+      next(0);
+    });
+  }
   function stopSay() {
+    stopClips();
     try {
       speechSynthesis.cancel();
     } catch (e) {
@@ -4962,9 +5123,9 @@
       const A = mk(a, e1, "a"), B = mk(b, e2, "b");
       const eq = el("div", "eq");
       const ans = el("div", "ans", "?");
-      const tail = el("div", "eqtail");
-      tail.append(el("span", "sym", "="), ans);
-      eq.append(A, el("span", "sym", "+"), B, tail);
+      const tail2 = el("div", "eqtail");
+      tail2.append(el("span", "sym", "="), ans);
+      eq.append(A, el("span", "sym", "+"), B, tail2);
       const line = el("div", "small", a + " + " + b + " = ?");
       const cnt = el("button", "count", "Count them");
       cnt.onclick = async () => {
@@ -5409,8 +5570,8 @@
           } else setPrompt2("Find the key first!", (dark ? "The door" : "The flower") + " is locked. Find the key first.");
         }
       };
-      const walk = (list) => {
-        cells = list.slice();
+      const walk = (list2) => {
+        cells = list2.slice();
         walking = true;
         idle = 0;
         t0 = performance.now();
@@ -5510,8 +5671,9 @@
   // ../js/puzzles/manor.js
   var { el: el3, rnd: rnd4, pick: pick2, shuffle: shuffle3, sleep: sleep3, setPrompt: setPrompt3, slip: slip2, win: win4, stage: stage3, say: say3, sfx: sfx3, burst: burst2, fresh: fresh3, NW: NW2, numChoices: numChoices2, tokCls: tokCls2, SND: SND2, SIGHT: SIGHT2 } = HX;
   var numWord = (n) => {
+    if (n >= 100) return "one hundred" + (n > 100 ? " " + numWord(n - 100) : "");
     if (n <= 20) return NW2[n];
-    const T2 = ["", "", "twenty", "thirty", "forty"], t = Math.floor(n / 10), o = n % 10;
+    const T2 = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"], t = Math.floor(n / 10), o = n % 10;
     return T2[t] + (o ? " " + NW2[o] : "");
   };
   var COLORS = ["#e0364f", "#3a7ad0", "#ffd25a", "#3fb86a", "#a05ae0", "#ff8a3a"];
@@ -6072,10 +6234,10 @@
   var paths = (shapes) => shapes.map(([c, d]) => '<path fill="'.concat(c, '" d="').concat(d, '"/>')).join("");
   var outline = (p) => p.shapes.map(([, d]) => '<path d="'.concat(d, '"/>')).join("");
   function itemSVG(key, got, ghost2) {
-    const list = ITEMS[key];
-    const holes = list.map((p, i) => i > got ? '<g fill="none" stroke="'.concat(ghost2, '" stroke-width="1.6" stroke-dasharray="3 3">').concat(outline(p), "</g>") : i === got ? '<g class="slot" fill="'.concat(ghost2, '">').concat(outline(p), "</g>") : "").join("");
-    const made = list.slice(0, got).map((p) => '<g><g stroke="'.concat(EDGE, '" stroke-width="3.5" stroke-linejoin="round" fill="').concat(EDGE, '">').concat(outline(p), "</g>").concat(paths(p.shapes), "</g>")).join("");
-    const fresh4 = '<g class="fresh"><g stroke="'.concat(WHITE, '" stroke-width="7" stroke-linejoin="round" fill="').concat(WHITE, '">').concat(outline(list[got]), '</g><g stroke="').concat(EDGE, '" stroke-width="3" stroke-linejoin="round" fill="').concat(EDGE, '">').concat(outline(list[got]), "</g>").concat(paths(list[got].shapes), "</g>");
+    const list2 = ITEMS[key];
+    const holes = list2.map((p, i) => i > got ? '<g fill="none" stroke="'.concat(ghost2, '" stroke-width="1.6" stroke-dasharray="3 3">').concat(outline(p), "</g>") : i === got ? '<g class="slot" fill="'.concat(ghost2, '">').concat(outline(p), "</g>") : "").join("");
+    const made = list2.slice(0, got).map((p) => '<g><g stroke="'.concat(EDGE, '" stroke-width="3.5" stroke-linejoin="round" fill="').concat(EDGE, '">').concat(outline(p), "</g>").concat(paths(p.shapes), "</g>")).join("");
+    const fresh4 = '<g class="fresh"><g stroke="'.concat(WHITE, '" stroke-width="7" stroke-linejoin="round" fill="').concat(WHITE, '">').concat(outline(list2[got]), '</g><g stroke="').concat(EDGE, '" stroke-width="3" stroke-linejoin="round" fill="').concat(EDGE, '">').concat(outline(list2[got]), "</g>").concat(paths(list2[got].shapes), "</g>");
     return '<svg viewBox="-4 -4 108 108" aria-hidden="true">'.concat(holes).concat(made).concat(fresh4, "</svg>");
   }
   var cache2 = /* @__PURE__ */ new Map();
@@ -6475,9 +6637,9 @@
     return null;
   }
   var COL2 = ["#ff7fb0", "#ffd25a", "#b992ff", "#7fd0ff", "#ff9a5a"];
-  function drawReactions(K2, list, sun) {
+  function drawReactions(K2, list2, sun) {
     const r = R(K2);
-    list.forEach((f) => {
+    list2.forEach((f) => {
       const t = ++f.t, p = t / 70, x = Math.round(f.x), y = Math.round(f.y), d = f.d;
       if (f.kind === "flyers") for (let i = 0; i < 3; i++) {
         const fx = x + (i - 1) * (6 + t * 0.7), fy = y - t * (0.5 + i * 0.12) + Math.sin(t / 5 + i) * 4, up2 = t >> 2 & 1, c = sun ? COL2[i] : "#6a3fb0";
@@ -6533,7 +6695,7 @@
       }
       else if (f.kind === "face") face(r, d, t, sun);
     });
-    return list.filter((f) => f.t < 70);
+    return list2.filter((f) => f.t < 70);
   }
   function face(r, d, t, sun) {
     const blink = t > 8 && t < 18 || t > 30 && t < 40, x = d.x;
@@ -7455,7 +7617,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "de98c30551";
+  var VERSION = "09ff1a473d";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7488,10 +7650,10 @@
     banner.textContent = text;
   }
   async function refresh(info) {
-    const list = (legacy ? info.legacyFiles : info.files) || [];
+    const list2 = (legacy ? info.legacyFiles : info.files) || [];
     say4("Getting the newest version...");
-    await Promise.all(list.map((f) => fetch(root2 + f + "?v=" + info.v, { cache: "reload" }).catch(() => null)));
-    await Promise.all(list.map((f) => fetch(root2 + f, { cache: "reload" }).catch(() => null)));
+    await Promise.all(list2.map((f) => fetch(root2 + f + "?v=" + info.v, { cache: "reload" }).catch(() => null)));
+    await Promise.all(list2.map((f) => fetch(root2 + f, { cache: "reload" }).catch(() => null)));
     try {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map((r) => r.update().catch(() => null)));
@@ -7528,6 +7690,9 @@
   }
 
   // ../js/main.js
+  setNameSource(() => kid().name);
+  setTimeout(saveForOffline, 15e3);
+  warmSfx(["chime", "pop", "oops", "fanfare", "piece", "sparkle", "creak", "doorOpen", "whoosh"]);
   var $4 = (id) => document.getElementById(id);
   var rooms3 = () => sunny() ? SUNNY : LEVELS;
   var heroes = () => sunny() ? SUN_HEROES : HEROES;

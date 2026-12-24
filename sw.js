@@ -18,6 +18,7 @@ const FILES = [
   "./index.html",
   "./js/audio.js",
   "./js/auth.js",
+  "./js/clips.js",
   "./js/engine.js",
   "./js/game.js",
   "./js/hires.js",
@@ -50,6 +51,11 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 // Network first when there is signal, so players always get the newest version. With no signal, the cached copy is used.
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // Recordings never change (the name is made from the words and the voice), so a saved copy is used first.
+  if (/\/audio\/.+\.mp3$/.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.open('lmm-audio').then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
+    return;
+  }
   e.respondWith(caches.open(VERSION).then(async c => {
     try {
       const r = await Promise.race([fetch(req, { cache: 'no-cache' }), new Promise((_, no) => setTimeout(no, 4000))]);
