@@ -194,3 +194,8 @@ Acceptance checks run on desktop Chromium emulating a phone and an iPad. Real iP
 - `say()` plays recorded lines from `audio/` when every sentence has one, and uses the device voice otherwise. Sound effects work the same way over the synth sounds.
 - `node tools/voice-lines.mjs` lists every sentence; `node tools/make-audio.mjs` records them with ElevenLabs (the key stays in `ELEVENLABS_API_KEY`).
 - Fixed: large sums were read aloud as "undefined".
+
+## Arcade
+
+The `arcade/` folder is a full screen menu for all the family games: https://ehren-ops.github.io/little-monster-manor/arcade/
+Its Little Monster Manor entry runs from this repo's own files, so changes here show up there too. Story Nook opens in Claude.
