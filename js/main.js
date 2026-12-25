@@ -15,6 +15,7 @@ import { paintIcons, ic } from './icons.js';
 import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 import { setNameSource, warmSfx, saveForOffline } from './audio.js';
+import { canStory, preload } from './storybook.js';
 setNameSource(() => kid().name);
 setTimeout(saveForOffline, 15000);
 warmSfx(['chime', 'pop', 'oops', 'fanfare', 'piece', 'sparkle', 'creak', 'doorOpen', 'whoosh']);
@@ -145,6 +146,8 @@ function paintSettings() {
   document.querySelectorAll('#trkSeg button').forEach(b => { const on = b.dataset.t === prefs.track; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   $('trkSeg').classList.toggle('sunlock', prefs.world === 'sunny');
   $('worldDark').classList.toggle('on', prefs.world !== 'sunny'); $('worldSunny').classList.toggle('on', prefs.world === 'sunny');
+  $('lookSeg').hidden = !canStory || prefs.world === 'sunny';
+  document.querySelectorAll('#lookSeg button').forEach(b => { const on = b.dataset.l === (data.look || 'pixel'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   document.querySelectorAll('#settings .tog').forEach(b => {
     const on = !!prefs[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
@@ -160,6 +163,7 @@ document.querySelectorAll('#trkSeg button').forEach(b => b.onclick = () => {
   if (prefs.world === 'sunny') { sfx.pop(); return; } // the Sunny Kingdom keeps its own music
   data.track = prefs.track = b.dataset.t; data.music = prefs.music = true; save(); setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings();
 });
+document.querySelectorAll('#lookSeg button').forEach(b => b.onclick = () => { data.look = b.dataset.l; save(); if (data.look === 'story') preload(); sfx.pop(); paintSettings(); });
 // Picking a world swaps the music: Sunny Kingdom plays "sunshine", Dark Manor goes back to the player's own choice.
 function chooseWorld(w) {
   data.world = prefs.world = w; prefs.track = w === 'sunny' ? 'sunshine' : data.track; save(); setTrack(prefs.track); paintWorld(); sfx.chime(); say(w === 'sunny' ? 'Sunny Kingdom!' : 'Dark Manor!', { rate: 0.85 }); paintSettings();

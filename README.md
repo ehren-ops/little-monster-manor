@@ -16,6 +16,10 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Storybook look, first room (preview)
+- Settings, World card: choose Pixel or Storybook. Storybook repaints Moonlit Hall (Dark Manor, room 1) with painted art for the room, hero and bat. Pixel stays the default.
+- Old iPads (the legacy build) and Sunny Kingdom always use the pixel look.
+
 ### Camera follows from behind
 
 - The hero now sits about a third of the way in, so what is coming up shows ahead of them. Standing still, the view eases round toward the next piece.

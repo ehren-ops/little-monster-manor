@@ -41,6 +41,7 @@ const FILES = [
   "./js/save.js",
   "./js/sprites-sunny.js",
   "./js/sprites.js",
+  "./js/storybook.js",
   "./js/update.js",
   "./js/version.js",
   "./js/world.js",

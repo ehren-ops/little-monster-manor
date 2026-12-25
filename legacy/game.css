@@ -284,6 +284,7 @@ svg{display:block}
 .seg button{height:max(26px,min(7.4vh,36px));border-radius:99px;border:2px solid #6a5f99;background:rgba(43,36,72,.95);color:#cdbf9c;font-weight:600;font-size:max(10px,min(2.7vh,13px));padding:0 2px;white-space:nowrap}
 .seg button.on{background:linear-gradient(#ffe38a,#e0a93a);border-color:var(--gold);color:var(--ink)}
 .seg.sunlock button:not([data-t=sunshine]){opacity:.4}
+.seg.look{grid-template-columns:1fr 1.7fr}.seg[hidden]{display:none}
 .world.on small{display:none}
 .navbtn{display:flex;align-items:center;justify-content:center;min-width:max(140px,min(34vh,200px));padding:0 max(16px,min(4vh,30px))}.navbtn>:not([hidden])~:not([hidden]){margin-left:10px}
 .navbtn b{font-size:max(22px,min(6vh,32px));font-weight:700}

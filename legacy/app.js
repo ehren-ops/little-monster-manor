@@ -6508,15 +6508,15 @@
           if (cur.tok < myTok) return;
           await sleep4(50);
         }
-        let line = solo ? "You found a secret!" : "Well done!", art = '<div class="gem">' + STAR + "</div>", done = false;
+        let line = solo ? "You found a secret!" : "Well done!", art2 = '<div class="gem">' + STAR + "</div>", done = false;
         if (prize) {
           const parts2 = ITEMS[prize.key], got = Math.min(prize.got, parts2.length - 1);
           done = got === parts2.length - 1;
           line = done ? "You made the " + prize.item + "!" : "You found the " + parts2[got].name + "!";
-          art = '<div class="build' + (done ? " done" : "") + '">' + itemSVG(prize.key, got, document.body.classList.contains("sunny") ? "#d9a9c4" : "#8d7cb8") + "</div>";
-          if (!done) art += '<div class="sub">' + (got + 1) + " of " + parts2.length + " for the " + prize.item + "</div>";
+          art2 = '<div class="build' + (done ? " done" : "") + '">' + itemSVG(prize.key, got, document.body.classList.contains("sunny") ? "#d9a9c4" : "#8d7cb8") + "</div>";
+          if (!done) art2 += '<div class="sub">' + (got + 1) + " of " + parts2.length + " for the " + prize.item + "</div>";
         }
-        stageEl.innerHTML = '<div class="reward">' + art + "<div>" + line + "</div></div>";
+        stageEl.innerHTML = '<div class="reward">' + art2 + "<div>" + line + "</div></div>";
         promptEl.textContent = "Hooray!";
         sfx.fanfare();
         burst3(innerWidth / 2, innerHeight * 0.45, done ? 80 : 40, 1.1);
@@ -6747,6 +6747,123 @@
     }
   }
 
+  // ../js/storybook.js
+  var canStory = !/\/legacy\//.test(location.pathname);
+  var storyOn = (id) => canStory && id === 1 && data.look === "story" && !sunny();
+  var SS = 6;
+  var ART2 = {};
+  function art(name) {
+    if (!ART2[name]) {
+      ART2[name] = new Image();
+      ART2[name].src = "art/storybook/" + name;
+    }
+    return ART2[name];
+  }
+  var ready = (i) => i.complete && i.naturalWidth > 0;
+  function preload() {
+    ["room1.jpg", "hero.png", "bat.png"].forEach(art);
+  }
+  if (canStory && data.look === "story") preload();
+  function storyRoom(L) {
+    preload();
+    const at = (id, o) => Object.assign({}, L.hotspots.find((h) => h.id === id), o);
+    return Object.assign({}, L, {
+      w: 380,
+      story2: true,
+      decor: [],
+      start: { p: "a", x: 30 },
+      egg: Object.assign({}, L.egg, { hit: [16, 100, 30, 18], cx: 30 }),
+      platforms: [{ id: "a", x1: 16, x2: 364, y: 126 }],
+      hotspots: [
+        at("cat", { hit: [10, 28, 37, 51], cx: 28, glow: [28, 54, 26] }),
+        at("book", { hit: [95, 16, 54, 98], cx: 122, glow: [120, 62, 26] }),
+        at("candles", { hit: [176, 58, 46, 62], cx: 196, glow: [196, 68, 18] }),
+        at("armor", { hit: [265, 42, 32, 76], cx: 282, glow: [282, 80, 22] })
+      ],
+      monster: Object.assign({}, L.monster, { x: 320, y: 66, blockX: 306, patrol: [210, 336] }),
+      exit: { kind: "door", p: "a", cx: 345, hit: [322, 26, 46, 96], x: 320 }
+    });
+  }
+  function drawRoom(K2, L, st) {
+    const img = art("room1.jpg"), t = st.t;
+    if (ready(img)) K2.drawImage(img, 0, 0, L.w, 144);
+    [[195, 62, 16], [190, 68, 9], [200, 68, 9], [310, 67, 14], [190, 17, 16]].forEach(([x, y, r], i) => glow(K2, x, y, r, "rgba(255,180,80," + (0.1 + Math.sin(t / 11 + i * 2.1) * 0.035).toFixed(3) + ")"));
+    const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
+    L.hotspots.forEach((h) => {
+      if (st.doneHs[h.id]) return;
+      const [gx, gy, gr] = h.glow, [x, y, w, hh] = h.hit;
+      glow(K2, gx, gy, gr + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
+      K2.strokeStyle = "rgba(255,226,140," + (0.35 + pulse * 0.5).toFixed(3) + ")";
+      K2.lineWidth = 0.7;
+      K2.lineCap = "round";
+      const c = 6;
+      K2.beginPath();
+      [[x + 2, y + 2, 1, 1], [x + w - 2, y + 2, -1, 1], [x + 2, y + hh - 2, 1, -1], [x + w - 2, y + hh - 2, -1, -1]].forEach(([px, py, dx, dy]) => {
+        K2.moveTo(px, py + dy * c);
+        K2.lineTo(px, py);
+        K2.lineTo(px + dx * c, py);
+      });
+      K2.stroke();
+    });
+    if (st.egg) {
+      const [x, y, w, h] = L.egg.hit, ph = t % 150 / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0;
+      if (a > 0) glow(K2, x + w / 2, y + h / 2, 5 + a * 5, "rgba(255,225,255," + (a * 0.6).toFixed(2) + ")");
+    }
+    if (st.doorOpen) {
+      const [x, y, w, h] = L.exit.hit, mid = x + w / 2, p = 0.6 + 0.4 * Math.sin(t / 12), by = y - 12 + Math.sin(t / 8) * 2.5;
+      glow(K2, mid, y + h * 0.55, 34 + p * 6, "rgba(255,233,168," + (0.22 + p * 0.1).toFixed(3) + ")");
+      K2.fillStyle = "#ffd25a";
+      K2.strokeStyle = "#3a1a0a";
+      K2.lineWidth = 0.8;
+      K2.beginPath();
+      [[-3, 0], [3, 0], [3, 6], [6, 6], [0, 13], [-6, 6], [-3, 6]].forEach(([dx, dy], i) => i ? K2.lineTo(mid + dx, by + dy) : K2.moveTo(mid + dx, by + dy));
+      K2.closePath();
+      K2.stroke();
+      K2.fill();
+    }
+  }
+  function drawHeroArt(K2, x, feet, kind, t, left) {
+    const img = art("hero.png");
+    if (!ready(img)) return;
+    const h = 52, w = h * img.naturalWidth / img.naturalHeight;
+    let lift = 0, lean = 0, sy = 1;
+    if (kind === "walk") {
+      lift = Math.abs(Math.sin(t / 7)) * 2.2;
+      lean = Math.sin(t / 7) * 0.045;
+    } else if (kind === "cheer") lift = Math.abs(Math.sin(t / 8)) * 7;
+    else sy = 1 + Math.sin(t / 30) * 8e-3;
+    K2.fillStyle = "rgba(10,4,20,0.35)";
+    K2.beginPath();
+    K2.ellipse(x, feet, 11 - lift * 0.4, 2.4, 0, 0, 7);
+    K2.fill();
+    K2.save();
+    K2.translate(x, feet - lift);
+    if (left) K2.scale(-1, 1);
+    K2.rotate(lean);
+    K2.scale(1, sy);
+    K2.drawImage(img, -w * 0.52, -h + 0.5, w, h);
+    K2.restore();
+  }
+  function drawBatArt(K2, x, y, t) {
+    const img = art("bat.png");
+    if (!ready(img)) return;
+    const W3 = img.naturalWidth, H3 = img.naturalHeight, w = 44, k = w / W3, l = 0.33, r = 0.67, flap = Math.sin(t / 6);
+    K2.save();
+    K2.translate(x - w / 2, y - H3 * k / 2);
+    const wing = (sx, sw, pivot, dir) => {
+      K2.save();
+      K2.translate(pivot * W3 * k, H3 * k * 0.55);
+      K2.rotate(dir * flap * 0.22);
+      K2.scale(1 - Math.abs(flap) * 0.07, 1);
+      K2.drawImage(img, sx * W3, 0, sw * W3, H3, (sx - pivot) * W3 * k, -H3 * k * 0.55, sw * W3 * k, H3 * k);
+      K2.restore();
+    };
+    wing(0, l + 0.012, l, 1);
+    wing(r - 0.012, 1 - r + 0.012, r, -1);
+    K2.drawImage(img, l * W3, 0, (r - l) * W3, H3, l * W3 * k, 0, (r - l) * W3 * k, H3 * k);
+    K2.restore();
+  }
+
   // ../js/game.js
   var rooms2 = () => sunny() ? SUNNY : LEVELS;
   var $3 = (id) => document.getElementById(id);
@@ -6846,6 +6963,14 @@
         return;
       }
       const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2);
+      if (G.level.story2) {
+        glow(K, x, y, 5 + b * 2, "rgba(220,255,120," + (0.3 + b * 0.25).toFixed(2) + ")");
+        K.fillStyle = "#f8ffc8";
+        K.beginPath();
+        K.arc(x, y, 0.8, 0, 7);
+        K.fill();
+        return;
+      }
       glow(K, x, y, 6 + b * 2, "rgba(220,255,120," + (0.2 + b * 0.2).toFixed(2) + ")");
       r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, "#f4ffb0");
       r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, "#c8d8ff");
@@ -6917,7 +7042,14 @@
     const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
     scale = Math.max(1, Math.min(bh / H, bw / W));
     VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
-    if (cv.width !== VW * HI) hiCanvas(cv, VW, H);
+    const art2 = G && G.level.story2;
+    if (art2) {
+      if (cv.width !== VW * SS || cv.height !== H * SS) {
+        cv.width = VW * SS;
+        cv.height = H * SS;
+      }
+    } else if (cv.width !== VW * HI || cv.height !== H * HI) hiCanvas(cv, VW, H);
+    cv.style.imageRendering = art2 ? "auto" : "";
     cv.style.width = Math.round(VW * scale) + "px";
     cv.style.height = Math.round(H * scale) + "px";
     if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
@@ -6978,8 +7110,10 @@
   function startLevel(id, callbacks) {
     setup();
     cb = callbacks || {};
-    const level = rooms2().find((l) => l.id === id), ls = levelState(id), k = wk();
-    bg = buildRoom(level);
+    let level = rooms2().find((l) => l.id === id);
+    const ls = levelState(id), k = wk();
+    if (storyOn(id)) level = storyRoom(level);
+    bg = level.story2 ? null : buildRoom(level);
     G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
     ls.ff = ls.ff || {};
     const sv = k.x != null && !ls.done && k.p && level.platforms.find((p) => p.id === k.p);
@@ -7119,8 +7253,8 @@
   }
   function updateAct() {
     const b = $3("bAct");
-    const ready = G && !G.busy && !G.trav && !!nearGoal();
-    b.classList.toggle("ready", ready);
+    const ready2 = G && !G.busy && !G.trav && !!nearGoal();
+    b.classList.toggle("ready", ready2);
   }
   function act() {
     if (!G || G.busy || G.ended || G.trav) return;
@@ -7528,7 +7662,8 @@
       K.ellipse(x, fl + 2, sw, 2.5, 0, 0, 7);
       K.fill();
     }
-    drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
+    if (G.level.story2) drawBatArt(K, x, y + 6, t * (G.mon.state === "leaving" ? 2 : 1));
+    else drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
     if (G.mon.state === "leaving" && G.mon.t < 70) {
       const r = R(K);
       const hy = y - 8 - G.mon.t % 30 / 3;
@@ -7561,6 +7696,10 @@
       fr = Math.floor(G.t / 7);
     }
     const hero = wk().hero || (G.level.sunny ? "ro" : "vp");
+    if (G.level.story2) {
+      drawHeroArt(K, snap(G.x), snap(G.y), kind, G.t, G.dir < 0);
+      return;
+    }
     const top = G.y - (FEET - HERO_TOP) + (hero === "gh" ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
     const r = R(K);
     if (!T2 || T2.lk.type === "stairs") r(snap(G.x) - 8, snap(G.y), 16, 2, "rgba(0,0,0,0.3)");
@@ -7575,6 +7714,9 @@
   function drawHud() {
     const r = R(K);
     const hw = 34, light = G.level.sunny;
+    const small = G.level.story2 ? 0.55 : 1;
+    K.save();
+    K.scale(small, small);
     r(4, 4, hw, 34, light ? "rgba(255,255,255,0.88)" : "rgba(8,4,16,0.7)");
     r(4, 4, hw, 1, "#c89a3a");
     r(4, 37, hw, 1, "#c89a3a");
@@ -7594,8 +7736,9 @@
         r(fx + 5 + i * 7, 44, 3, 3, i < n ? G.level.sunny ? WINGS[i] : "#f4ffb0" : G.level.sunny ? "#e8c8da" : "#3a3054");
       }
     }
+    K.restore();
     G.fly.forEach((f) => {
-      const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 21, ty = 21;
+      const p = f.t / 40, e = p * p * (3 - 2 * p), tx = 21 * small, ty = 21 * small;
       const x = f.x0 + (tx - f.x0) * e, y = f.y0 + (ty - f.y0) * e - Math.sin(p * Math.PI) * 24;
       glow(K, x, y, 16, "rgba(255,226,140,0.45)");
       drawPart(K, itemKey(), f.slot, x, y, 30 + Math.sin(p * Math.PI) * 14);
@@ -7604,20 +7747,25 @@
   function render() {
     if (!G) return;
     const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
-    K.setTransform(HI, 0, 0, HI, 0, 0);
-    K.imageSmoothingEnabled = false;
+    const art2 = L.story2, S2 = art2 ? SS : HI;
+    K.setTransform(S2, 0, 0, S2, 0, 0);
+    K.imageSmoothingEnabled = !!art2;
     K.clearRect(0, 0, VW, H);
-    K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
+    if (art2) K.imageSmoothingQuality = "high";
+    else K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
     K.save();
     K.translate(-camX, -camY);
-    drawDynamic(K, L, { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine });
+    const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine };
+    if (art2) drawRoom(K, L, st);
+    else drawDynamic(K, L, st);
     G.fx = drawReactions(K, G.fx, L.sunny);
     drawMonster();
     drawHeroLayer();
     drawFireflies();
     K.restore();
-    if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
+    if (!art2 && !L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
     if (!L.sunny) shade();
+    K.imageSmoothingEnabled = false;
     drawMazeGlow(camX, camY);
     drawGuide(camX, camY);
     drawHud();
@@ -7667,7 +7815,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "88eea87aaf";
+  var VERSION = "5418b0d638";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -7975,6 +8123,12 @@
     $4("trkSeg").classList.toggle("sunlock", prefs.world === "sunny");
     $4("worldDark").classList.toggle("on", prefs.world !== "sunny");
     $4("worldSunny").classList.toggle("on", prefs.world === "sunny");
+    $4("lookSeg").hidden = !canStory || prefs.world === "sunny";
+    document.querySelectorAll("#lookSeg button").forEach((b) => {
+      const on = b.dataset.l === (data.look || "pixel");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-checked", on);
+    });
     document.querySelectorAll("#settings .tog").forEach((b) => {
       const on = !!prefs[b.dataset.k];
       b.classList.toggle("on", on);
@@ -8010,6 +8164,13 @@
     save();
     setMusic(true);
     setTrack(prefs.track);
+    sfx.pop();
+    paintSettings();
+  });
+  document.querySelectorAll("#lookSeg button").forEach((b) => b.onclick = () => {
+    data.look = b.dataset.l;
+    save();
+    if (data.look === "story") preload();
     sfx.pop();
     paintSettings();
   });
