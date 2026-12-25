@@ -19,6 +19,7 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 ### Storybook look, first room (preview)
 - Settings, World card: choose Pixel or Storybook. Storybook repaints Moonlit Hall (Dark Manor, room 1) with painted art for the room, hero and bat. Pixel stays the default.
 - Old iPads (the legacy build) and Sunny Kingdom always use the pixel look.
+- Added `tools/cutout.py` for preparing painted art and `art/layouts/` with a layout picture of each room.
 
 ### Camera follows from behind
 
