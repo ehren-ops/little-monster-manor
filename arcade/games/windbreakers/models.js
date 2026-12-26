@@ -13,8 +13,10 @@ function buildMaterials(){
   const S=o=>new THREE.MeshStandardMaterial({vertexColors:true,...o});
   MAT.paint=S({metalness:.3,roughness:.34,map:plate,bumpMap:plate,bumpScale:.03,envMapIntensity:.95});
   MAT.metal=S({metalness:.92,roughness:.3,map:plate,envMapIntensity:1.25});
-  MAT.matte=S({metalness:0,roughness:.85,envMapIntensity:.55});
-  MAT.rock=S({metalness:0,roughness:.95,map:rock,bumpMap:rock,bumpScale:.14,envMapIntensity:.5});
+  /* land, trees and creatures use a lighter kind of shading: there is a lot of them on screen */
+  const L=o=>new THREE.MeshPhongMaterial({vertexColors:true,specular:0x000000,shininess:1,...o});
+  MAT.matte=L({color:new THREE.Color(1.22,1.24,1.3)});
+  MAT.rock=L({map:rock,color:new THREE.Color(1.22,1.24,1.3)});
   MAT.glass=new THREE.MeshStandardMaterial({vertexColors:true,metalness:.75,roughness:.06,envMapIntensity:1.9});
   MAT.glow=new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false});
   MAT.flash=new THREE.MeshBasicMaterial({color:0xff9a3a,toneMapped:false});
@@ -108,7 +110,7 @@ M.flames={june:[[.92,-.06,3.2,.33],[-.92,-.06,3.2,.33]],brick:[[3.7,-.35,2.95,.5
 M.tips={june:4.2,brick:4.1,pip:2.6,ink:3.5};M.guns={june:[[1.95,0,-2],[-1.95,0,-2]],brick:[[3.7,-.35,-3.5],[-3.7,-.35,-3.5]],pip:[[1.8,1.8,-1.2],[-1.8,1.8,-1.2]],ink:[[3.2,1.9,0],[-3.2,1.9,0],[3,-1.6,0],[-3,-1.6,0]]};
 /* ---------- storm creatures. All of them face +z, toward you ---------- */
 const stormy=(a='#3a3f66',b='#6f6a9c',h=2)=>{const A=lin(a),B=lin(b);return(x,y,z)=>A.clone().lerp(B,clamp(y/h*.5+.5+(f3(x*.6,y*.6,z*.6)-.5)*.7,0,1))};
-const puffs=(k,L,c,mat='matte')=>{for(const[x,y,z,r]of L){const g=warp(new THREE.IcosahedronGeometry(1,3),(a,b,d)=>{const n=1+(f3(a*2.2+x,b*2.2+y,d*2.2)-.5)*.35;return[a*n,b*n*.92,d*n]});{const p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const l=Math.hypot(p.getX(i),p.getY(i),p.getZ(i));q.setXYZ(i,p.getX(i)/l,p.getY(i)/l,p.getZ(i)/l)}}k.add(mat,g,c,[x,y,z],[x,y,z],r)}};
+const puffs=(k,L,c,mat='matte')=>{for(const[x,y,z,r]of L){const g=warp(new THREE.IcosahedronGeometry(1,2),(a,b,d)=>{const n=1+(f3(a*2.2+x,b*2.2+y,d*2.2)-.5)*.35;return[a*n,b*n*.92,d*n]});{const p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++){const l=Math.hypot(p.getX(i),p.getY(i),p.getZ(i));q.setXYZ(i,p.getX(i)/l,p.getY(i)/l,p.getZ(i)/l)}}k.add(mat,g,c,[x,y,z],[x,y,z],r)}};
 const jag=(k,c,P,r=.13)=>{for(let i=1;i<P.length;i++){const a=V3(...P[i-1]),b=V3(...P[i]),d=b.clone().sub(a),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.clone().normalize()));const m=a.add(b).multiplyScalar(.5);k.add('glow',cyl(r,r,d.length()+r,6),c,[m.x,m.y,m.z],[e.x,e.y,e.z])}};
 const angry=(k,x,y,z,r,c)=>{k.two('glow',ball(r,14,10),c,[x,y,z],[0,0,0],[1,.8,.5]);k.two('matte',box(r*2.6,r*.7,r*.8),'#1d1a35',[x,y+r*.75,z+r*.15],[0,0,.42])};
 M.foes={
@@ -121,7 +123,7 @@ drone(){const k=new Kit(),c=stormy('#34376a','#8d88c8',1.2);puffs(k,[[0,.1,0,1.0
   /* a watching eye that clings to rock */
   turret(){const k=new Kit();k.add('matte',loft([[0,1.7,1.7],[.7,1.1,1.1],[1.4,.8,.8]],18),stormy('#2f3154','#5c5a8c',1),[0,0,0],[-HP,0,0]);k.add('matte',ball(1.15,24,16),stormy('#4a4a7c','#8f86c4',1),[0,1.9,0]);k.add('glow',ball(.62,18,12),'#ffe14a',[0,2,.75]);k.add('matte',ball(.28,12,8),'#1d1a35',[0,2,1.22]);for(let i=0;i<5;i++){const a=i/5*6.283;k.add('matte',cone(.22,1.1,7),'#6f66b0',[Math.cos(a)*1,2.7,Math.sin(a)*.8-.2],[Math.sin(a)*.5,0,-Math.cos(a)*.5])}return k},
   /* spark burr */
-  mine(){const k=new Kit();k.add('matte',new THREE.IcosahedronGeometry(1.05,3),stormy('#3a3f66','#6f6a9c',1));for(let i=0;i<30;i++){const y=1-i/29*2,r=Math.sqrt(1-y*y),a=i*2.4;const d=V3(Math.cos(a)*r,y,Math.sin(a)*r);_q.setFromUnitVectors(V3(0,1,0),d);const e=new THREE.Euler().setFromQuaternion(_q);k.add(i%3?'matte':'glow',cone(.17,1.05,6),i%3?'#7b78b0':'#ffe14a',[d.x*1.3,d.y*1.3,d.z*1.3],[e.x,e.y,e.z])}return k}};
+  mine(){const k=new Kit();k.add('matte',new THREE.IcosahedronGeometry(1.05,2),stormy('#3a3f66','#6f6a9c',1));for(let i=0;i<30;i++){const y=1-i/29*2,r=Math.sqrt(1-y*y),a=i*2.4;const d=V3(Math.cos(a)*r,y,Math.sin(a)*r);_q.setFromUnitVectors(V3(0,1,0),d);const e=new THREE.Euler().setFromQuaternion(_q);k.add(i%3?'matte':'glow',cone(.17,1.05,6),i%3?'#7b78b0':'#ffe14a',[d.x*1.3,d.y*1.3,d.z*1.3],[e.x,e.y,e.z])}return k}};
 /* ---------- painted creatures: a picture on a soft sheet that flaps, coils, breathes and turns ---------- */
 M.art={};const artTex=(n,srgb)=>M.art[n]||(M.art[n]=(()=>{const t=new THREE.TextureLoader().load('art/foe-'+n+'.webp');if(srgb)t.encoding=THREE.sRGBEncoding;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;return t})());
 const PAINT={ray:{w:54,k:0},wyrm:{w:46,k:1},angler:{w:46,k:2},first:{w:58,k:3}};
@@ -142,9 +144,13 @@ M.orb=()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(6.2,6.2),M._orb||(M._o
 M.halo=r=>{const g=new THREE.Group(),c=new THREE.MeshBasicMaterial({color:'#fff2a0',transparent:true,opacity:.9,depthWrite:false,toneMapped:false,fog:false});for(const[a,b]of[[1,.09],[1.35,.05]]){const m=new THREE.Mesh(new THREE.TorusGeometry(r*a,r*b,8,44),c);m.renderOrder=6.6;g.add(m)}return g};
 /* ---------- pickups ---------- */
 M.items={
-  bolt(){const k=new Kit(),s=new THREE.Shape();for(let i=0;i<48;i++){const a=i/48*6.283,r=(i%6<3)?.98:.76;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const h=new THREE.Path();h.absarc(0,0,.36,0,6.283,true);s.holes.push(h);k.add('glow',new THREE.ExtrudeGeometry(s,{depth:.2,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:2}),'#c87400',[0,0,-.1]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,.2]);k.add('glow',tor(.6,.09,8,28),'#ffe45a',[0,0,-.2]);return k},
+  /* there can be a hundred of these at once, so the whole coin is under 150 triangles */
+  bolt(){const k=new Kit(),s=new THREE.Shape(),n=16;for(let i=0;i<=n;i++){const a=i/n*6.2832,r=i%2?.8:1.02;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(r,0)}const h=new THREE.Path();h.absarc(0,0,.42,0,6.2832,true);s.holes.push(h);const A=lin('#ffe45a').multiplyScalar(1.6),B=lin('#d07c00').multiplyScalar(1.6);k.add('glow',new THREE.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false,curveSegments:5}),(x,y,z,nx,ny,nz)=>Math.abs(nz)>.5?(Math.hypot(x,y)<.6?A:A.clone().lerp(B,.45)):B,[0,0,-.15]);return k},
   ring(){const k=new Kit();k.add('glow',tor(3.1,.17,12,56),'#66f6ff');k.add('metal',tor(3.1,.3,12,56),'#dff6ff',[0,0,-.2]);for(let i=0;i<8;i++){const a=i/8*6.283;k.add('metal',cone(.32,.8,10),'#ffd23f',[Math.cos(a)*3.6,Math.sin(a)*3.6,0],[0,0,a-HP])}return k},
-  heart(){const k=new Kit();k.add('glow',ball(.55,18,12),'#ff5a78',[-.38,.25,0]);k.add('glow',ball(.55,18,12),'#ff5a78',[.38,.25,0]);k.add('glow',cone(.86,1.25,22),'#ff5a78',[0,-.48,0],[Math.PI,0,0],[1,1,.62]);k.add('metal',tor(1.45,.1,10,40),'#ffffff');return k},
-  power(){const k=new Kit();k.add('glow',new THREE.OctahedronGeometry(.8,0),'#ffe14a',[0,0,0],[0,0,0],[.8,1.3,.8]);k.add('metal',tor(1.4,.12,10,40),'#ffd23f',[0,0,0],[.5,0,0]);k.add('metal',tor(1.4,.12,10,40),'#ffd23f',[0,0,0],[-.5,HP,0]);return k},
+  heart(){const k=new Kit();k.add('glow',ball(.55,14,10),'#25f07c',[-.38,.25,0]);k.add('glow',ball(.55,14,10),'#25f07c',[.38,.25,0]);k.add('glow',cone(.86,1.25,18),'#25f07c',[0,-.48,0],[Math.PI,0,0],[1,1,.62]);k.add('metal',tor(1.45,.1,10,40),'#ffffff');return k},
+  power(){const k=new Kit();k.add('glow',new THREE.OctahedronGeometry(.8,0),'#ff3fd4',[0,0,0],[0,0,0],[.8,1.3,.8]);k.add('glow',tor(1.4,.12,8,28),'#ff9cee',[0,0,0],[.5,0,0]);k.add('glow',tor(1.4,.12,8,28),'#ff9cee',[0,0,0],[-.5,HP,0]);return k},
 jar(){const k=new Kit();k.add('glass',ball(1.35,28,18),'#bfe8ff',[0,0,0],[0,0,0],[1,1,.42]);k.add('metal',tor(1.45,.2,10,40),'#e3a83a');for(let i=0;i<4;i++){const a=i*HP+.785;k.add('metal',box(.5,.5,.5),'#e3a83a',[Math.cos(a)*1.6,Math.sin(a)*1.6,0],[0,0,a])}k.add('glow',ball(.55,16,12),'#fff6c0');k.add('glow',tor(2.05,.06,8,44),'#fff2a0');return k}};
 M.get=(set,n)=>{const c=M._c=M._c||{},key=set+n;if(!c[key])c[key]=M[set][n]().proto(false,{ships:'lineInk',foes:'lineFoe',bosses:'lineInk',bossParts:'lineFoe',items:'linePick',extra:'lineInk'}[set]);return c[key]()};
+/* a soft glow behind every pickup, so it stands out from the scenery */
+M.aura=(c,r)=>{const K=M._a=M._a||{};if(!K[c]){const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:false,uniforms:{c:{value:raw(c)},tm:U.time,uBend:U.bend},vertexShader:'uniform vec2 uBend;varying vec2 u;void main(){u=uv*2.-1.;float s=length(modelMatrix[0].xyz);vec4 p=modelViewMatrix*vec4(0.,0.,0.,1.);p.xy+=position.xy*s;p.z-=1.;p.xy+=uBend*p.z*p.z;gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float tm;varying vec2 u;void main(){float r=length(u),q=max(0.,1.-r);float w=fract(tm*.9);float a=q*q*.85+smoothstep(.09,0.,abs(r-w))*(1.-w)*.9;gl_FragColor=vec4(mix(c,vec3(1.),q*q*.5),a*step(r,1.));}'});K[c]=m}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(r*2,r*2),K[c]);m.renderOrder=5.5;return m};
