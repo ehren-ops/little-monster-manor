@@ -16,6 +16,12 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### HD look for the whole game
+- Every room in Dark Manor and Sunny Kingdom (all 14) is now a painted, high-resolution version of the original storybook art, with the same layout and mood.
+- All 12 heroes and 14 monsters have painted animated versions, including the title screen and hero picker portraits.
+- HD is the default. Settings, World card: switch to Classic look for the original pixel art.
+- Old iPads (the legacy build) keep the Classic look. HD art is cached for offline play.
+
 ### Storybook look, first room (preview)
 - Settings, World card: choose Pixel or Storybook. Storybook repaints Moonlit Hall (Dark Manor, room 1) with painted art for the room, hero and bat. Pixel stays the default.
 - Old iPads (the legacy build) and Sunny Kingdom always use the pixel look.

@@ -190,8 +190,147 @@
     }
   }
 
+  // ../js/save.js
+  var KEY = "lmm-save";
+  var newKid = () => ({ name: "", hero: null, diff: "easy", lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
+  var fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "waltz", world: "dark", vz: 3 });
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d && Array.isArray(d.kids) && d.kids.length) {
+        d.kids = d.kids.map((k) => Object.assign(newKid(), k));
+        if (!(d.vz >= 2)) d.voice = false;
+        if (!(d.vz >= 3)) d.track = "waltz";
+        d.vz = 3;
+        return Object.assign(fresh(), d);
+      }
+    } catch (e) {
+    }
+    return fresh();
+  }
+  var data = load();
+  var kid = () => data.kids[data.cur] || data.kids[0];
+  function world() {
+    return rec();
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+    }
+  }
+  var rec = () => {
+    const k = kid();
+    if (data.world !== "sunny") return k;
+    return k.sunny || (k.sunny = { hero: null, lvl: 1, x: null, p: null, levels: {}, eggs: {} });
+  };
+  function levelState(id) {
+    const k = rec();
+    const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false, plays: 0 });
+    return s;
+  }
+  var pieces = (id) => Object.keys(levelState(id).hs).length;
+  function resetLevel(id) {
+    const k = rec(), old = k.levels[id] || {}, plays = (old.plays || 0) + 1;
+    k.levels[id] = { hs: {}, monster: false, done: false, plays, best: old.best || 0 };
+    k.x = null;
+    save();
+  }
+  var MAX_KIDS = 2;
+  function addKid() {
+    if (data.kids.length >= MAX_KIDS) return false;
+    data.kids.push(newKid());
+    data.cur = data.kids.length - 1;
+    save();
+    return true;
+  }
+  function switchKid(i) {
+    if (data.kids[i]) {
+      data.cur = i;
+      save();
+    }
+  }
+
+  // ../js/hd-assets.js
+  var HD_ROOMS = { "d1": "d1.9e159f8d.jpg", "d2": "d2.eb1c7128.jpg", "d3": "d3.964aef77.jpg", "d4": "d4.534c1a28.jpg", "d5": "d5.1fd0724a.jpg", "d6": "d6.f970fc8d.jpg", "d7": "d7.9130ef77.jpg", "s1": "s1.8299ae0f.jpg", "s2": "s2.791455fd.jpg", "s3": "s3.9c7d4c7f.jpg", "s4": "s4.bf2d01e4.jpg", "s5": "s5.ff9c7223.jpg", "s6": "s6.fb808dcb.jpg", "s7": "s7.85c128bb.jpg" };
+  var HD_CHARS = { "h_br": { "n": 4, "cw": 240, "ch": 390, "box": [-12, -9, 24, 39], "file": "h_br.1a2c3ec6.webp" }, "h_cl": { "n": 4, "cw": 280, "ch": 480, "box": [-14, -18, 28, 48], "file": "h_cl.201f6288.webp" }, "h_co": { "n": 4, "cw": 280, "ch": 390, "box": [-14, -8, 28, 39], "file": "h_co.dc1156ce.webp" }, "h_fr": { "n": 4, "cw": 280, "ch": 410, "box": [-14, -11, 28, 41], "file": "h_fr.9caec40a.webp" }, "h_gh": { "n": 4, "cw": 260, "ch": 330, "box": [-13, -3, 26, 33], "file": "h_gh.e86ccc64.webp" }, "h_lu": { "n": 4, "cw": 360, "ch": 420, "box": [-18, -12, 36, 42], "file": "h_lu.21b76ea3.webp" }, "h_ro": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_ro.f41251ef.webp" }, "h_so": { "n": 4, "cw": 260, "ch": 400, "box": [-13, -10, 26, 40], "file": "h_so.b811ef9c.webp" }, "h_sp": { "n": 4, "cw": 300, "ch": 430, "box": [-15, -13, 30, 43], "file": "h_sp.bc58b6fb.webp" }, "h_vp": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_vp.4cecc266.webp" }, "h_wa": { "n": 4, "cw": 360, "ch": 470, "box": [-18, -17, 36, 47], "file": "h_wa.9136b1dc.webp" }, "h_wi": { "n": 4, "cw": 320, "ch": 480, "box": [-16, -18, 32, 48], "file": "h_wi.1100e330.webp" }, "m_bat": { "n": 2, "cw": 400, "ch": 210, "box": [-20, -4, 40, 21], "file": "m_bat.2f301630.webp" }, "m_chirp": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -6, 40, 43], "file": "m_chirp.80d8073b.webp" }, "m_dracula": { "n": 3, "cw": 480, "ch": 580, "box": [-24, -5, 48, 58], "file": "m_dracula.b200b651.webp" }, "m_flora": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -8, 40, 43], "file": "m_flora.b48d7587.webp" }, "m_gargoyle": { "n": 2, "cw": 440, "ch": 430, "box": [-22, -4, 44, 43], "file": "m_gargoyle.29c3e790.webp" }, "m_knight": { "n": 2, "cw": 460, "ch": 480, "box": [-23, -5, 46, 48], "file": "m_knight.85686b8e.webp" }, "m_ladybug": { "n": 2, "cw": 440, "ch": 500, "box": [-22, -7, 44, 50], "file": "m_ladybug.029f2b27.webp" }, "m_owl": { "n": 2, "cw": 400, "ch": 410, "box": [-20, -4, 40, 41], "file": "m_owl.e10c58c0.webp" }, "m_skeleton": { "n": 2, "cw": 320, "ch": 470, "box": [-16, -4, 32, 47], "file": "m_skeleton.f6078289.webp" }, "m_sunbeam": { "n": 3, "cw": 400, "ch": 620, "box": [-20, -13, 40, 62], "file": "m_sunbeam.d13b7680.webp" }, "m_swan": { "n": 2, "cw": 480, "ch": 510, "box": [-24, -8, 48, 51], "file": "m_swan.a1bc9774.webp" }, "m_twinkle": { "n": 2, "cw": 460, "ch": 400, "box": [-23, -3, 46, 40], "file": "m_twinkle.30047d08.webp" }, "m_unicorn": { "n": 2, "cw": 460, "ch": 630, "box": [-23, -18, 46, 63], "file": "m_unicorn.41cd5ca3.webp" }, "m_worm": { "n": 2, "cw": 380, "ch": 400, "box": [-19, -3, 38, 40], "file": "m_worm.0414955c.webp" } };
+
+  // ../js/hd.js
+  var canHD = !/\/legacy\//.test(location.pathname);
+  var hdOn = canHD && data.gfx !== "classic";
+  var HD_PPU = 5;
+  var cache = {};
+  function load2(src, onReady) {
+    let i = cache[src];
+    if (!i) {
+      i = cache[src] = new Image();
+      i.decoding = "async";
+      i.waiting = [];
+      i.onload = () => {
+        i.ok = true;
+        i.waiting.forEach((f) => f());
+        i.waiting = [];
+      };
+      i.src = src;
+    }
+    if (!i.ok && onReady) i.waiting.push(onReady);
+    return i;
+  }
+  var roomKey = (level) => (level.sunny ? "s" : "d") + level.id;
+  var hasRoom = (level) => hdOn && !!HD_ROOMS[roomKey(level)];
+  function roomImg(level, onReady) {
+    if (!hasRoom(level)) return null;
+    const i = load2("art/hd/rooms/" + HD_ROOMS[roomKey(level)], onReady);
+    return i.ok ? i : null;
+  }
+  function preloadRooms(levels) {
+    if (hdOn) levels.forEach((l) => {
+      if (hasRoom(l)) load2("art/hd/rooms/" + HD_ROOMS[roomKey(l)]);
+    });
+  }
+  function charArt(key) {
+    if (!hdOn || !HD_CHARS[key]) return null;
+    const i = load2("art/hd/chars/" + HD_CHARS[key].file);
+    return i.ok ? { img: i, meta: HD_CHARS[key] } : null;
+  }
+  function onCharsReady(keys, fn) {
+    if (hdOn) keys.forEach((k) => {
+      if (HD_CHARS[k]) {
+        load2("art/hd/chars/" + HD_CHARS[k].file, fn);
+      }
+    });
+  }
+  function preloadChars(keys) {
+    if (hdOn) keys.forEach((k) => {
+      if (HD_CHARS[k]) load2("art/hd/chars/" + HD_CHARS[k].file);
+    });
+  }
+  function drawCharFrame(K2, art, f, ox, oy, flipAbout) {
+    const { img, meta } = art, [bx, by, bw, bh] = meta.box, fr = Math.min(f, meta.n - 1);
+    const was = K2.imageSmoothingEnabled;
+    K2.imageSmoothingEnabled = true;
+    K2.imageSmoothingQuality = "high";
+    if (flipAbout != null) {
+      K2.save();
+      K2.translate(flipAbout * 2, 0);
+      K2.scale(-1, 1);
+    }
+    K2.drawImage(img, fr * meta.cw, 0, meta.cw, meta.ch, ox + bx, oy + by, bw, bh);
+    if (flipAbout != null) K2.restore();
+    K2.imageSmoothingEnabled = was;
+  }
+  function saveHDForOffline() {
+    if (!hdOn || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+    const urls = Object.values(HD_ROOMS).map((f) => "art/hd/rooms/" + f).concat(Object.values(HD_CHARS).map((m) => "art/hd/chars/" + m.file));
+    const next = (i) => {
+      if (i < urls.length) fetch(urls[i]).catch(() => {
+      }).then(() => setTimeout(next, 400, i + 1));
+    };
+    next(0);
+  }
+
   // ../js/hires.js
-  var HI = 2;
+  var HI = hdOn ? HD_PPU : 2;
   var blank = (w, h) => {
     const c = document.createElement("canvas");
     c.width = w;
@@ -269,13 +408,13 @@
     K2.putImageData(img, 0, 0);
     return c;
   }
-  var cache = {};
+  var cache2 = {};
   function sprite(key, w, h, draw, doubles = 1) {
-    if (cache[key]) return cache[key];
+    if (cache2[key]) return cache2[key];
     let c = blank(w, h);
     draw(c.getContext("2d"));
     for (let i = 0; i < doubles; i++) c = scale2x(c);
-    return cache[key] = shadeSprite(c, doubles * 2);
+    return cache2[key] = shadeSprite(c, doubles * 2);
   }
 
   // ../js/sprites-sunny.js
@@ -836,7 +975,21 @@
   var OY = 19;
   var BW = 34;
   var BH = 52;
-  function drawChibi(K2, x, y, t, frame = 0, pose = {}, key = "") {
+  var HD_WALK = [1, 0, 2, 0];
+  function hdHeroFrame(kind, frame, pose) {
+    if (kind === "walk") return HD_WALK[frame % 4];
+    if (kind === "climb") return 1 + frame % 2;
+    if (kind === "cheer" || pose && pose.up) return 3;
+    return 0;
+  }
+  function drawHDHero(K2, x, y, t, f) {
+    const a = charArt("h_" + t);
+    if (!a) return false;
+    drawCharFrame(K2, a, f, x + 9, y);
+    return true;
+  }
+  function drawChibi(K2, x, y, t, frame = 0, pose = {}, key = "", hdf) {
+    if (drawHDHero(K2, x, y, t, hdf != null ? hdf : hdHeroFrame("idle", frame, pose))) return;
     const oc = SUN_HEROES.includes(t) ? "#4a2a4a" : void 0, f = frame % 4;
     const c = sprite("h|" + t + "|" + f + "|" + key + "|" + JSON.stringify(pose), BW, BH, (C3) => spr(C3, (rr) => chibi(rr, OX, OY, t, f, pose), oc));
     K2.drawImage(c, x - OX, y - OY, BW, BH);
@@ -848,7 +1001,7 @@
       K2.translate(cx * 2, 0);
       K2.scale(-1, 1);
     }
-    drawChibi(K2, cx - 9, top + (pose.bob || 0), t, frame, pose);
+    drawChibi(K2, cx - 9, top + (pose.bob || 0), t, frame, pose, "", hdHeroFrame(kind, frame, pose));
     K2.restore();
   }
   function drawBatBig(K2, cx, y, f) {
@@ -996,7 +1149,15 @@
       r(x + 12, y + 22 + b, 5, 2, "#14101c");
     }
   };
+  function drawHDMon(K2, type, cx, y, f, opt) {
+    const a = charArt("m_" + type);
+    if (!a) return false;
+    const fr = opt.shades && a.meta.n > 2 ? 2 : f % 2;
+    drawCharFrame(K2, a, fr, cx, y, opt.flip ? cx : null);
+    return true;
+  }
   function drawMon(K2, type, cx, y, f, opt = {}) {
+    if (drawHDMon(K2, type, cx, y, f, opt)) return;
     if (type === "bat") return drawBatBig(K2, cx, y, f);
     const fn = MON[type] || SUN_MON[type];
     if (!fn) return;
@@ -2193,67 +2354,6 @@
     });
   });
 
-  // ../js/save.js
-  var KEY = "lmm-save";
-  var newKid = () => ({ name: "", hero: null, diff: "easy", lvl: 1, x: null, levels: {}, seen: {}, ms: 0, eggs: {} });
-  var fresh = () => ({ v: 1, cur: 0, kids: [newKid()], sound: true, music: true, voice: false, track: "waltz", world: "dark", vz: 3 });
-  function load() {
-    try {
-      const d = JSON.parse(localStorage.getItem(KEY) || "null");
-      if (d && Array.isArray(d.kids) && d.kids.length) {
-        d.kids = d.kids.map((k) => Object.assign(newKid(), k));
-        if (!(d.vz >= 2)) d.voice = false;
-        if (!(d.vz >= 3)) d.track = "waltz";
-        d.vz = 3;
-        return Object.assign(fresh(), d);
-      }
-    } catch (e) {
-    }
-    return fresh();
-  }
-  var data = load();
-  var kid = () => data.kids[data.cur] || data.kids[0];
-  function world() {
-    return rec();
-  }
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    } catch (e) {
-    }
-  }
-  var rec = () => {
-    const k = kid();
-    if (data.world !== "sunny") return k;
-    return k.sunny || (k.sunny = { hero: null, lvl: 1, x: null, p: null, levels: {}, eggs: {} });
-  };
-  function levelState(id) {
-    const k = rec();
-    const s = k.levels[id] || (k.levels[id] = { hs: {}, monster: false, done: false, plays: 0 });
-    return s;
-  }
-  var pieces = (id) => Object.keys(levelState(id).hs).length;
-  function resetLevel(id) {
-    const k = rec(), old = k.levels[id] || {}, plays = (old.plays || 0) + 1;
-    k.levels[id] = { hs: {}, monster: false, done: false, plays, best: old.best || 0 };
-    k.x = null;
-    save();
-  }
-  var MAX_KIDS = 2;
-  function addKid() {
-    if (data.kids.length >= MAX_KIDS) return false;
-    data.kids.push(newKid());
-    data.cur = data.kids.length - 1;
-    save();
-    return true;
-  }
-  function switchKid(i) {
-    if (data.kids[i]) {
-      data.cur = i;
-      save();
-    }
-  }
-
   // ../js/world.js
   var sunny = () => data.world === "sunny";
   var wk = world;
@@ -2895,6 +2995,8 @@
   }
   var rooms = {};
   function buildRoom(level) {
+    const hd = roomImg(level);
+    if (hd) return hd;
     const key = (level.sunny ? "s" : "d") + level.id;
     if (!rooms[key]) {
       Object.keys(rooms).forEach((k) => delete rooms[k]);
@@ -2902,6 +3004,7 @@
     }
     return rooms[key];
   }
+  var roomScale = (room, level) => room.width / level.w;
   function paintRoom(level) {
     if (level.sunny) return buildSunny(level);
     const w = level.w, h = level.h || H, cv2 = makeCanvas(w, h), K2 = cv2.getContext("2d"), r = R(K2), th = TH2[level.theme || "hall"], pl = (id) => level.platforms.find((p) => p.id === id);
@@ -3065,15 +3168,100 @@
       });
     }
   }
+  function hdLights(K2, level, t) {
+    const b = (i, a, s) => (a + Math.sin(t / (s || 11) + i * 2.1) * a * 0.35).toFixed(3);
+    if (level.sunny) return;
+    level.decor.forEach((d, i) => {
+      switch (d.t) {
+        case "sconce":
+          glow(K2, d.x + 2, d.y - 1, 12, "rgba(255,175,80," + b(i, 0.14) + ")");
+          break;
+        case "lamp":
+          glow(K2, d.x + 3, 48, 18, "rgba(255,200,110," + b(i, 0.12) + ")");
+          break;
+        case "torch":
+          glow(K2, d.x + 1, d.y, 16, "rgba(255,160,70," + b(i, 0.15, 7) + ")");
+          break;
+        case "lantern":
+          glow(K2, d.x + 8, d.y + 9, 14, "rgba(255,220,130," + b(i, 0.12, 20) + ")");
+          break;
+        case "candelabra":
+          glow(K2, d.x + 12, 46, 16, "rgba(255,175,80," + b(i, 0.14) + ")");
+          break;
+        case "chandelier":
+          glow(K2, d.x + 35, d.y - 4, 30, "rgba(255,190,100," + b(i, 0.12) + ")");
+          break;
+        case "skullcandles":
+          glow(K2, d.x + 14, d.y + 12, 16, "rgba(255,170,80," + b(i, 0.14) + ")");
+          break;
+        case "fireplace":
+          glow(K2, d.x + 32, 96, 30, "rgba(255,130,50," + b(i, 0.18, 6) + ")");
+          glow(K2, d.x + 32, 100, 14, "rgba(255,200,90," + b(i + 1, 0.22, 5) + ")");
+          break;
+        case "pendulum": {
+          const a = Math.sin(t / 36) * 0.5;
+          K2.save();
+          K2.translate(d.x, 158);
+          K2.rotate(a);
+          K2.fillStyle = "#c89a3a";
+          K2.fillRect(-1, 0, 2, 70);
+          K2.fillStyle = "#e8c25a";
+          K2.beginPath();
+          K2.arc(0, 74, 9, 0, 7);
+          K2.fill();
+          K2.fillStyle = "#a07a1a";
+          K2.beginPath();
+          K2.arc(0, 74, 4, 0, 7);
+          K2.fill();
+          K2.restore();
+          break;
+        }
+        case "clockface": {
+          const cx = d.x, cy = d.y + 2, ma = t / 240, ha = t / 2880;
+          K2.lineCap = "round";
+          K2.strokeStyle = "#3a1020";
+          K2.lineWidth = 3;
+          K2.beginPath();
+          K2.moveTo(cx, cy);
+          K2.lineTo(cx + Math.sin(ha + 1.5) * 14, cy - Math.cos(ha + 1.5) * 14);
+          K2.stroke();
+          K2.strokeStyle = "#14303a";
+          K2.lineWidth = 2;
+          K2.beginPath();
+          K2.moveTo(cx, cy);
+          K2.lineTo(cx + Math.sin(ma) * 21, cy - Math.cos(ma) * 21);
+          K2.stroke();
+          K2.fillStyle = "#c89a3a";
+          K2.beginPath();
+          K2.arc(cx, cy, 2.2, 0, 7);
+          K2.fill();
+          break;
+        }
+        case "chimney": {
+          for (let j = 0; j < 4; j++) {
+            const p = (t / 2 + j * 40) % 160 / 160;
+            K2.fillStyle = "rgba(200,190,230," + (0.28 * (1 - p)).toFixed(3) + ")";
+            K2.beginPath();
+            K2.arc(d.x + 24 + Math.sin(p * 6 + j) * 6, 34 - p * 34, 4 + p * 7, 0, 7);
+            K2.fill();
+          }
+          break;
+        }
+      }
+    });
+  }
   var flicker = (K2, r, x, y, f, glowR) => {
     glow(K2, x + 1, y, glowR || 12, "rgba(255,170,70,0.10)");
     r(x, y - 1, 2, 3, f % 2 ? "#ffb347" : "#ffd27a");
     r(x, y - 2, 1, 1, "#fff3b0");
   };
   function drawDynamic(K2, level, st) {
-    const r = R(K2), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny;
+    const r = R(K2), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny, hd = st.hd;
+    if (hd) {
+      hdLights(K2, level, t);
+    }
     if (sun) sunnyMotion(K2, level, t);
-    (sun ? [] : level.decor).forEach((d) => {
+    (sun || hd ? [] : level.decor).forEach((d) => {
       switch (d.t) {
         case "sconce":
           flame(K2, r, d.x, d.y, f + (d.x >> 3));
@@ -3592,7 +3780,7 @@
     return f ? BASE + "sfx/" + f : null;
   };
   var allClips = (world2) => Object.values(list[world2] || {}).map((f) => BASE + world2 + "/" + f).concat(Object.values(list.sfx || {}).map((f) => BASE + "sfx/" + f));
-  function load2(ac2, url) {
+  function load3(ac2, url) {
     if (!buffers.has(url)) {
       buffers.set(url, fetch(url).then((r) => {
         if (!r.ok) throw new Error(url);
@@ -3605,7 +3793,7 @@
     return buffers.get(url);
   }
   var loaded = /* @__PURE__ */ new Map();
-  var warm = (ac2, url) => load2(ac2, url).then((b) => {
+  var warm = (ac2, url) => load3(ac2, url).then((b) => {
     if (b) loaded.set(url, b);
     return b;
   });
@@ -4262,7 +4450,7 @@
       }
     }
     const mine = turn;
-    return Promise.all(urls.map((u) => load2(a, u))).then((bufs) => new Promise((res) => {
+    return Promise.all(urls.map((u) => load3(a, u))).then((bufs) => new Promise((res) => {
       if (mine !== turn) return res();
       if (!bufs.every(Boolean)) return res(deviceSay(o.text, o));
       let at = Math.max(a.currentTime + 0.02, tail);
@@ -6249,8 +6437,8 @@
     const fresh4 = '<g class="fresh"><g stroke="'.concat(WHITE, '" stroke-width="7" stroke-linejoin="round" fill="').concat(WHITE, '">').concat(outline(list2[got]), '</g><g stroke="').concat(EDGE, '" stroke-width="3" stroke-linejoin="round" fill="').concat(EDGE, '">').concat(outline(list2[got]), "</g>").concat(paths(list2[got].shapes), "</g>");
     return '<svg viewBox="-4 -4 108 108" aria-hidden="true">'.concat(holes).concat(made).concat(fresh4, "</svg>");
   }
-  var cache2 = /* @__PURE__ */ new Map();
-  var path2d = (d) => cache2.get(d) || cache2.set(d, new Path2D(d)).get(d);
+  var cache3 = /* @__PURE__ */ new Map();
+  var path2d = (d) => cache3.get(d) || cache3.set(d, new Path2D(d)).get(d);
   function paint(K2, p) {
     K2.lineWidth = 6;
     K2.lineJoin = "round";
@@ -6508,15 +6696,15 @@
           if (cur.tok < myTok) return;
           await sleep4(50);
         }
-        let line = solo ? "You found a secret!" : "Well done!", art2 = '<div class="gem">' + STAR + "</div>", done = false;
+        let line = solo ? "You found a secret!" : "Well done!", art = '<div class="gem">' + STAR + "</div>", done = false;
         if (prize) {
           const parts2 = ITEMS[prize.key], got = Math.min(prize.got, parts2.length - 1);
           done = got === parts2.length - 1;
           line = done ? "You made the " + prize.item + "!" : "You found the " + parts2[got].name + "!";
-          art2 = '<div class="build' + (done ? " done" : "") + '">' + itemSVG(prize.key, got, document.body.classList.contains("sunny") ? "#d9a9c4" : "#8d7cb8") + "</div>";
-          if (!done) art2 += '<div class="sub">' + (got + 1) + " of " + parts2.length + " for the " + prize.item + "</div>";
+          art = '<div class="build' + (done ? " done" : "") + '">' + itemSVG(prize.key, got, document.body.classList.contains("sunny") ? "#d9a9c4" : "#8d7cb8") + "</div>";
+          if (!done) art += '<div class="sub">' + (got + 1) + " of " + parts2.length + " for the " + prize.item + "</div>";
         }
-        stageEl.innerHTML = '<div class="reward">' + art2 + "<div>" + line + "</div></div>";
+        stageEl.innerHTML = '<div class="reward">' + art + "<div>" + line + "</div></div>";
         promptEl.textContent = "Hooray!";
         sfx.fanfare();
         burst3(innerWidth / 2, innerHeight * 0.45, done ? 80 : 40, 1.1);
@@ -6646,7 +6834,7 @@
     return null;
   }
   var COL2 = ["#ff7fb0", "#ffd25a", "#b992ff", "#7fd0ff", "#ff9a5a"];
-  function drawReactions(K2, list2, sun) {
+  function drawReactions(K2, list2, sun, hd) {
     const r = R(K2);
     list2.forEach((f) => {
       const t = ++f.t, p = t / 70, x = Math.round(f.x), y = Math.round(f.y), d = f.d;
@@ -6702,7 +6890,18 @@
         r(sx - n, sy, n * 2 + 1, 1, c);
         r(sx, sy - n, 1, n * 2 + 1, c);
       }
-      else if (f.kind === "face") face(r, d, t, sun);
+      else if (f.kind === "face") {
+        if (hd) {
+          glow(K2, x, y, 16 + Math.sin(t / 4) * 3, "rgba(255,230,160," + (0.35 * (1 - p)).toFixed(2) + ")");
+          for (let i = 0; i < 3; i++) {
+            const hx = x + (i - 1) * 10, hy = y - 6 - (t * 0.7 + i * 8) % 36;
+            r(hx - 2, hy, 2, 2, "#ff7fb0");
+            r(hx + 1, hy, 2, 2, "#ff7fb0");
+            r(hx - 1, hy + 2, 3, 1, "#ff7fb0");
+            r(hx, hy + 3, 1, 1, "#ff7fb0");
+          }
+        } else face(r, d, t, sun);
+      }
     });
     return list2.filter((f) => f.t < 70);
   }
@@ -6745,123 +6944,6 @@
         r(ex + 9, ey, 3, 3, "#9ff06a");
       }
     }
-  }
-
-  // ../js/storybook.js
-  var canStory = !/\/legacy\//.test(location.pathname);
-  var storyOn = (id) => canStory && id === 1 && data.look === "story" && !sunny();
-  var SS = 6;
-  var ART2 = {};
-  function art(name) {
-    if (!ART2[name]) {
-      ART2[name] = new Image();
-      ART2[name].src = "art/storybook/" + name;
-    }
-    return ART2[name];
-  }
-  var ready = (i) => i.complete && i.naturalWidth > 0;
-  function preload() {
-    ["room1.jpg", "hero.png", "bat.png"].forEach(art);
-  }
-  if (canStory && data.look === "story") preload();
-  function storyRoom(L) {
-    preload();
-    const at = (id, o) => Object.assign({}, L.hotspots.find((h) => h.id === id), o);
-    return Object.assign({}, L, {
-      w: 380,
-      story2: true,
-      decor: [],
-      start: { p: "a", x: 30 },
-      egg: Object.assign({}, L.egg, { hit: [16, 100, 30, 18], cx: 30 }),
-      platforms: [{ id: "a", x1: 16, x2: 364, y: 126 }],
-      hotspots: [
-        at("cat", { hit: [10, 28, 37, 51], cx: 28, glow: [28, 54, 26] }),
-        at("book", { hit: [95, 16, 54, 98], cx: 122, glow: [120, 62, 26] }),
-        at("candles", { hit: [176, 58, 46, 62], cx: 196, glow: [196, 68, 18] }),
-        at("armor", { hit: [265, 42, 32, 76], cx: 282, glow: [282, 80, 22] })
-      ],
-      monster: Object.assign({}, L.monster, { x: 320, y: 66, blockX: 306, patrol: [210, 336] }),
-      exit: { kind: "door", p: "a", cx: 345, hit: [322, 26, 46, 96], x: 320 }
-    });
-  }
-  function drawRoom(K2, L, st) {
-    const img = art("room1.jpg"), t = st.t;
-    if (ready(img)) K2.drawImage(img, 0, 0, L.w, 144);
-    [[195, 62, 16], [190, 68, 9], [200, 68, 9], [310, 67, 14], [190, 17, 16]].forEach(([x, y, r], i) => glow(K2, x, y, r, "rgba(255,180,80," + (0.1 + Math.sin(t / 11 + i * 2.1) * 0.035).toFixed(3) + ")"));
-    const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
-    L.hotspots.forEach((h) => {
-      if (st.doneHs[h.id]) return;
-      const [gx, gy, gr] = h.glow, [x, y, w, hh] = h.hit;
-      glow(K2, gx, gy, gr + pulse * 5, "rgba(255,224,138," + (0.1 + pulse * 0.16).toFixed(3) + ")");
-      K2.strokeStyle = "rgba(255,226,140," + (0.35 + pulse * 0.5).toFixed(3) + ")";
-      K2.lineWidth = 0.7;
-      K2.lineCap = "round";
-      const c = 6;
-      K2.beginPath();
-      [[x + 2, y + 2, 1, 1], [x + w - 2, y + 2, -1, 1], [x + 2, y + hh - 2, 1, -1], [x + w - 2, y + hh - 2, -1, -1]].forEach(([px, py, dx, dy]) => {
-        K2.moveTo(px, py + dy * c);
-        K2.lineTo(px, py);
-        K2.lineTo(px + dx * c, py);
-      });
-      K2.stroke();
-    });
-    if (st.egg) {
-      const [x, y, w, h] = L.egg.hit, ph = t % 150 / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0;
-      if (a > 0) glow(K2, x + w / 2, y + h / 2, 5 + a * 5, "rgba(255,225,255," + (a * 0.6).toFixed(2) + ")");
-    }
-    if (st.doorOpen) {
-      const [x, y, w, h] = L.exit.hit, mid = x + w / 2, p = 0.6 + 0.4 * Math.sin(t / 12), by = y - 12 + Math.sin(t / 8) * 2.5;
-      glow(K2, mid, y + h * 0.55, 34 + p * 6, "rgba(255,233,168," + (0.22 + p * 0.1).toFixed(3) + ")");
-      K2.fillStyle = "#ffd25a";
-      K2.strokeStyle = "#3a1a0a";
-      K2.lineWidth = 0.8;
-      K2.beginPath();
-      [[-3, 0], [3, 0], [3, 6], [6, 6], [0, 13], [-6, 6], [-3, 6]].forEach(([dx, dy], i) => i ? K2.lineTo(mid + dx, by + dy) : K2.moveTo(mid + dx, by + dy));
-      K2.closePath();
-      K2.stroke();
-      K2.fill();
-    }
-  }
-  function drawHeroArt(K2, x, feet, kind, t, left) {
-    const img = art("hero.png");
-    if (!ready(img)) return;
-    const h = 52, w = h * img.naturalWidth / img.naturalHeight;
-    let lift = 0, lean = 0, sy = 1;
-    if (kind === "walk") {
-      lift = Math.abs(Math.sin(t / 7)) * 2.2;
-      lean = Math.sin(t / 7) * 0.045;
-    } else if (kind === "cheer") lift = Math.abs(Math.sin(t / 8)) * 7;
-    else sy = 1 + Math.sin(t / 30) * 8e-3;
-    K2.fillStyle = "rgba(10,4,20,0.35)";
-    K2.beginPath();
-    K2.ellipse(x, feet, 11 - lift * 0.4, 2.4, 0, 0, 7);
-    K2.fill();
-    K2.save();
-    K2.translate(x, feet - lift);
-    if (left) K2.scale(-1, 1);
-    K2.rotate(lean);
-    K2.scale(1, sy);
-    K2.drawImage(img, -w * 0.52, -h + 0.5, w, h);
-    K2.restore();
-  }
-  function drawBatArt(K2, x, y, t) {
-    const img = art("bat.png");
-    if (!ready(img)) return;
-    const W3 = img.naturalWidth, H3 = img.naturalHeight, w = 44, k = w / W3, l = 0.33, r = 0.67, flap = Math.sin(t / 6);
-    K2.save();
-    K2.translate(x - w / 2, y - H3 * k / 2);
-    const wing = (sx, sw, pivot, dir) => {
-      K2.save();
-      K2.translate(pivot * W3 * k, H3 * k * 0.55);
-      K2.rotate(dir * flap * 0.22);
-      K2.scale(1 - Math.abs(flap) * 0.07, 1);
-      K2.drawImage(img, sx * W3, 0, sw * W3, H3, (sx - pivot) * W3 * k, -H3 * k * 0.55, sw * W3 * k, H3 * k);
-      K2.restore();
-    };
-    wing(0, l + 0.012, l, 1);
-    wing(r - 0.012, 1 - r + 0.012, r, -1);
-    K2.drawImage(img, l * W3, 0, (r - l) * W3, H3, l * W3 * k, 0, (r - l) * W3 * k, H3 * k);
-    K2.restore();
   }
 
   // ../js/game.js
@@ -6963,7 +7045,7 @@
         return;
       }
       const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2);
-      if (G.level.story2) {
+      if (hdOn) {
         glow(K, x, y, 5 + b * 2, "rgba(220,255,120," + (0.3 + b * 0.25).toFixed(2) + ")");
         K.fillStyle = "#f8ffc8";
         K.beginPath();
@@ -7042,14 +7124,8 @@
     const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
     scale = Math.max(1, Math.min(bh / H, bw / W));
     VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
-    const art2 = G && G.level.story2;
-    if (art2) {
-      if (cv.width !== VW * SS || cv.height !== H * SS) {
-        cv.width = VW * SS;
-        cv.height = H * SS;
-      }
-    } else if (cv.width !== VW * HI || cv.height !== H * HI) hiCanvas(cv, VW, H);
-    cv.style.imageRendering = art2 ? "auto" : "";
+    if (cv.width !== VW * HI || cv.height !== H * HI) hiCanvas(cv, VW, H);
+    cv.style.imageRendering = hdOn ? "auto" : "";
     cv.style.width = Math.round(VW * scale) + "px";
     cv.style.height = Math.round(H * scale) + "px";
     if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
@@ -7112,8 +7188,10 @@
     cb = callbacks || {};
     let level = rooms2().find((l) => l.id === id);
     const ls = levelState(id), k = wk();
-    if (storyOn(id)) level = storyRoom(level);
-    bg = level.story2 ? null : buildRoom(level);
+    bg = buildRoom(level);
+    const list2 = rooms2(), i = list2.indexOf(level);
+    preloadRooms(list2.slice(i, i + 2));
+    preloadChars(["h_" + (k.hero || (level.sunny ? "ro" : "vp"))].concat(level.monster ? ["m_" + level.monster.type] : []));
     G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
     ls.ff = ls.ff || {};
     const sv = k.x != null && !ls.done && k.p && level.platforms.find((p) => p.id === k.p);
@@ -7253,8 +7331,8 @@
   }
   function updateAct() {
     const b = $3("bAct");
-    const ready2 = G && !G.busy && !G.trav && !!nearGoal();
-    b.classList.toggle("ready", ready2);
+    const ready = G && !G.busy && !G.trav && !!nearGoal();
+    b.classList.toggle("ready", ready);
   }
   function act() {
     if (!G || G.busy || G.ended || G.trav) return;
@@ -7662,8 +7740,7 @@
       K.ellipse(x, fl + 2, sw, 2.5, 0, 0, 7);
       K.fill();
     }
-    if (G.level.story2) drawBatArt(K, x, y + 6, t * (G.mon.state === "leaving" ? 2 : 1));
-    else drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
+    drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
     if (G.mon.state === "leaving" && G.mon.t < 70) {
       const r = R(K);
       const hy = y - 8 - G.mon.t % 30 / 3;
@@ -7696,10 +7773,6 @@
       fr = Math.floor(G.t / 7);
     }
     const hero = wk().hero || (G.level.sunny ? "ro" : "vp");
-    if (G.level.story2) {
-      drawHeroArt(K, snap(G.x), snap(G.y), kind, G.t, G.dir < 0);
-      return;
-    }
     const top = G.y - (FEET - HERO_TOP) + (hero === "gh" ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
     const r = R(K);
     if (!T2 || T2.lk.type === "stairs") r(snap(G.x) - 8, snap(G.y), 16, 2, "rgba(0,0,0,0.3)");
@@ -7714,7 +7787,7 @@
   function drawHud() {
     const r = R(K);
     const hw = 34, light = G.level.sunny;
-    const small = G.level.story2 ? 0.55 : 1;
+    const small = 1;
     K.save();
     K.scale(small, small);
     r(4, 4, hw, 34, light ? "rgba(255,255,255,0.88)" : "rgba(8,4,16,0.7)");
@@ -7747,23 +7820,23 @@
   function render() {
     if (!G) return;
     const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
-    const art2 = L.story2, S2 = art2 ? SS : HI;
-    K.setTransform(S2, 0, 0, S2, 0, 0);
-    K.imageSmoothingEnabled = !!art2;
+    bg = buildRoom(L);
+    const s = roomScale(bg, L), painted = !(bg instanceof HTMLCanvasElement);
+    K.setTransform(HI, 0, 0, HI, 0, 0);
+    K.imageSmoothingEnabled = painted;
+    K.imageSmoothingQuality = "high";
     K.clearRect(0, 0, VW, H);
-    if (art2) K.imageSmoothingQuality = "high";
-    else K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
+    K.drawImage(bg, camX * s, camY * s, VW * s, H * s, 0, 0, VW, H);
     K.save();
     K.translate(-camX, -camY);
-    const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine };
-    if (art2) drawRoom(K, L, st);
-    else drawDynamic(K, L, st);
-    G.fx = drawReactions(K, G.fx, L.sunny);
+    const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine, hd: painted };
+    drawDynamic(K, L, st);
+    G.fx = drawReactions(K, G.fx, L.sunny, painted);
     drawMonster();
     drawHeroLayer();
     drawFireflies();
     K.restore();
-    if (!art2 && !L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
+    if (!L.sunny && (L.h === void 0 || L.h <= H)) fog(K, G.t, camX);
     if (!L.sunny) shade();
     K.imageSmoothingEnabled = false;
     drawMazeGlow(camX, camY);
@@ -7815,7 +7888,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "5418b0d638";
+  var VERSION = "ebd23162f7";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -8063,8 +8136,13 @@
     heroes2.forEach((t, i) => drawChibi(K2, 6 + i * 32, 16, t));
   }
   function paintTitleIcons() {
+    const icons = sunny() ? ["lu", "so"] : ["wi", "co"];
     portrait($4("whoCv"), [myHero()]);
-    portrait($4("heroIc"), sunny() ? ["lu", "so"] : ["wi", "co"]);
+    portrait($4("heroIc"), icons);
+    onCharsReady(["h_" + myHero(), ...icons.map((h) => "h_" + h)], () => {
+      portrait($4("whoCv"), [myHero()]);
+      portrait($4("heroIc"), sunny() ? ["lu", "so"] : ["wi", "co"]);
+    });
   }
   function buildWho() {
     const box2 = $4("whoCards");
@@ -8123,9 +8201,9 @@
     $4("trkSeg").classList.toggle("sunlock", prefs.world === "sunny");
     $4("worldDark").classList.toggle("on", prefs.world !== "sunny");
     $4("worldSunny").classList.toggle("on", prefs.world === "sunny");
-    $4("lookSeg").hidden = !canStory || prefs.world === "sunny";
-    document.querySelectorAll("#lookSeg button").forEach((b) => {
-      const on = b.dataset.l === (data.look || "pixel");
+    $4("gfxSeg").hidden = !canHD;
+    document.querySelectorAll("#gfxSeg button").forEach((b) => {
+      const on = b.dataset.g === (hdOn ? "hd" : "classic");
       b.classList.toggle("on", on);
       b.setAttribute("aria-checked", on);
     });
@@ -8167,12 +8245,14 @@
     sfx.pop();
     paintSettings();
   });
-  document.querySelectorAll("#lookSeg button").forEach((b) => b.onclick = () => {
-    data.look = b.dataset.l;
+  document.querySelectorAll("#gfxSeg button").forEach((b) => b.onclick = () => {
+    const want = b.dataset.g;
+    if (want === "hd" === hdOn) return;
+    data.gfx = want;
     save();
-    if (data.look === "story") preload();
     sfx.pop();
-    paintSettings();
+    location.hash = "settings";
+    setTimeout(() => location.reload(), 150);
   });
   function chooseWorld(w) {
     data.world = prefs.world = w;
@@ -8217,11 +8297,12 @@
   }
   function drawTitle(f) {
     if (f === 0) paintTitleIcons();
-    hall = hall || buildRoom(rooms3()[0]);
-    if (tcv.width !== 512) hiCanvas(tcv, 256, 144);
-    const r = R(tK);
-    tK.imageSmoothingEnabled = false;
-    tK.drawImage(hall, 0, 0, 512, 288, 0, 0, 256, 144);
+    hall = buildRoom(rooms3()[0]);
+    if (tcv.width !== 256 * HI) hiCanvas(tcv, 256, 144);
+    const r = R(tK), hs = roomScale(hall, rooms3()[0]);
+    tK.imageSmoothingEnabled = !(hall instanceof HTMLCanvasElement);
+    tK.imageSmoothingQuality = "high";
+    tK.drawImage(hall, 0, 0, 256 * hs, 144 * hs, 0, 0, 256, 144);
     if (sunny()) {
       drawHero(tK, 60, 82, "cl", "idle", f, false);
       drawHero(tK, 128, 82, myHero() === "cl" ? "so" : myHero(), "idle", f, false);
@@ -8237,7 +8318,8 @@
     drawHero(tK, 60, 82, "gh", "idle", f, false);
     drawHero(tK, 128, 82, myHero() === "gh" ? "co" : myHero(), "idle", f, false);
     drawHero(tK, 196, 82, "wa", "idle", f, true);
-    spr(tK, (rr) => bat(rr, 92, 68 + f % 2 * 2, f));
+    if (hdOn) drawMon(tK, "bat", 103, 70 + f % 2 * 2, f, {});
+    else spr(tK, (rr) => bat(rr, 92, 68 + f % 2 * 2, f));
     fog(tK, f * 3, 0);
     const g = tK.createLinearGradient(0, 0, 0, 144);
     g.addColorStop(0, "rgba(8,4,16,0.0)");
@@ -8300,9 +8382,9 @@
     });
   }
   function drawSelect(f) {
-    if (scv.width !== 512) hiCanvas(scv, 256, 64);
+    if (scv.width !== 256 * HI) hiCanvas(scv, 256, 64);
     const C3 = sK, r = R(C3);
-    C3.imageSmoothingEnabled = false;
+    C3.imageSmoothingEnabled = hdOn;
     if (sunny()) {
       r(0, 0, 256, 64, "#fff1b8");
       for (let x = 6; x < 256; x += 24) r(x, 0, 10, 56, "#ffe89a");
@@ -8581,7 +8663,15 @@
   });
   paintWorld();
   buildSelBtns();
-  show("title");
+  if (hdOn) {
+    preloadRooms([LEVELS[0], SUNNY[0]]);
+    preloadChars([...HEROES, ...SUN_HEROES].map((h) => "h_" + h).concat(["bat", "flora", "chirp", "dracula", "sunbeam"].map((m) => "m_" + m)));
+    setTimeout(saveHDForOffline, 25e3);
+  }
+  if (location.hash === "#settings") {
+    history.replaceState(null, "", location.pathname);
+    show("settings");
+  } else show("title");
   window.__lmm = { stats, kid, data, go: (id) => {
     wk().lvl = id;
     if (!kid().name) kid().name = "Tester";
