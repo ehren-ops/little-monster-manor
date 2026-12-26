@@ -322,6 +322,7 @@ svg{display:block}
 
 body.sunny{--gold:#e0a93a;--stone:#ffffff;--text:#4a2350;--bg:#bfe4ff}
 body.sunny canvas{background:#8fd4ff}
+body.sunny .corner canvas{background:none}
 body.sunny #select,body.sunny #settings,body.sunny #who,body.sunny #name{background:radial-gradient(ellipse at 50% 20%,#fffaf0,#cfeaff 80%)}
 body.sunny #select h2,body.sunny #name h2,body.sunny .settitle{color:#c02a72;text-shadow:none}
 body.sunny .selhint,body.sunny .heroname,body.sunny .setcard h3{color:#4a2350}

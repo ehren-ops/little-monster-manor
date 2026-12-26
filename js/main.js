@@ -115,6 +115,19 @@ $('nameBack').onclick = () => { sfx.pop(); $('nameIn').blur(); show(kid().name ?
 function portrait(cv, heroes) {
   const K = hiCanvas(cv, heroes.length > 1 ? 66 : 30, 40);
   heroes.forEach((t, i) => drawChibi(K, 6 + i * 32, 16, t));
+  cv.style.imageRendering = hdOn ? 'auto' : ''; // painted art shrinks smoothly; pixel art stays crisp
+  if (cv.id === 'whoCv') centerArt(cv);
+}
+// Nudge the corner portrait so the character itself (not her canvas) sits in the middle of the circle.
+function centerArt(cv) {
+  try {
+    const w = cv.width, h = cv.height, d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return;
+    const dx = 0.5 - (x0 + x1 + 1) / 2 / w, dy = 0.5 - (y0 + y1 + 1) / 2 / h;
+    cv.style.transform = 'translate(' + (dx * 100).toFixed(1) + '%,' + (dy * 100).toFixed(1) + '%)';
+  } catch (e) { /* leave it where it is */ }
 }
 function paintTitleIcons() {
   const icons = sunny() ? ['lu', 'so'] : ['wi', 'co'];

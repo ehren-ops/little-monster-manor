@@ -8099,7 +8099,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "0b02220923";
+  var VERSION = "c2bac88c6d";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -8345,6 +8345,24 @@
   function portrait(cv2, heroes2) {
     const K2 = hiCanvas(cv2, heroes2.length > 1 ? 66 : 30, 40);
     heroes2.forEach((t, i) => drawChibi(K2, 6 + i * 32, 16, t));
+    cv2.style.imageRendering = hdOn ? "auto" : "";
+    if (cv2.id === "whoCv") centerArt(cv2);
+  }
+  function centerArt(cv2) {
+    try {
+      const w = cv2.width, h = cv2.height, d = cv2.getContext("2d").getImageData(0, 0, w, h).data;
+      let x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) {
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+      if (x1 < 0) return;
+      const dx = 0.5 - (x0 + x1 + 1) / 2 / w, dy = 0.5 - (y0 + y1 + 1) / 2 / h;
+      cv2.style.transform = "translate(" + (dx * 100).toFixed(1) + "%," + (dy * 100).toFixed(1) + "%)";
+    } catch (e) {
+    }
   }
   function paintTitleIcons() {
     const icons = sunny() ? ["lu", "so"] : ["wi", "co"];

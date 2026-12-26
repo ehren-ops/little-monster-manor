@@ -16,6 +16,10 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Small fixes
+- The pixel-art option in Settings is now called Arcade Pixel Look.
+- The player icon in the top left corner of the home screen is centered in its circle, and no longer has a blue box behind it in Sunny Kingdom.
+
 ### Smoother play on phones and tablets
 - Dark Manor in HD ran at about 20 frames a second on a slow tablet; it now holds close to 60, like Sunny Kingdom. The dark corners are drawn once at full size instead of being stretched every frame, and the painted room is copied with plain smoothing since it is shown 1:1.
 - Character art is shrunk once to screen size when it loads: cheaper to draw every frame and a quarter of the memory.
@@ -27,8 +31,8 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 ### HD look for the whole game
 - Every room in Dark Manor and Sunny Kingdom (all 14) is now a painted, high-resolution version of the original storybook art, with the same layout and mood.
 - All 12 heroes and 14 monsters have painted animated versions, including the title screen and hero picker portraits.
-- HD is the default. Settings, World card: switch to Classic look for the original pixel art.
-- Old iPads (the legacy build) keep the Classic look. HD art is cached for offline play.
+- HD is the default. Settings, World card: switch to Arcade Pixel Look for the original pixel art.
+- Old iPads (the legacy build) keep the Arcade Pixel Look. HD art is cached for offline play.
 - The small moving extras (butterflies, birds, bees, swings, spiders, the bat, drips) are drawn smooth in HD to match the painted rooms.
 - Only the current and next painted room stay in memory, so long play sessions stay light on phones and tablets.
 
