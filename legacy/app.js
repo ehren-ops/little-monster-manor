@@ -1108,6 +1108,68 @@
     idle(() => next(0));
   }
 
+  // ../js/hd-frames.js
+  var HD_FRAMES = {
+    "d1/armor": [356, 51, 20, 48],
+    "d1/book": [175, 25, 36, 78],
+    "d1/candles": [233, 46, 22, 58],
+    "d1/cat": [112, 18, 37, 48],
+    "d2/fire": [446, 71, 64, 39],
+    "d2/globe": [229, 65, 30, 44],
+    "d2/ink": [500, 40, 44, 21],
+    "d2/shelf": [82, 27, 61, 74],
+    "d3/chandelier": [448, 117, 62, 50],
+    "d3/mirror": [275, 30, 47, 71],
+    "d3/portraits": [71, 192, 133, 48],
+    "d3/tapestry": [557, 114, 41, 75],
+    "d4/balls": [284, 71, 36, 29],
+    "d4/flags": [84, 26, 62, 63],
+    "d4/nest": [584, 17, 42, 87],
+    "d4/vane": [454, 32, 34, 78],
+    "d5/clock": [294, 104, 72, 75],
+    "d5/gearbox": [554, 74, 44, 34],
+    "d5/pendulum": [62, 153, 55, 101],
+    "d5/rope": [403, 97, 26, 86],
+    "d6/cell": [516, 171, 54, 79],
+    "d6/map": [266, 181, 47, 40],
+    "d6/potions": [347, 184, 50, 72],
+    "d6/skulls": [439, 193, 40, 42],
+    "d7/cat": [252, 44, 51, 57],
+    "d7/chimney": [114, 37, 56, 76],
+    "d7/choir": [497, 36, 66, 75],
+    "d7/dial": [344, 60, 29, 39],
+    "d7/scope": [425, 43, 54, 71],
+    "s1/armor": [356, 45, 20, 60],
+    "s1/book": [174, 32, 37, 68],
+    "s1/candles": [232, 62, 26, 44],
+    "s1/cat": [111, 8, 40, 59],
+    "s2/fire": [444, 75, 66, 39],
+    "s2/globe": [226, 60, 35, 47],
+    "s2/ink": [500, 32, 44, 30],
+    "s2/shelf": [79, 15, 70, 97],
+    "s3/chandelier": [458, 117, 56, 43],
+    "s3/mirror": [276, 30, 44, 72],
+    "s3/portraits": [69, 194, 136, 50],
+    "s3/tapestry": [554, 112, 46, 67],
+    "s4/balls": [284, 71, 36, 30],
+    "s4/flags": [84, 24, 63, 64],
+    "s4/nest": [575, 12, 56, 88],
+    "s4/vane": [457, 30, 28, 83],
+    "s5/clock": [294, 103, 72, 78],
+    "s5/gearbox": [553, 69, 44, 40],
+    "s5/pendulum": [60, 154, 59, 99],
+    "s5/rope": [405, 98, 22, 82],
+    "s6/cell": [517, 172, 52, 82],
+    "s6/map": [268, 182, 44, 40],
+    "s6/potions": [350, 187, 46, 67],
+    "s6/skulls": [443, 202, 36, 50],
+    "s7/cat": [266, 39, 33, 57],
+    "s7/chimney": [107, 46, 66, 67],
+    "s7/choir": [499, 31, 65, 77],
+    "s7/dial": [342, 57, 29, 39],
+    "s7/scope": [419, 55, 60, 56]
+  };
+
   // ../js/hd.js
   var canHD = !/\/legacy\//.test(location.pathname);
   var hdOn = canHD && data.gfx !== "classic";
@@ -1215,6 +1277,21 @@
     if (!hdOn || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
     const urls = Object.values(HD_ROOMS).map((f) => "art/hd/rooms/" + f).concat(Object.values(HD_CHARS).map((m) => "art/hd/chars/" + m.file));
     trickle(urls, "lmm-offline-hd");
+  }
+  function applyFrames(level) {
+    if (!hdOn || level.framed || !hasRoom(level)) return;
+    level.framed = true;
+    const key = (level.sunny ? "s" : "d") + level.id;
+    level.hotspots.forEach((h) => {
+      const f = HD_FRAMES[key + "/" + h.id];
+      if (!f) return;
+      const [x, y, w, hh] = f, cx = x + w / 2, cy = y + hh / 2;
+      h.frame = f;
+      h.glow = [Math.round(cx), Math.round(cy), h.glow[2]];
+      const x0 = Math.min(h.hit[0], x - 3), y0 = Math.min(h.hit[1], y - 3), x1 = Math.max(h.hit[0] + h.hit[2], x + w + 3), y1 = Math.max(h.hit[1] + h.hit[3], y + hh + 3);
+      h.hit = [x0, y0, x1 - x0, y1 - y0];
+      h.cx = Math.round(cx);
+    });
   }
 
   // ../js/hires.js
@@ -4378,7 +4455,7 @@
       glow(K2, gx, gy, gr + pulse * 5, (sun ? "rgba(255,90,160," : "rgba(255,224,138,") + (sun ? 0.04 + pulse * 0.08 : 0.1 + pulse * 0.16).toFixed(3) + ")");
       K2.strokeStyle = (sun ? "rgba(214,40,120," : "rgba(255,226,140,") + (0.35 + pulse * 0.55).toFixed(3) + ")";
       K2.lineWidth = sun ? 2 : 1;
-      const [hx, hy, hw, hh] = h.hit, x0 = hx + 4.5, y0 = hy + 4.5, x1 = hx + hw - 4.5, y1 = hy + hh - 4.5, c = 6;
+      const f2 = hd && h.frame, [hx, hy, hw, hh] = f2 || h.hit, pad = f2 ? -3 : 4.5, x0 = hx + pad, y0 = hy + pad, x1 = hx + hw - pad, y1 = hy + hh - pad, c = 6;
       K2.beginPath();
       [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => {
         K2.moveTo(px, py + dy * c);
@@ -4787,8 +4864,8 @@
     if (!opts || !opts.silent) return say2(cur.say);
     return Promise.resolve();
   }
-  function slip(node) {
-    RUN.onWrong(node);
+  function slip(node, o) {
+    RUN.onWrong(node, o);
   }
   async function win2(node, phrase) {
     if (cur.locked) return;
@@ -5366,45 +5443,91 @@
     } },
     count: { w: "math", make(L, tok) {
       const max = MAXN[L];
-      const N = fresh2(Array.from({ length: max }, (_, i) => i + 1), (x) => x, "n");
+      const N = fresh2(Array.from({ length: max }, (_, i) => i + Math.min(2, max)).filter((n) => n <= max), (x) => x, "n");
       cur.last = N;
       const em = pick(OBJL());
-      let counted = 0;
-      const frame = el("div", "frame" + (N > 10 ? " dense" : ""));
-      rowsOf(N, 5).forEach((n) => {
-        const r = el("div", "row");
-        for (let i = 0; i < n; i++) {
-          const b = jig(el("button", "obj", em));
-          b.setAttribute("aria-label", "Item");
-          b.onclick = () => {
-            if (b.classList.contains("on") || cur.locked) return;
-            b.classList.add("on", "flash");
-            counted++;
-            sfx.ping(counted);
-            const rc = b.getBoundingClientRect();
-            burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 3, 0.3);
-            say2(NW[counted], { rate: 0.8, max: 1500 });
-          };
-          r.appendChild(b);
-        }
-        frame.appendChild(r);
-      });
-      const holder = el("div", "choices below");
-      function showChoices() {
-        numChoices(N, 1, Math.min(20, max + 2), L >= 4 ? 4 : 3).forEach((n) => {
-          const b = el("button", "choice num", String(n));
-          if (n === N) b.dataset.ok = "1";
-          b.onclick = () => {
-            if (cur.locked) return;
-            if (n === N) win2(b, NW[N]);
-            else slip(b);
-          };
-          holder.appendChild(b);
-        });
+      let counted = 0, along = false;
+      const live = () => tok === cur.tok && !cur.locked;
+      const grid = el("div", "cgrid" + (N > 10 ? " dense" : ""));
+      grid.style.setProperty("--cols", String(Math.min(5, N)));
+      const items = [];
+      for (let i = 0; i < N; i++) {
+        const b = el("button", "cobj", em + '<span class="cnum"></span>');
+        b.setAttribute("aria-label", "Item");
+        items.push(b);
+        grid.appendChild(b);
+        b.onclick = () => {
+          if (along || !live() || b.classList.contains("on")) return;
+          mark2(b);
+        };
       }
-      stage().append(frame, holder);
-      showChoices();
-      setPrompt("How many in all? Tap to count, or just pick.", "How many are there? You can tap each one to count, or pick the number.");
+      const bar = el("div", "cbar");
+      const tally = el("div", "ctally", "Tap to count");
+      const again = el("button", "cagain", "Start over");
+      again.hidden = true;
+      bar.append(tally, again);
+      function mark2(b) {
+        counted++;
+        b.classList.add("on");
+        b.querySelector(".cnum").textContent = counted;
+        sfx.ping(counted);
+        const rc = b.getBoundingClientRect();
+        burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 3, 0.3);
+        say(NW[counted], { rate: 0.9, max: 900 });
+        tally.textContent = "Counted: " + counted;
+        again.hidden = false;
+      }
+      function clear() {
+        counted = 0;
+        items.forEach((b) => {
+          b.classList.remove("on", "lead");
+          b.querySelector(".cnum").textContent = "";
+        });
+        tally.textContent = "Tap to count";
+        again.hidden = true;
+      }
+      again.onclick = () => {
+        if (along || !live()) return;
+        clear();
+      };
+      async function countAlong() {
+        along = true;
+        grid.classList.add("along");
+        clear();
+        await sleep2(500);
+        say("Let's count together!", { max: 1400 });
+        await sleep2(1300);
+        for (const b of items) {
+          if (tok !== cur.tok) return;
+          b.classList.add("lead");
+          mark2(b);
+          await sleep2(650);
+          b.classList.remove("lead");
+        }
+        if (tok !== cur.tok) return;
+        say(NW[N] + " in all! Now pick " + NW[N] + ".", { max: 2600 });
+        holder.querySelectorAll("[data-ok]").forEach((c) => c.classList.add("hintglow"));
+        along = false;
+        grid.classList.remove("along");
+      }
+      const holder = el("div", "choices below");
+      numChoices(N, 1, Math.min(20, max + 2), L >= 4 ? 4 : 3).forEach((n) => {
+        const b = el("button", "choice num", String(n));
+        if (n === N) b.dataset.ok = "1";
+        b.onclick = () => {
+          if (along || !live()) return;
+          if (n === N) {
+            win2(b, NW[N]);
+            return;
+          }
+          slip(b, { quiet: true });
+          if (cur.q.wrong === 1) countAlong();
+          else say("Look at the last number we counted.", { max: 2200 });
+        };
+        holder.appendChild(b);
+      });
+      stage().append(grid, bar, holder);
+      setPrompt("How many? Tap each one to count.", "How many are there? Tap each one to count them.");
     } },
     basket: { w: "math", make(L, tok) {
       const max = MAXN[L];
@@ -6772,7 +6895,7 @@
     burst: burst3,
     setSay() {
     },
-    onWrong(node) {
+    onWrong(node, o) {
       cur.miss++;
       cur.q.wrong++;
       sfx.oops();
@@ -6782,6 +6905,7 @@
         node.classList.add("wobble");
       }
       const w = cur.q.wrong;
+      if (o && o.quiet) return;
       if (w === 1) say(pick3(OOPS));
       else if (w === 2) {
         stageEl.querySelectorAll("[data-ok]").forEach((b) => b.classList.add("hintglow"));
@@ -7396,6 +7520,7 @@
     cb = callbacks || {};
     let level = rooms2().find((l) => l.id === id);
     const ls = levelState(id), k = wk();
+    applyFrames(level);
     bg = buildRoom(level);
     const list2 = rooms2(), i = list2.indexOf(level);
     preloadRooms(list2.slice(i, i + 2), true);
@@ -8099,7 +8224,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "c2bac88c6d";
+  var VERSION = "b29942e987";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

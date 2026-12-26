@@ -13,7 +13,7 @@ import { LEVELS } from './levels.js';
 import { SUNNY } from './levels-sunny.js';
 import { sunny, wk } from './world.js';
 import { react, drawReactions } from './reactions.js';
-import { hdOn, preloadRooms, preloadChars } from './hd.js';
+import { hdOn, preloadRooms, preloadChars, applyFrames } from './hd.js';
 const rooms = () => sunny() ? SUNNY : LEVELS;
 
 const $ = id => document.getElementById(id);
@@ -150,6 +150,7 @@ function camUpdate() {
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   let level = rooms().find(l => l.id === id); const ls = levelState(id), k = wk();
+  applyFrames(level);
   bg = buildRoom(level);
   const list = rooms(), i = list.indexOf(level); preloadRooms(list.slice(i, i + 2), true);
   preloadChars(['h_' + (k.hero || (level.sunny ? 'ro' : 'vp'))].concat(level.monster ? ['m_' + level.monster.type] : []));

@@ -20,7 +20,7 @@ let W=innerWidth,H=innerHeight;addEventListener('resize',()=>{W=innerWidth;H=inn
 const say=(t,o)=>{sayAudio(t,o);return sleep(Math.min((o&&o.max)||700,700));};
 const burst=(x,y,n,p)=>RUN&&RUN.burst&&RUN.burst(x,y,n,p);
 function setPrompt(text,spoken,opts){RUN.promptEl.textContent=text;cur.say=spoken||text;RUN.setSay(cur.say);if(!opts||!opts.silent)return say(cur.say);return Promise.resolve();}
-function slip(node){RUN.onWrong(node);}
+function slip(node,o){RUN.onWrong(node,o);}
 async function win(node,phrase){if(cur.locked)return;cur.locked=true;await RUN.onRight(node,phrase);}
 /* castle theme: what Sparkle read from T() and D() */
 const T=()=>({castP:'Tap the magic wand to cast the spell!',castS:'Abracadabra! '});
@@ -163,20 +163,37 @@ wizard:{w:'reading',make(L,tok){
   setPrompt('Read the word. Which picture is it?','Tap the word to hear it. Which picture is it?');
 }},
 count:{w:'math',make(L,tok){
-  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n');cur.last=N;
-  const em=pick(OBJL());let counted=0;
-  const frame=el('div','frame'+(N>10?' dense':''));
-  rowsOf(N,5).forEach(n=>{const r=el('div','row');for(let i=0;i<n;i++){const b=jig(el('button','obj',em));b.setAttribute('aria-label','Item');
-    b.onclick=()=>{if(b.classList.contains('on')||cur.locked)return;b.classList.add('on','flash');counted++;sfx.ping(counted);
-      const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);say(NW[counted],{rate:.8,max:1500});
-      };
-    r.appendChild(b);}frame.appendChild(r);});
-  const holder=el('div','choices below');
-  function showChoices(){
-    numChoices(N,1,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const b=el('button','choice num',String(n));if(n===N)b.dataset.ok='1';b.onclick=()=>{if(cur.locked)return;if(n===N)win(b,NW[N]);else slip(b);};holder.appendChild(b);});
+  // Counting, reworked: a neat grid in rows of five, a numbered badge on each item as it is counted, a live
+  // tally, and a "start over" button. A wrong answer starts a count-along that numbers each item out loud.
+  const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+Math.min(2,max)).filter(n=>n<=max),x=>x,'n');cur.last=N;
+  const em=pick(OBJL());let counted=0,along=false;
+  const live=()=>tok===cur.tok&&!cur.locked;
+  const grid=el('div','cgrid'+(N>10?' dense':''));grid.style.setProperty('--cols',String(Math.min(5,N)));
+  const items=[];
+  for(let i=0;i<N;i++){const b=el('button','cobj',em+'<span class="cnum"></span>');b.setAttribute('aria-label','Item');items.push(b);grid.appendChild(b);
+    b.onclick=()=>{if(along||!live()||b.classList.contains('on'))return;mark(b);};}
+  const bar=el('div','cbar');const tally=el('div','ctally','Tap to count');const again=el('button','cagain','Start over');again.hidden=true;bar.append(tally,again);
+  function mark(b){counted++;b.classList.add('on');b.querySelector('.cnum').textContent=counted;sfx.ping(counted);
+    const rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top+rc.height/2,3,.3);sayAudio(NW[counted],{rate:.9,max:900});
+    tally.textContent='Counted: '+counted;again.hidden=false;}
+  function clear(){counted=0;items.forEach(b=>{b.classList.remove('on','lead');b.querySelector('.cnum').textContent='';});tally.textContent='Tap to count';again.hidden=true;}
+  again.onclick=()=>{if(along||!live())return;clear();};
+  async function countAlong(){
+    along=true;grid.classList.add('along');clear();await sleep(500);
+    sayAudio("Let's count together!",{max:1400});await sleep(1300);
+    for(const b of items){if(tok!==cur.tok)return;b.classList.add('lead');mark(b);await sleep(650);b.classList.remove('lead');}
+    if(tok!==cur.tok)return;
+    sayAudio(NW[N]+' in all! Now pick '+NW[N]+'.',{max:2600});
+    holder.querySelectorAll('[data-ok]').forEach(c=>c.classList.add('hintglow'));
+    along=false;grid.classList.remove('along');
   }
-  stage().append(frame,holder);showChoices();
-  setPrompt('How many in all? Tap to count, or just pick.','How many are there? You can tap each one to count, or pick the number.');
+  const holder=el('div','choices below');
+  numChoices(N,1,Math.min(20,max+2),L>=4?4:3).forEach(n=>{const b=el('button','choice num',String(n));if(n===N)b.dataset.ok='1';
+    b.onclick=()=>{if(along||!live())return;if(n===N){win(b,NW[N]);return;}
+      slip(b,{quiet:true});if(cur.q.wrong===1)countAlong();else sayAudio('Look at the last number we counted.',{max:2200});};
+    holder.appendChild(b);});
+  stage().append(grid,bar,holder);
+  setPrompt('How many? Tap each one to count.','How many are there? Tap each one to count them.');
 }},
 basket:{w:'math',make(L,tok){
   const max=MAXN[L];const N=fresh(Array.from({length:max},(_,i)=>i+1),x=>x,'n');cur.last=N;

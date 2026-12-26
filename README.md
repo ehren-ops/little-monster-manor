@@ -16,6 +16,11 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Brackets that fit, and a calmer counting game
+- In HD, the corner brackets, glow, tap area and walk-to spot of every puzzle object follow where the painting actually shows it (the globe, clocks, chimneys and others had drifted from the pixel layout). Measured per object in js/hd-frames.js.
+- Counting is reworked: items sit in a neat grid in rows of five, each tap puts a number badge on the item and updates a "Counted" tally, and a Start over button clears it. A wrong answer starts a count-along that numbers each item out loud, then lights up the right answer. Questions start at two items.
+- Fixed a style bug where tapped items in the other picture-counting games stopped looking tapped.
+
 ### Small fixes
 - The pixel-art option in Settings is now called Arcade Pixel Look.
 - The player icon in the top left corner of the home screen is centered in its circle, and no longer has a blue box behind it in Sunny Kingdom.

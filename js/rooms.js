@@ -288,7 +288,7 @@ export function drawDynamic(K, level, st) {
     const [gx, gy, gr] = h.glow;
     glow(K, gx, gy, gr + pulse * 5, (sun ? 'rgba(255,90,160,' : 'rgba(255,224,138,') + (sun ? 0.04 + pulse * 0.08 : 0.10 + pulse * 0.16).toFixed(3) + ')');
     K.strokeStyle = (sun ? 'rgba(214,40,120,' : 'rgba(255,226,140,') + (0.35 + pulse * 0.55).toFixed(3) + ')'; K.lineWidth = sun ? 2 : 1;
-    const [hx, hy, hw, hh] = h.hit, x0 = hx + 4.5, y0 = hy + 4.5, x1 = hx + hw - 4.5, y1 = hy + hh - 4.5, c = 6;
+    const f = hd && h.frame, [hx, hy, hw, hh] = f || h.hit, pad = f ? -3 : 4.5, x0 = hx + pad, y0 = hy + pad, x1 = hx + hw - pad, y1 = hy + hh - pad, c = 6; // HD: just outside the painted object
     K.beginPath(); [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => { K.moveTo(px, py + dy * c); K.lineTo(px, py); K.lineTo(px + dx * c, py); }); K.stroke();
     const sp = Math.floor(t / 9) % 4; const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
     const spark = (x, y) => { if (!sun) { r(x, y, 1, 1, '#fff3b0'); return; } r(x - 2, y, 5, 1, '#ffffff'); r(x, y - 2, 1, 5, '#ffffff'); r(x, y, 1, 1, '#f0a400'); };

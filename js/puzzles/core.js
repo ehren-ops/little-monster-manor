@@ -61,10 +61,11 @@ function renderPips(done) {
 const runner = {
   root, stage: stageEl, promptEl, burst,
   setSay() { /* cur.say is read by the speaker button */ },
-  onWrong(node) {
+  onWrong(node, o) {
     cur.miss++; cur.q.wrong++; sfx.oops();
     if (node) { node.classList.remove('wobble'); void node.offsetWidth; node.classList.add('wobble'); }
     const w = cur.q.wrong;
+    if (o && o.quiet) return; // the game gives its own help (the counting game counts along)
     if (w === 1) say(pick(OOPS));
     else if (w === 2) { stageEl.querySelectorAll('[data-ok]').forEach(b => b.classList.add('hintglow')); say(cur.say, { rate: 0.65 }); }
     else { stageEl.querySelectorAll('[data-ok]').forEach(b => { b.classList.remove('hintglow'); b.classList.add('pulse3'); }); if (w === 3) say('Tap the glowing one!'); }

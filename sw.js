@@ -23,6 +23,7 @@ const FILES = [
   "./js/game.js",
   "./js/hd-assets.js",
   "./js/hd-critters.js",
+  "./js/hd-frames.js",
   "./js/hd.js",
   "./js/hires.js",
   "./js/icons.js",

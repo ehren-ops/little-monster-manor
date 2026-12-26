@@ -4,6 +4,7 @@
 import { data } from './save.js';
 import { HD_ROOMS, HD_CHARS } from './hd-assets.js';
 import { trickle } from './audio.js';
+import { HD_FRAMES } from './hd-frames.js';
 
 export const canHD = !/\/legacy\//.test(location.pathname);
 export const hdOn = canHD && data.gfx !== 'classic';
@@ -76,4 +77,19 @@ export function saveHDForOffline() {
   if (!hdOn || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
   const urls = Object.values(HD_ROOMS).map(f => 'art/hd/rooms/' + f).concat(Object.values(HD_CHARS).map(m => 'art/hd/chars/' + m.file));
   trickle(urls, 'lmm-offline-hd');
+}
+// In HD, point each puzzle object's brackets, glow, tap area and walk-to spot at where the painting shows it.
+export function applyFrames(level) {
+  if (!hdOn || level.framed || !hasRoom(level)) return;
+  level.framed = true;
+  const key = (level.sunny ? 's' : 'd') + level.id;
+  level.hotspots.forEach(h => {
+    const f = HD_FRAMES[key + '/' + h.id]; if (!f) return;
+    const [x, y, w, hh] = f, cx = x + w / 2, cy = y + hh / 2;
+    h.frame = f;
+    h.glow = [Math.round(cx), Math.round(cy), h.glow[2]];
+    const x0 = Math.min(h.hit[0], x - 3), y0 = Math.min(h.hit[1], y - 3), x1 = Math.max(h.hit[0] + h.hit[2], x + w + 3), y1 = Math.max(h.hit[1] + h.hit[3], y + hh + 3);
+    h.hit = [x0, y0, x1 - x0, y1 - y0];
+    h.cx = Math.round(cx);
+  });
 }
