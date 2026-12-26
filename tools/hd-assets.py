@@ -14,7 +14,13 @@ for p in sorted(glob.glob(os.path.join(src, 'rooms', '*.jpg'))):
     shutil.copy(p, os.path.join(root, 'art', 'hd', 'rooms', name)); rooms[k] = name
 for p in sorted(glob.glob(os.path.join(src, 'chars', '*.png'))):
     k = os.path.splitext(os.path.basename(p))[0]; meta = json.load(open(p[:-4] + '.json'))
-    name = f'{k}.{fp(p)}.png'; shutil.copy(p, os.path.join(root, 'art', 'hd', 'chars', name)); meta['file'] = name; chars[k] = meta
+    try:  # WebP keeps the soft edges at a fraction of the size; fall back to the PNG without OpenCV
+        import cv2
+        tmp = p[:-4] + '.webp'; cv2.imwrite(tmp, cv2.imread(p, cv2.IMREAD_UNCHANGED), [cv2.IMWRITE_WEBP_QUALITY, 90])
+        name = f'{k}.{fp(tmp)}.webp'; shutil.move(tmp, os.path.join(root, 'art', 'hd', 'chars', name))
+    except ImportError:
+        name = f'{k}.{fp(p)}.png'; shutil.copy(p, os.path.join(root, 'art', 'hd', 'chars', name))
+    meta['file'] = name; chars[k] = meta
 js = '// Written by tools/hd-assets.py. Lists the painted HD art that exists, so nothing missing is ever requested.\n'
 js += 'export const HD_ROOMS = ' + json.dumps(rooms) + ';\n'
 js += 'export const HD_CHARS = ' + json.dumps(chars) + ';\n'
