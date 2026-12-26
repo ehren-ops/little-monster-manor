@@ -36,6 +36,8 @@ export function charArt(key) {
   const i = load('art/hd/chars/' + HD_CHARS[key].file);
   return i.ok ? { img: i, meta: HD_CHARS[key] } : null;
 }
+// Run fn once (again) when any of these sheets finishes loading, so one-off drawings can upgrade to HD.
+export function onCharsReady(keys, fn) { if (hdOn) keys.forEach(k => { if (HD_CHARS[k]) { load('art/hd/chars/' + HD_CHARS[k].file, fn); } }); }
 export function preloadChars(keys) { if (hdOn) keys.forEach(k => { if (HD_CHARS[k]) load('art/hd/chars/' + HD_CHARS[k].file); }); }
 // Draw frame f of a character with its cell box offset from (ox, oy).
 export function drawCharFrame(K, art, f, ox, oy, flipAbout) {

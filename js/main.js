@@ -15,7 +15,7 @@ import { paintIcons, ic } from './icons.js';
 import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 import { setNameSource, warmSfx, saveForOffline } from './audio.js';
-import { canHD, hdOn, preloadChars, preloadRooms, saveHDForOffline } from './hd.js';
+import { canHD, hdOn, onCharsReady, preloadChars, preloadRooms, saveHDForOffline } from './hd.js';
 import { HI } from './hires.js';
 import { roomScale } from './rooms.js';
 setNameSource(() => kid().name);
@@ -117,8 +117,10 @@ function portrait(cv, heroes) {
   heroes.forEach((t, i) => drawChibi(K, 6 + i * 32, 16, t));
 }
 function paintTitleIcons() {
+  const icons = sunny() ? ['lu', 'so'] : ['wi', 'co'];
   portrait($('whoCv'), [myHero()]);
-  portrait($('heroIc'), sunny() ? ['lu', 'so'] : ['wi', 'co']);
+  portrait($('heroIc'), icons);
+  onCharsReady(['h_' + myHero(), ...icons.map(h => 'h_' + h)], () => { portrait($('whoCv'), [myHero()]); portrait($('heroIc'), sunny() ? ['lu', 'so'] : ['wi', 'co']); });
 }
 
 /* ---------- who is playing (two child profiles) ---------- */
