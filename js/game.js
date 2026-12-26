@@ -1,5 +1,6 @@
 // Level play: walking, platforms and links (ladders, stairs, hops, gears, the well), hotspots, the path-guard monster, key pieces, the exit.
 import { R, W, H, glow, fog } from './render.js';
+import { hdButterfly } from './hd-critters.js';
 import { drawHero, drawMon } from './sprites.js';
 import { buildRoom, drawDynamic, roomScale } from './rooms.js';
 import { HI, hiCanvas } from './hires.js';
@@ -60,6 +61,7 @@ function drawFireflies() {
   if (!G.ff.length) return;
   const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
   const fly1 = (x, y, i) => {
+    if (G.level.sunny && hdOn) { glow(K, x, y, 8, 'rgba(255,255,255,0.45)'); hdButterfly(K, x, y, WINGS[i], (t >> 3) + i & 1); return; }
     if (G.level.sunny) { const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y); glow(K, px, py, 8, 'rgba(255,255,255,0.45)'); r(px - w, py - 3, w, 4, c); r(px + 1, py - 3, w, 4, c); r(px - w + 1, py + 1, w - 1, 2, c); r(px + 1, py + 1, w - 1, 2, c); r(px, py - 3, 1, 6, '#4a2350'); r(px - 1, py - 4, 1, 1, '#4a2350'); r(px + 1, py - 4, 1, 1, '#4a2350'); return; }
     const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2);
     if (hdOn) { glow(K, x, y, 5 + b * 2, 'rgba(220,255,120,' + (0.3 + b * 0.25).toFixed(2) + ')'); K.fillStyle = '#f8ffc8'; K.beginPath(); K.arc(x, y, 0.8, 0, 7); K.fill(); return; }
@@ -149,7 +151,7 @@ export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   let level = rooms().find(l => l.id === id); const ls = levelState(id), k = wk();
   bg = buildRoom(level);
-  const list = rooms(), i = list.indexOf(level); preloadRooms(list.slice(i, i + 2));
+  const list = rooms(), i = list.indexOf(level); preloadRooms(list.slice(i, i + 2), true);
   preloadChars(['h_' + (k.hero || (level.sunny ? 'ro' : 'vp'))].concat(level.monster ? ['m_' + level.monster.type] : []));
   G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
   ls.ff = ls.ff || {};

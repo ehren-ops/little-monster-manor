@@ -200,7 +200,7 @@ function drawTitle(f) {
     // two friends come to greet you: beside the heroes on wide screens, above them on squarer ones
     const wide = innerWidth / innerHeight > 1.65, bob = (f % 2) * 2;
     drawMon(tK, 'flora', wide ? 26 : 94, (wide ? 74 : 50) + bob, f, {}); drawMon(tK, 'chirp', wide ? 230 : 162, (wide ? 76 : 52) - bob, f, {});
-    critters(tK, f * 26, 0, 256, 34); return;
+    critters(tK, f * 26, 0, 256, 34, hdOn); return;
   }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
   drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'gh' ? 'co' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);

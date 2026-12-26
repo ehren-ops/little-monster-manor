@@ -1,5 +1,6 @@
 // Room builder: draws a level's static background once to an offscreen canvas, then dynamic glows per frame.
 import { R, W, H, arch, bricks, win, glow, sconceStatic, flame, cobweb, fog } from './render.js';
+import { hdBat, hdSpider, hdDrip, hdSplash } from './hd-critters.js';
 import { buildSunny, sunnyMotion } from './rooms-sunny.js';
 import { hiRoom } from './hires.js';
 import { roomImg, hdOn } from './hd.js';
@@ -219,17 +220,17 @@ function paintRoom(level) {
   return cv;
 }
 
-function nightLife(K, r, level, t) {
+function nightLife(K, r, level, t, hd) {
   const w = level.w, th = level.theme || 'hall';
   if (th === 'ramparts' || th === 'roof') {
     for (let i = 0; i < 3; i++) { const x = (t * (0.08 + i * 0.03) + i * 260) % (w + 80) - 40; K.fillStyle = 'rgba(150,140,200,0.14)'; [[0, 0, 16, 5], [14, -3, 12, 5], [-12, 2, 10, 4]].forEach(([dx, dy, rx, ry]) => { K.beginPath(); K.ellipse(x + dx, 26 + i * 13 + dy, rx, ry, 0, 0, 7); K.fill(); }); }
-    const p = (t % 900) / 420; if (p < 1) { const x = p * (w + 40) - 20, y = 34 + Math.sin(p * 14) * 8, up = (t >> 3) & 1; r(x, y, 3, 2, '#0c0a1c'); r(x - 4, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); r(x + 3, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); }
+    const p = (t % 900) / 420; if (p < 1) { const x = p * (w + 40) - 20, y = 34 + Math.sin(p * 14) * 8, up = (t >> 3) & 1; if (hd) hdBat(K, x, y, up); else { r(x, y, 3, 2, '#0c0a1c'); r(x - 4, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); r(x + 3, y - (up ? 2 : 0), 4, 2, '#0c0a1c'); } }
   } else {
     for (let i = 0, x = 214; x < w - 20; x += 330, i++) {
-      const len = 16 + Math.sin(t / 120 + i * 2) * 9; r(x, 0, 1, len, 'rgba(220,220,245,0.35)'); r(x - 2, len, 5, 4, '#0c0712'); r(x - 1, len + 1, 1, 1, '#ff6a8a'); r(x + 1, len + 1, 1, 1, '#ff6a8a');
+      const len = 16 + Math.sin(t / 120 + i * 2) * 9; if (hd) { hdSpider(K, x, len, i % 2); continue; } r(x, 0, 1, len, 'rgba(220,220,245,0.35)'); r(x - 2, len, 5, 4, '#0c0712'); r(x - 1, len + 1, 1, 1, '#ff6a8a'); r(x + 1, len + 1, 1, 1, '#ff6a8a');
       [-1, 1].forEach(s => { r(x + s * 3, len + (i % 2), 2, 1, '#0c0712'); r(x + s * 4, len + 2, 1, 2, '#0c0712'); });
     }
-    if (th === 'dungeon') [262, 420, 580].forEach((x, i) => { const p = ((t + i * 47) % 130) / 60; if (p < 1) r(x, 140 + p * p * 112, 1, 3, '#8fd8ff'); else if (p < 1.3) r(x - 3, 253, 7, 1, 'rgba(143,216,255,0.6)'); });
+    if (th === 'dungeon') [262, 420, 580].forEach((x, i) => { const p = ((t + i * 47) % 130) / 60; if (p < 1) { if (hd) hdDrip(K, x, 140 + p * p * 112); else r(x, 140 + p * p * 112, 1, 3, '#8fd8ff'); } else if (p < 1.3) { if (hd) hdSplash(K, x); else r(x - 3, 253, 7, 1, 'rgba(143,216,255,0.6)'); } });
   }
 }
 
@@ -260,7 +261,7 @@ const flicker = (K, r, x, y, f, glowR) => { glow(K, x + 1, y, glowR || 12, 'rgba
 export function drawDynamic(K, level, st) {
   const r = R(K), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny, hd = st.hd;
   if (hd) { hdLights(K, level, t); }
-  if (sun) sunnyMotion(K, level, t);
+  if (sun) sunnyMotion(K, level, t, hd);
   (sun || hd ? [] : level.decor).forEach(d => {
     switch (d.t) {
       case 'sconce': flame(K, r, d.x, d.y, f + (d.x >> 3)); break;
@@ -281,7 +282,7 @@ export function drawDynamic(K, level, st) {
   });
   // hotspot pulse: soft gold glow every 0.9 s (54 frames)
   const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
-  if (!sun) nightLife(K, r, level, t);
+  if (!sun) nightLife(K, r, level, t, hd);
   level.hotspots.forEach(h => {
     if (st.doneHs[h.id]) return;
     const [gx, gy, gr] = h.glow;

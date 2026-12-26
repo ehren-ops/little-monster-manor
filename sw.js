@@ -22,6 +22,7 @@ const FILES = [
   "./js/engine.js",
   "./js/game.js",
   "./js/hd-assets.js",
+  "./js/hd-critters.js",
   "./js/hd.js",
   "./js/hires.js",
   "./js/icons.js",
@@ -54,7 +55,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Painted HD art never changes either (each file name carries its own fingerprint).
-  if (/\/art\/hd\/.+\.(jpg|png)$/.test(new URL(req.url).pathname)) {
+  if (/\/art\/hd\/.+\.(jpg|png|webp)$/.test(new URL(req.url).pathname)) {
     e.respondWith(caches.open('lmm-art').then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
     return;
   }

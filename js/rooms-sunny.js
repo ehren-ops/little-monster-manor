@@ -1,6 +1,7 @@
 // Sunny Kingdom artwork. Painters use the same names and footprints as the Manor ones in rooms.js,
 // so every tap area, ladder and secret lines up with the shared room shapes in levels.js.
 import { R, H, arch, glow } from './render.js';
+import { hdBird, hdBee, hdSwing } from './hd-critters.js';
 
 const disc = (K, x, y, rad, c) => { K.fillStyle = c; K.beginPath(); K.arc(x, y, rad, 0, 7); K.fill(); };
 const flower = (r, x, y, c, mid) => { r(x + 1, y, 2, 1, c); r(x, y + 1, 4, 2, c); r(x + 1, y + 3, 2, 1, c); r(x + 1, y + 1, 2, 2, mid || '#ffe14a'); };
@@ -167,21 +168,23 @@ export function buildSunny(level) {
 }
 
 // A few friendly critters drifting through: butterflies, little birds and bees. Kept small and slow.
-export function critters(K, t, x0, x1, y0) {
+export function critters(K, t, x0, x1, y0, hd) {
   const r = R(K);
   for (let i = 0, x = x0; x < x1; x += 190, i++) {
     const kind = 1 + i % 2, cx = x + 70 + Math.sin(t / 130 + i * 2) * 46, cy = y0 + 22 + (i % 2) * 14 + Math.sin(t / 34 + i) * 6, f = Math.floor(t / 10 + i) % 2;
+    if (hd) { if (kind === 1) hdBird(K, cx, cy, f); else hdBee(K, cx, cy, f); continue; }
     if (kind === 1) { r(cx - 3, cy, 7, 4, '#4aa8f0'); r(cx + 3, cy - 2, 3, 3, '#4aa8f0'); r(cx + 6, cy - 1, 2, 1, '#ffb03a'); r(cx + 4, cy - 1, 1, 1, '#1a1028'); r(cx - 2, f ? cy - 3 : cy + 2, 3, 3, '#2a80c8'); }
     else { r(cx - 2, cy, 5, 4, '#ffd25a'); r(cx - 1, cy, 1, 4, '#3a2a2a'); r(cx + 1, cy, 1, 4, '#3a2a2a'); r(cx - 2, cy - (f ? 2 : 3), 2, 2, '#ffffff'); r(cx + 1, cy - (f ? 3 : 2), 2, 2, '#ffffff'); }
   }
 }
 
 // Gentle movement for the sunny rooms: flags that sway, sunbeam motes, drifting critters and the swings.
-export function sunnyMotion(K, level, t) {
+export function sunnyMotion(K, level, t, hd) {
   const r = R(K);
   level.links.forEach(lk => {
     if (lk.type !== 'ride') return;
     const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2, sw = Math.sin(t / 40 + mx) * 6;
+    if (hd) { hdSwing(K, mx, my, sw); return; }
     r(mx - 9 + sw, my + 8, 18, 4, '#c8884a'); r(mx - 8 + sw * 0.6, my - 6, 1, 14, '#3f9a4a'); r(mx + 7 + sw * 0.6, my - 6, 1, 14, '#3f9a4a'); flower(r, mx - 3 + sw, my + 11, '#ff7fb0');
   });
   level.decor.forEach(d => {
@@ -190,5 +193,5 @@ export function sunnyMotion(K, level, t) {
     if (d.t === 'fireplace') for (let i = 0; i < 3; i++) flower(r, d.x + 16 + i * 14, 92 + Math.round(Math.sin(t / 40 + i)), PETALS[i + 1]);
   });
   const h = level.h || H;
-  for (let y = 0; y + H <= h; y += H - 8) critters(K, t + y * 7, 0, level.w, y + (level.theme === 'sun-grotto' && y ? 20 : 0));
+  for (let y = 0; y + H <= h; y += H - 8) critters(K, t + y * 7, 0, level.w, y + (level.theme === 'sun-grotto' && y ? 20 : 0), hd);
 }

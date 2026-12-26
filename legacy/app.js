@@ -283,10 +283,16 @@
     const i = load2("art/hd/rooms/" + HD_ROOMS[roomKey(level)], onReady);
     return i.ok ? i : null;
   }
-  function preloadRooms(levels) {
-    if (hdOn) levels.forEach((l) => {
-      if (hasRoom(l)) load2("art/hd/rooms/" + HD_ROOMS[roomKey(l)]);
+  function preloadRooms(levels, drop2) {
+    if (!hdOn) return;
+    const keep = levels.filter(hasRoom).map((l) => "art/hd/rooms/" + HD_ROOMS[roomKey(l)]);
+    if (drop2) Object.keys(cache).forEach((src) => {
+      if (src.startsWith("art/hd/rooms/") && !keep.includes(src)) {
+        cache[src].src = "";
+        delete cache[src];
+      }
     });
+    keep.forEach((src) => load2(src));
   }
   function charArt(key) {
     if (!hdOn || !HD_CHARS[key]) return null;
@@ -1173,6 +1179,108 @@
     K2.restore();
   }
 
+  // ../js/hd-critters.js
+  var ell = (K2, x, y, rx, ry, c, a = 0) => {
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.ellipse(x, y, rx, ry, a, 0, 7);
+    K2.fill();
+  };
+  var line = (K2, x0, y0, x1, y1, c, w) => {
+    K2.strokeStyle = c;
+    K2.lineWidth = w;
+    K2.lineCap = "round";
+    K2.beginPath();
+    K2.moveTo(x0, y0);
+    K2.lineTo(x1, y1);
+    K2.stroke();
+  };
+  function hdButterfly(K2, x, y, c, flap) {
+    const s = flap ? 0.45 : 1;
+    K2.save();
+    K2.translate(x, y);
+    [-1, 1].forEach((d) => {
+      K2.save();
+      K2.scale(d * s, 1);
+      ell(K2, 2.2, -1.4, 2.4, 1.9, c, -0.5);
+      ell(K2, 1.8, 1.4, 1.6, 1.2, c, 0.5);
+      ell(K2, 2.4, -1.6, 0.8, 0.6, "rgba(255,255,255,0.55)");
+      K2.restore();
+    });
+    ell(K2, 0, 0, 0.55, 2.6, "#4a2350");
+    line(K2, 0, -2.4, -1, -3.8, "#4a2350", 0.35);
+    line(K2, 0, -2.4, 1, -3.8, "#4a2350", 0.35);
+    K2.restore();
+  }
+  function hdBird(K2, x, y, flap) {
+    ell(K2, x, y + 1.5, 3.8, 2.2, "#4aa8f0");
+    ell(K2, x + 3.4, y - 0.2, 1.9, 1.8, "#4aa8f0");
+    ell(K2, x + 0.2, y + 2.4, 2.4, 1, "#bfe2ff");
+    K2.fillStyle = "#ffb03a";
+    K2.beginPath();
+    K2.moveTo(x + 5, y - 0.6);
+    K2.lineTo(x + 6.8, y);
+    K2.lineTo(x + 5, y + 0.5);
+    K2.fill();
+    ell(K2, x + 3.9, y - 0.5, 0.45, 0.45, "#1a1028");
+    ell(K2, x - 3.6, y + 1.2, 1.6, 0.7, "#2a80c8", 0.3);
+    ell(K2, x - 0.6, flap ? y - 1.2 : y + 2.6, 2.4, 1.2, "#2a80c8", flap ? -0.6 : 0.4);
+  }
+  function hdBee(K2, x, y, flap) {
+    ell(K2, x - 1, y - (flap ? 2 : 2.6), 1.6, 1.1, "rgba(255,255,255,0.85)", -0.5);
+    ell(K2, x + 1.2, y - (flap ? 2.6 : 2), 1.6, 1.1, "rgba(255,255,255,0.85)", 0.5);
+    ell(K2, x + 0.5, y + 1.6, 2.8, 2, "#ffd25a");
+    K2.save();
+    K2.beginPath();
+    K2.ellipse(x + 0.5, y + 1.6, 2.8, 2, 0, 0, 7);
+    K2.clip();
+    K2.fillStyle = "#3a2a2a";
+    K2.fillRect(x - 0.8, y - 1, 0.9, 6);
+    K2.fillRect(x + 1.2, y - 1, 0.9, 6);
+    K2.restore();
+  }
+  function hdSwing(K2, mx, my, sw) {
+    line(K2, mx - 7 + sw * 0.6, my - 6, mx - 7 + sw, my + 9, "#3f9a4a", 0.8);
+    line(K2, mx + 7 + sw * 0.6, my - 6, mx + 7 + sw, my + 9, "#3f9a4a", 0.8);
+    K2.fillStyle = "#c8884a";
+    K2.beginPath();
+    K2.roundRect ? K2.roundRect(mx - 9 + sw, my + 8, 18, 4, 1.5) : K2.rect(mx - 9 + sw, my + 8, 18, 4);
+    K2.fill();
+    K2.fillStyle = "rgba(255,255,255,0.25)";
+    K2.fillRect(mx - 8 + sw, my + 8.5, 16, 0.8);
+    [0, 1.3, 2.6, 3.9, 5.2].forEach((a) => ell(K2, mx + sw + Math.cos(a) * 1.4, my + 11.5 + Math.sin(a) * 1.4, 1, 1, "#ff7fb0"));
+    ell(K2, mx + sw, my + 11.5, 0.8, 0.8, "#ffd25a");
+  }
+  function hdSpider(K2, x, len, odd) {
+    line(K2, x, 0, x, len, "rgba(220,220,245,0.4)", 0.4);
+    [-1, 1].forEach((s) => {
+      [0, 1, 2].forEach((j) => {
+        const y = len + 1 + j;
+        line(K2, x + s * 1.5, y, x + s * 4, y - 1.5 + j * 1.5 + (odd ? 0.5 : 0), "#0c0712", 0.5);
+      });
+    });
+    ell(K2, x, len + 2.2, 2.6, 2.2, "#0c0712");
+    ell(K2, x - 0.9, len + 2.6, 0.45, 0.45, "#ff6a8a");
+    ell(K2, x + 0.9, len + 2.6, 0.45, 0.45, "#ff6a8a");
+  }
+  function hdBat(K2, x, y, up2) {
+    ell(K2, x + 1.5, y + 1, 1.8, 1.3, "#0c0a1c");
+    K2.fillStyle = "#0c0a1c";
+    [-1, 1].forEach((s) => {
+      K2.beginPath();
+      K2.moveTo(x + 1.5, y + 0.6);
+      K2.quadraticCurveTo(x + 1.5 + s * 3, y + (up2 ? -2.5 : 0.5), x + 1.5 + s * 6, y + (up2 ? -1.5 : 1.5));
+      K2.quadraticCurveTo(x + 1.5 + s * 3.5, y + 1.2, x + 1.5, y + 1.8);
+      K2.fill();
+    });
+  }
+  function hdDrip(K2, x, y) {
+    ell(K2, x + 0.5, y + 1.5, 0.6, 1.3, "#8fd8ff");
+  }
+  function hdSplash(K2, x) {
+    ell(K2, x + 0.5, 253.5, 3.5, 0.6, "rgba(143,216,255,0.6)");
+  }
+
   // ../js/rooms-sunny.js
   var disc = (K2, x, y, rad, c) => {
     K2.fillStyle = c;
@@ -1986,10 +2094,15 @@
     level.decor.filter((d) => !first.includes(d.t)).forEach((d) => DRAW[d.t] && DRAW[d.t](r, K2, d));
     return cv2;
   }
-  function critters(K2, t, x0, x1, y0) {
+  function critters(K2, t, x0, x1, y0, hd) {
     const r = R(K2);
     for (let i = 0, x = x0; x < x1; x += 190, i++) {
       const kind = 1 + i % 2, cx = x + 70 + Math.sin(t / 130 + i * 2) * 46, cy = y0 + 22 + i % 2 * 14 + Math.sin(t / 34 + i) * 6, f = Math.floor(t / 10 + i) % 2;
+      if (hd) {
+        if (kind === 1) hdBird(K2, cx, cy, f);
+        else hdBee(K2, cx, cy, f);
+        continue;
+      }
       if (kind === 1) {
         r(cx - 3, cy, 7, 4, "#4aa8f0");
         r(cx + 3, cy - 2, 3, 3, "#4aa8f0");
@@ -2005,11 +2118,15 @@
       }
     }
   }
-  function sunnyMotion(K2, level, t) {
+  function sunnyMotion(K2, level, t, hd) {
     const r = R(K2);
     level.links.forEach((lk) => {
       if (lk.type !== "ride") return;
       const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2, sw = Math.sin(t / 40 + mx) * 6;
+      if (hd) {
+        hdSwing(K2, mx, my, sw);
+        return;
+      }
       r(mx - 9 + sw, my + 8, 18, 4, "#c8884a");
       r(mx - 8 + sw * 0.6, my - 6, 1, 14, "#3f9a4a");
       r(mx + 7 + sw * 0.6, my - 6, 1, 14, "#3f9a4a");
@@ -2027,7 +2144,7 @@
       if (d.t === "fireplace") for (let i = 0; i < 3; i++) flower(r, d.x + 16 + i * 14, 92 + Math.round(Math.sin(t / 40 + i)), PETALS[i + 1]);
     });
     const h = level.h || H;
-    for (let y = 0; y + H <= h; y += H - 8) critters(K2, t + y * 7, 0, level.w, y + (level.theme === "sun-grotto" && y ? 20 : 0));
+    for (let y = 0; y + H <= h; y += H - 8) critters(K2, t + y * 7, 0, level.w, y + (level.theme === "sun-grotto" && y ? 20 : 0), hd);
   }
 
   // ../js/levels.js
@@ -3130,7 +3247,7 @@
     lightRoom(K2, level);
     return cv2;
   }
-  function nightLife(K2, r, level, t) {
+  function nightLife(K2, r, level, t, hd) {
     const w = level.w, th = level.theme || "hall";
     if (th === "ramparts" || th === "roof") {
       for (let i = 0; i < 3; i++) {
@@ -3145,13 +3262,20 @@
       const p = t % 900 / 420;
       if (p < 1) {
         const x = p * (w + 40) - 20, y = 34 + Math.sin(p * 14) * 8, up2 = t >> 3 & 1;
-        r(x, y, 3, 2, "#0c0a1c");
-        r(x - 4, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
-        r(x + 3, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
+        if (hd) hdBat(K2, x, y, up2);
+        else {
+          r(x, y, 3, 2, "#0c0a1c");
+          r(x - 4, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
+          r(x + 3, y - (up2 ? 2 : 0), 4, 2, "#0c0a1c");
+        }
       }
     } else {
       for (let i = 0, x = 214; x < w - 20; x += 330, i++) {
         const len = 16 + Math.sin(t / 120 + i * 2) * 9;
+        if (hd) {
+          hdSpider(K2, x, len, i % 2);
+          continue;
+        }
         r(x, 0, 1, len, "rgba(220,220,245,0.35)");
         r(x - 2, len, 5, 4, "#0c0712");
         r(x - 1, len + 1, 1, 1, "#ff6a8a");
@@ -3163,8 +3287,13 @@
       }
       if (th === "dungeon") [262, 420, 580].forEach((x, i) => {
         const p = (t + i * 47) % 130 / 60;
-        if (p < 1) r(x, 140 + p * p * 112, 1, 3, "#8fd8ff");
-        else if (p < 1.3) r(x - 3, 253, 7, 1, "rgba(143,216,255,0.6)");
+        if (p < 1) {
+          if (hd) hdDrip(K2, x, 140 + p * p * 112);
+          else r(x, 140 + p * p * 112, 1, 3, "#8fd8ff");
+        } else if (p < 1.3) {
+          if (hd) hdSplash(K2, x);
+          else r(x - 3, 253, 7, 1, "rgba(143,216,255,0.6)");
+        }
       });
     }
   }
@@ -3260,7 +3389,7 @@
     if (hd) {
       hdLights(K2, level, t);
     }
-    if (sun) sunnyMotion(K2, level, t);
+    if (sun) sunnyMotion(K2, level, t, hd);
     (sun || hd ? [] : level.decor).forEach((d) => {
       switch (d.t) {
         case "sconce":
@@ -3360,7 +3489,7 @@
       }
     });
     const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2;
-    if (!sun) nightLife(K2, r, level, t);
+    if (!sun) nightLife(K2, r, level, t, hd);
     level.hotspots.forEach((h) => {
       if (st.doneHs[h.id]) return;
       const [gx, gy, gr] = h.glow;
@@ -5323,7 +5452,7 @@
       const tail2 = el("div", "eqtail");
       tail2.append(el("span", "sym", "="), ans);
       eq.append(A, el("span", "sym", "+"), B, tail2);
-      const line = el("div", "small", a + " + " + b + " = ?");
+      const line2 = el("div", "small", a + " + " + b + " = ?");
       const cnt = el("button", "count", "Count them");
       cnt.onclick = async () => {
         if (cur.locked) return;
@@ -5352,9 +5481,9 @@
         };
         ch.appendChild(bt);
       });
-      line.className = "eqline";
+      line2.className = "eqline";
       ch.className = "choices far";
-      stage().append(line, eq, cnt, ch);
+      stage().append(line2, eq, cnt, ch);
       setPrompt("How many altogether?", NW[a] + " and " + NW[b] + ". How many altogether?");
     } },
     minus: { w: "math", make(L, tok) {
@@ -5406,10 +5535,10 @@
         }
         frame.appendChild(r);
       });
-      const line = el("div", "small", a + " - " + b + " = ?");
-      line.className = "eqline";
+      const line2 = el("div", "small", a + " - " + b + " = ?");
+      line2.className = "eqline";
       holder.className = "choices far";
-      stage().append(line, frame, holder);
+      stage().append(line2, frame, holder);
       setPrompt("Pop " + b + " away. Tap them.", "Take away " + NW[b] + ". Tap them to pop them away.");
     } },
     order: { w: "math", make(L, tok) {
@@ -6696,19 +6825,19 @@
           if (cur.tok < myTok) return;
           await sleep4(50);
         }
-        let line = solo ? "You found a secret!" : "Well done!", art = '<div class="gem">' + STAR + "</div>", done = false;
+        let line2 = solo ? "You found a secret!" : "Well done!", art = '<div class="gem">' + STAR + "</div>", done = false;
         if (prize) {
           const parts2 = ITEMS[prize.key], got = Math.min(prize.got, parts2.length - 1);
           done = got === parts2.length - 1;
-          line = done ? "You made the " + prize.item + "!" : "You found the " + parts2[got].name + "!";
+          line2 = done ? "You made the " + prize.item + "!" : "You found the " + parts2[got].name + "!";
           art = '<div class="build' + (done ? " done" : "") + '">' + itemSVG(prize.key, got, document.body.classList.contains("sunny") ? "#d9a9c4" : "#8d7cb8") + "</div>";
           if (!done) art += '<div class="sub">' + (got + 1) + " of " + parts2.length + " for the " + prize.item + "</div>";
         }
-        stageEl.innerHTML = '<div class="reward">' + art + "<div>" + line + "</div></div>";
+        stageEl.innerHTML = '<div class="reward">' + art + "<div>" + line2 + "</div></div>";
         promptEl.textContent = "Hooray!";
         sfx.fanfare();
         burst3(innerWidth / 2, innerHeight * 0.45, done ? 80 : 40, 1.1);
-        say(line, { cancel: false });
+        say(line2, { cancel: false });
         await sleep4(900);
         sfx.chime();
         await sleep4(done ? 1900 : 1300);
@@ -7032,6 +7161,11 @@
     if (!G.ff.length) return;
     const r = R(K), t = G.t, all = Object.keys(G.ls.ff).length === 5;
     const fly1 = (x, y, i) => {
+      if (G.level.sunny && hdOn) {
+        glow(K, x, y, 8, "rgba(255,255,255,0.45)");
+        hdButterfly(K, x, y, WINGS[i], (t >> 3) + i & 1);
+        return;
+      }
       if (G.level.sunny) {
         const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y);
         glow(K, px, py, 8, "rgba(255,255,255,0.45)");
@@ -7190,7 +7324,7 @@
     const ls = levelState(id), k = wk();
     bg = buildRoom(level);
     const list2 = rooms2(), i = list2.indexOf(level);
-    preloadRooms(list2.slice(i, i + 2));
+    preloadRooms(list2.slice(i, i + 2), true);
     preloadChars(["h_" + (k.hero || (level.sunny ? "ro" : "vp"))].concat(level.monster ? ["m_" + level.monster.type] : []));
     G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? "gone" : "idle", x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === "left" ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
     ls.ff = ls.ff || {};
@@ -7888,7 +8022,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "ebd23162f7";
+  var VERSION = "c1777643a8";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);
@@ -8310,7 +8444,7 @@
       const wide = innerWidth / innerHeight > 1.65, bob = f % 2 * 2;
       drawMon(tK, "flora", wide ? 26 : 94, (wide ? 74 : 50) + bob, f, {});
       drawMon(tK, "chirp", wide ? 230 : 162, (wide ? 76 : 52) - bob, f, {});
-      critters(tK, f * 26, 0, 256, 34);
+      critters(tK, f * 26, 0, 256, 34, hdOn);
       return;
     }
     tK.fillStyle = "rgba(8,4,16,0.35)";
@@ -8515,9 +8649,9 @@
     endHops[key] = endT;
     if (heroes().includes(id)) sfx.hero(id);
     else sfx.mon(id);
-    const n = endHops[key + "n"] = (endHops[key + "n"] || 0) + 1, lines = END_LINES[id], line = lines[(n - 1) % lines.length];
+    const n = endHops[key + "n"] = (endHops[key + "n"] || 0) + 1, lines = END_LINES[id], line2 = lines[(n - 1) % lines.length];
     const bub = $4("endBubble");
-    bub.textContent = line;
+    bub.textContent = line2;
     const below = key === "d";
     bub.style.left = Math.max(rc.width * 0.22, Math.min(rc.width * 0.78, ox + (bx + bw / 2) * sc)) + "px";
     bub.style.top = oy + (below ? by + 50 : by) * sc + "px";
@@ -8527,7 +8661,7 @@
     bub.classList.add("show");
     clearTimeout(endTap.h);
     endTap.h = setTimeout(() => bub.classList.remove("show"), 2600);
-    say(line, { rate: 0.85 });
+    say(line2, { rate: 0.85 });
   };
   $4("endCv").addEventListener("click", endTap);
   var hopOf = (key) => {

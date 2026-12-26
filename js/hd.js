@@ -27,7 +27,14 @@ export function roomImg(level, onReady) {
   const i = load('art/hd/rooms/' + HD_ROOMS[roomKey(level)], onReady);
   return i.ok ? i : null;
 }
-export function preloadRooms(levels) { if (hdOn) levels.forEach(l => { if (hasRoom(l)) load('art/hd/rooms/' + HD_ROOMS[roomKey(l)]); }); }
+// Keeps only the rooms asked for (this room and the next) in memory. Each painted room is 7 to 20 MB once
+// decoded, so holding all 14 could run a phone or tablet out of memory partway through the game.
+export function preloadRooms(levels, drop) {
+  if (!hdOn) return;
+  const keep = levels.filter(hasRoom).map(l => 'art/hd/rooms/' + HD_ROOMS[roomKey(l)]);
+  if (drop) Object.keys(cache).forEach(src => { if (src.startsWith('art/hd/rooms/') && !keep.includes(src)) { cache[src].src = ''; delete cache[src]; } });
+  keep.forEach(src => load(src));
+}
 
 // Characters come as one row of frames. meta: { n, cw, ch, box: [x, y, w, h] } where box is where a cell
 // lands in world units, measured from the same origin the pixel sprite uses.

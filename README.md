@@ -21,6 +21,8 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 - All 12 heroes and 14 monsters have painted animated versions, including the title screen and hero picker portraits.
 - HD is the default. Settings, World card: switch to Classic look for the original pixel art.
 - Old iPads (the legacy build) keep the Classic look. HD art is cached for offline play.
+- The small moving extras (butterflies, birds, bees, swings, spiders, the bat, drips) are drawn smooth in HD to match the painted rooms.
+- Only the current and next painted room stay in memory, so long play sessions stay light on phones and tablets.
 
 ### Storybook look, first room (preview)
 - Settings, World card: choose Pixel or Storybook. Storybook repaints Moonlit Hall (Dark Manor, room 1) with painted art for the room, hero and bat. Pixel stays the default.
