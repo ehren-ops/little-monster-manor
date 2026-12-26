@@ -255,21 +255,885 @@
   var HD_ROOMS = { "d1": "d1.9e159f8d.jpg", "d2": "d2.eb1c7128.jpg", "d3": "d3.964aef77.jpg", "d4": "d4.534c1a28.jpg", "d5": "d5.1fd0724a.jpg", "d6": "d6.f970fc8d.jpg", "d7": "d7.9130ef77.jpg", "s1": "s1.8299ae0f.jpg", "s2": "s2.791455fd.jpg", "s3": "s3.9c7d4c7f.jpg", "s4": "s4.bf2d01e4.jpg", "s5": "s5.ff9c7223.jpg", "s6": "s6.fb808dcb.jpg", "s7": "s7.85c128bb.jpg" };
   var HD_CHARS = { "h_br": { "n": 4, "cw": 240, "ch": 390, "box": [-12, -9, 24, 39], "file": "h_br.1a2c3ec6.webp" }, "h_cl": { "n": 4, "cw": 280, "ch": 480, "box": [-14, -18, 28, 48], "file": "h_cl.201f6288.webp" }, "h_co": { "n": 4, "cw": 280, "ch": 390, "box": [-14, -8, 28, 39], "file": "h_co.dc1156ce.webp" }, "h_fr": { "n": 4, "cw": 280, "ch": 410, "box": [-14, -11, 28, 41], "file": "h_fr.9caec40a.webp" }, "h_gh": { "n": 4, "cw": 260, "ch": 330, "box": [-13, -3, 26, 33], "file": "h_gh.e86ccc64.webp" }, "h_lu": { "n": 4, "cw": 360, "ch": 420, "box": [-18, -12, 36, 42], "file": "h_lu.21b76ea3.webp" }, "h_ro": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_ro.f41251ef.webp" }, "h_so": { "n": 4, "cw": 260, "ch": 400, "box": [-13, -10, 26, 40], "file": "h_so.b811ef9c.webp" }, "h_sp": { "n": 4, "cw": 300, "ch": 430, "box": [-15, -13, 30, 43], "file": "h_sp.bc58b6fb.webp" }, "h_vp": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_vp.4cecc266.webp" }, "h_wa": { "n": 4, "cw": 360, "ch": 470, "box": [-18, -17, 36, 47], "file": "h_wa.9136b1dc.webp" }, "h_wi": { "n": 4, "cw": 320, "ch": 480, "box": [-16, -18, 32, 48], "file": "h_wi.1100e330.webp" }, "m_bat": { "n": 2, "cw": 400, "ch": 210, "box": [-20, -4, 40, 21], "file": "m_bat.2f301630.webp" }, "m_chirp": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -6, 40, 43], "file": "m_chirp.80d8073b.webp" }, "m_dracula": { "n": 3, "cw": 480, "ch": 580, "box": [-24, -5, 48, 58], "file": "m_dracula.b200b651.webp" }, "m_flora": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -8, 40, 43], "file": "m_flora.b48d7587.webp" }, "m_gargoyle": { "n": 2, "cw": 440, "ch": 430, "box": [-22, -4, 44, 43], "file": "m_gargoyle.29c3e790.webp" }, "m_knight": { "n": 2, "cw": 460, "ch": 480, "box": [-23, -5, 46, 48], "file": "m_knight.85686b8e.webp" }, "m_ladybug": { "n": 2, "cw": 440, "ch": 500, "box": [-22, -7, 44, 50], "file": "m_ladybug.029f2b27.webp" }, "m_owl": { "n": 2, "cw": 400, "ch": 410, "box": [-20, -4, 40, 41], "file": "m_owl.e10c58c0.webp" }, "m_skeleton": { "n": 2, "cw": 320, "ch": 470, "box": [-16, -4, 32, 47], "file": "m_skeleton.f6078289.webp" }, "m_sunbeam": { "n": 3, "cw": 400, "ch": 620, "box": [-20, -13, 40, 62], "file": "m_sunbeam.d13b7680.webp" }, "m_swan": { "n": 2, "cw": 480, "ch": 510, "box": [-24, -8, 48, 51], "file": "m_swan.a1bc9774.webp" }, "m_twinkle": { "n": 2, "cw": 460, "ch": 400, "box": [-23, -3, 46, 40], "file": "m_twinkle.30047d08.webp" }, "m_unicorn": { "n": 2, "cw": 460, "ch": 630, "box": [-23, -18, 46, 63], "file": "m_unicorn.41cd5ca3.webp" }, "m_worm": { "n": 2, "cw": 380, "ch": 400, "box": [-19, -3, 38, 40], "file": "m_worm.0414955c.webp" } };
 
+  // ../js/clips.js
+  var BASE = /\/legacy\//.test(location.pathname) ? "../audio/" : "audio/";
+  var list = { dark: {}, sunny: {}, sfx: {} };
+  var buffers = /* @__PURE__ */ new Map();
+  var clipsReady = fetch(BASE + "manifest.json").then((r) => r.ok ? r.json() : null).then((m) => {
+    if (m) list = Object.assign(list, m);
+  }).catch(() => {
+  });
+  var lineKey = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  var sentences = (text) => String(text).match(/[^.!?]+[.!?]*/g) || [];
+  function withoutName(text, name) {
+    if (!name) return text;
+    const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return String(text).replace(new RegExp(",? *\\b" + n + "\\b", "g"), "");
+  }
+  var TEMPLATE = /^(which one (starts|ends) with|let us spell|give me|i need|find the group with|please give me|take away|you gave me|yes|count by)\b|\b(plus|minus|and|takes? away|makes|leaves|at the end)\b/;
+  function stitch(have, key) {
+    const words2 = key.split(" ");
+    if (words2.length > 4 && !TEMPLATE.test(key)) return null;
+    const best = [];
+    const from = (i) => {
+      if (i === words2.length) return [];
+      if (best[i] !== void 0) return best[i];
+      best[i] = null;
+      for (let j = words2.length; j > i; j--) {
+        const piece = words2.slice(i, j).join(" ");
+        if (!have[piece]) continue;
+        const rest = from(j);
+        if (rest) {
+          best[i] = [have[piece]].concat(rest);
+          break;
+        }
+      }
+      return best[i];
+    };
+    return from(0);
+  }
+  function clipsFor(world2, text) {
+    const have = list[world2] || {}, keys = sentences(text).map(lineKey).filter(Boolean);
+    const files = keys.map((k) => have[k] ? [have[k]] : stitch(have, k));
+    if (!keys.length || !files.every(Boolean)) return null;
+    return [].concat(...files).map((f) => BASE + world2 + "/" + f);
+  }
+  var sfxFile = (world2, name) => {
+    const f = list.sfx[world2 + "/" + name] || list.sfx[name];
+    return f ? BASE + "sfx/" + f : null;
+  };
+  var allClips = (world2) => Object.values(list[world2] || {}).map((f) => BASE + world2 + "/" + f).concat(Object.values(list.sfx || {}).map((f) => BASE + "sfx/" + f));
+  var KEEP = 40;
+  function load2(ac2, url) {
+    if (buffers.has(url)) {
+      const p = buffers.get(url);
+      buffers.delete(url);
+      buffers.set(url, p);
+    } else {
+      for (const k of buffers.keys()) {
+        if (buffers.size < KEEP) break;
+        buffers.delete(k);
+      }
+      buffers.set(url, fetch(url).then((r) => {
+        if (!r.ok) throw new Error(url);
+        return r.arrayBuffer();
+      }).then((b) => new Promise((ok, no) => ac2.decodeAudioData(b, ok, no))).catch(() => {
+        buffers.delete(url);
+        return null;
+      }));
+    }
+    return buffers.get(url);
+  }
+  var loaded = /* @__PURE__ */ new Map();
+  var warm = (ac2, url) => load2(ac2, url).then((b) => {
+    if (b) loaded.set(url, b);
+    return b;
+  });
+
+  // ../js/audio.js
+  var prefs = { sound: true, music: true, voice: true, track: "waltz" };
+  var ac = null;
+  var mst = null;
+  var nb = null;
+  var voice = null;
+  var cheery = null;
+  function au() {
+    try {
+      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume();
+      return ac;
+    } catch (e) {
+      return null;
+    }
+  }
+  var silentEl = null;
+  function makeSilent() {
+    const n = 8e3, b = new Uint8Array(44 + n), dv = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF");
+    dv.setUint32(4, 36 + n, true);
+    w(8, "WAVEfmt ");
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true);
+    dv.setUint32(24, 8e3, true);
+    dv.setUint32(28, 8e3, true);
+    dv.setUint16(32, 1, true);
+    dv.setUint16(34, 8, true);
+    w(36, "data");
+    dv.setUint32(40, n, true);
+    b.fill(128, 44);
+    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
+  }
+  var gestured = false;
+  function unlock() {
+    au();
+    gestured = true;
+    try {
+      if (!silentEl) {
+        silentEl = new Audio(makeSilent());
+        silentEl.loop = true;
+        silentEl.setAttribute("playsinline", "");
+      }
+      if (silentEl.paused) silentEl.play().catch(() => {
+      });
+    } catch (e) {
+    }
+    if (prefs.music && !mus.timer && !document.hidden) startMusic();
+  }
+  ["pointerdown", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
+  function master() {
+    const a = au();
+    if (!mst) {
+      mst = a.createDynamicsCompressor();
+      mst.threshold.value = -24;
+      mst.knee.value = 20;
+      mst.ratio.value = 8;
+      const g = a.createGain();
+      g.gain.value = 0.6;
+      mst.connect(g);
+      g.connect(a.destination);
+    }
+    return mst;
+  }
+  function tone(f, t0, d, type, v) {
+    const a = au();
+    if (!a || !prefs.sound || a.state !== "running") return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "sine";
+    o.frequency.value = f;
+    const t = a.currentTime + t0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g);
+    g.connect(master());
+    o.start(t);
+    o.stop(t + d + 0.05);
+  }
+  function bell(f, t0, d, v) {
+    tone(f, t0, d, "sine", v);
+    tone(f * 2, t0, d * 0.6, "sine", v * 0.35);
+    tone(f * 3.01, t0, d * 0.3, "sine", v * 0.12);
+  }
+  function noise(t0, d, v, ftype, freq) {
+    const a = au();
+    if (!a || !prefs.sound || a.state !== "running") return;
+    if (!nb) {
+      nb = a.createBuffer(1, a.sampleRate, a.sampleRate);
+      const dd = nb.getChannelData(0);
+      for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
+    }
+    const s = a.createBufferSource();
+    s.buffer = nb;
+    const f = a.createBiquadFilter();
+    f.type = ftype;
+    f.frequency.value = freq;
+    const g = a.createGain();
+    const t = a.currentTime + t0;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    s.connect(f);
+    f.connect(g);
+    g.connect(master());
+    s.start(t);
+    s.stop(t + d + 0.05);
+  }
+  var rnd = (n) => Math.floor(Math.random() * n);
+  var sfx = {
+    chime() {
+      bell(784, 0, 0.5, 0.07);
+      bell(1047, 0.09, 0.6, 0.06);
+      bell(1319, 0.2, 0.8, 0.05);
+    },
+    hero(t) {
+      try {
+        if (HERO_SND[t]) HERO_SND[t]();
+      } catch (e) {
+      }
+    },
+    pop() {
+      tone(880, 0, 0.12, "sine", 0.14);
+      tone(1320, 0.05, 0.12, "sine", 0.1);
+    },
+    oops() {
+      tone(300, 0, 0.2, "sine", 0.12);
+      tone(240, 0.14, 0.25, "sine", 0.1);
+    },
+    ping(i) {
+      tone(500 + i * 50, 0, 0.25, "triangle", 0.16);
+    },
+    boom() {
+      bell(1100 + rnd(900), 0, 0.45, 0.07);
+      tone(2600 + rnd(1400), 0.05, 0.25, "sine", 0.035);
+    },
+    fanfare() {
+      [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => bell(f, i * 0.13, 0.6, 0.11));
+    },
+    piece() {
+      [659, 784, 988, 1319].forEach((f, i) => bell(f, i * 0.07, 0.5, 0.09));
+    },
+    sparkle() {
+      [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.05, 0.35, "sine", 0.05));
+    },
+    squeak() {
+      tone(1500, 0, 0.08, "sine", 0.07);
+      tone(1900, 0.1, 0.1, "sine", 0.06);
+      tone(1650, 0.22, 0.08, "sine", 0.05);
+    },
+    whoosh() {
+      noise(0, 0.7, 0.05, "bandpass", 900);
+      tone(520, 0, 0.5, "sine", 0.03);
+      tone(780, 0.1, 0.5, "sine", 0.025);
+    },
+    doorOpen() {
+      sfx.creak();
+      [523, 659, 784, 1047].forEach((f, i) => bell(f, 0.5 + i * 0.12, 0.9, 0.08));
+    },
+    soft() {
+      tone(660, 0, 0.1, "sine", 0.06);
+    },
+    step() {
+      noise(0, 0.06, 0.012, "lowpass", 500 + rnd(300));
+    },
+    creak() {
+      if (prefs.world === "sunny") {
+        bell(880, 0, 0.4, 0.04);
+        bell(1175, 0.1, 0.5, 0.035);
+        return;
+      }
+      const a = au();
+      if (!a || !prefs.sound || a.state !== "running") return;
+      const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
+      o.type = "sawtooth";
+      f.type = "lowpass";
+      f.frequency.value = 500;
+      const t = a.currentTime;
+      o.frequency.setValueAtTime(70, t);
+      o.frequency.linearRampToValueAtTime(115, t + 0.35);
+      o.frequency.linearRampToValueAtTime(85, t + 0.6);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.05, t + 0.08);
+      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.65);
+      o.connect(f);
+      f.connect(g);
+      g.connect(master());
+      o.start(t);
+      o.stop(t + 0.7);
+      noise(0, 0.5, 0.02, "bandpass", 900);
+    }
+  };
+  var mus = { gain: null, inp: null, timer: 0, next: 0, n: 0, duck: 1, T: null };
+  var hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function mnote(f, t, d, type, v, att) {
+    const a = au();
+    if (!a || !mus.inp) return;
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(v, t + (att || 0.01));
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g);
+    g.connect(mus.inp);
+    o.start(t);
+    o.stop(t + d + 0.05);
+  }
+  function mwind(t, d, v) {
+    const a = au();
+    if (!a || !mus.inp) return;
+    if (!nb) {
+      nb = a.createBuffer(1, a.sampleRate, a.sampleRate);
+      const dd = nb.getChannelData(0);
+      for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
+    }
+    const s = a.createBufferSource();
+    s.buffer = nb;
+    s.loop = true;
+    const f = a.createBiquadFilter();
+    f.type = "bandpass";
+    f.frequency.value = 420;
+    f.Q.value = 0.7;
+    const g = a.createGain();
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(v, t + d * 0.5);
+    g.gain.linearRampToValueAtTime(1e-4, t + d);
+    s.connect(f);
+    f.connect(g);
+    g.connect(mus.inp);
+    s.start(t);
+    s.stop(t + d + 0.1);
+  }
+  function glide(t0, d, pts, type, v, lp, vib) {
+    const a = au();
+    if (!a || !prefs.sound || a.state !== "running") return;
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+    o.type = type;
+    o.frequency.setValueAtTime(pts[0][1], t);
+    pts.slice(1).forEach((p) => o.frequency.linearRampToValueAtTime(p[1], t + p[0] * d));
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, d * 0.2));
+    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
+    o.connect(g);
+    let out = g;
+    if (lp) {
+      const f = a.createBiquadFilter();
+      f.type = "lowpass";
+      f.frequency.value = lp;
+      g.connect(f);
+      out = f;
+    }
+    if (vib) {
+      const l = a.createOscillator(), lg = a.createGain();
+      l.frequency.value = vib[0];
+      lg.gain.value = vib[1];
+      l.connect(lg);
+      lg.connect(o.frequency);
+      l.start(t);
+      l.stop(t + d + 0.05);
+    }
+    out.connect(master());
+    o.start(t);
+    o.stop(t + d + 0.05);
+  }
+  var HERO_SND = {
+    vp() {
+      glide(0, 0.09, [[0, 1700], [1, 2600]], "sine", 0.07);
+      glide(0.13, 0.09, [[0, 1800], [1, 2800]], "sine", 0.07);
+      bell(1568, 0.3, 0.5, 0.05);
+      bell(2093, 0.38, 0.5, 0.04);
+    },
+    // bat squeaks and a bright bell
+    wi() {
+      for (let i = 0; i < 5; i++) glide(i * 0.13, 0.11, [[0, 430 + i % 2 * 70], [1, 300 + i % 2 * 60]], "sawtooth", 0.05, 1500);
+      sfx.sparkle && setTimeout(() => sfx.sparkle(), 700);
+    },
+    // a cackle
+    gh() {
+      glide(0, 1.1, [[0, 330], [0.4, 540], [1, 300]], "sine", 0.12, null, [6, 12]);
+      glide(0, 1.1, [[0, 660], [0.4, 1080], [1, 600]], "sine", 0.03, null, [6, 20]);
+    },
+    // wooooo
+    co() {
+      [262, 330, 392].forEach((f, i) => tone(f, i * 0.17, 0.16, "triangle", 0.12));
+      tone(131, 0.55, 0.7, "sawtooth", 0.05);
+      tone(196, 0.55, 0.7, "sawtooth", 0.04);
+    },
+    // one, two, three, dramatic chord
+    fr() {
+      noise(0, 0.25, 0.08, "bandpass", 2500);
+      glide(0, 0.3, [[0, 1400], [1, 90]], "sawtooth", 0.06, 2e3);
+      glide(0.35, 0.5, [[0, 120], [0.5, 95], [1, 70]], "sawtooth", 0.1, 350, [7, 6]);
+    },
+    // zap and a grumble
+    wa() {
+      [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * 0.07, 0.35, "triangle", 0.08));
+      bell(1976, 0.4, 0.6, 0.04);
+      tone(110, 0.36, 0.3, "sine", 0.12);
+    },
+    // spell and a thump
+    ro() {
+      [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.1, 0.6, 0.06));
+    },
+    // crown chime
+    lu() {
+      [1760, 2349, 1976, 2637, 2217].forEach((f, i) => tone(f, i * 0.09, 0.5, "sine", 0.045));
+    },
+    // wind chime
+    cl() {
+      glide(0, 0.28, [[0, 220], [1, 700]], "sine", 0.13);
+      [0, 1, 2].forEach((i) => glide(0.34 + i * 0.11, 0.08, [[0, 900 - i * 60], [1, 1150 - i * 60]], "sine", 0.07));
+    },
+    // boing and giggle
+    so() {
+      [[523, 0, 0.12], [523, 0.14, 0.12], [659, 0.28, 0.12], [784, 0.42, 0.5]].forEach(([f, t, d]) => tone(f, t, d, "sawtooth", 0.06));
+    },
+    // trumpet
+    br() {
+      glide(0, 0.5, [[0, 160], [0.4, 240], [1, 150]], "sawtooth", 0.09, 600, [11, 14]);
+    },
+    // happy growl
+    sp() {
+      glide(0, 0.09, [[0, 500], [1, 1100]], "sine", 0.12);
+      glide(0.13, 0.09, [[0, 700], [1, 1400]], "sine", 0.1);
+      bell(1568, 0.28, 0.4, 0.05);
+    }
+    // leafy pop
+  };
+  var MON_SND = {
+    bat() {
+      sfx.squeak();
+      setTimeout(() => sfx.squeak(), 260);
+    },
+    worm() {
+      glide(0, 0.3, [[0, 200], [0.5, 520], [1, 240]], "sine", 0.13);
+      glide(0.32, 0.25, [[0, 260], [1, 480]], "sine", 0.1);
+    },
+    knight() {
+      noise(0, 0.12, 0.12, "bandpass", 3e3);
+      tone(180, 0, 0.15, "square", 0.05);
+      noise(0.18, 0.12, 0.1, "bandpass", 2500);
+      tone(140, 0.18, 0.15, "square", 0.05);
+    },
+    gargoyle() {
+      glide(0, 0.8, [[0, 120], [0.5, 85], [1, 60]], "sawtooth", 0.1, 420, [8, 5]);
+    },
+    owl() {
+      glide(0, 0.3, [[0, 430], [1, 370]], "sine", 0.14);
+      glide(0.42, 0.5, [[0, 430], [1, 330]], "sine", 0.14);
+    },
+    skeleton() {
+      for (let i = 0; i < 7; i++) {
+        noise(i * 0.06, 0.05, 0.08, "bandpass", 3500 + i % 3 * 600);
+        tone(900 + i % 3 * 200, i * 0.06, 0.04, "square", 0.02);
+      }
+    },
+    dracula() {
+      for (let i = 0; i < 3; i++) glide(i * 0.27, 0.22, [[0, 260 - i * 30], [1, 190 - i * 25]], "sawtooth", 0.07, 900, [9, 6]);
+    },
+    flora() {
+      [1319, 1568, 1319, 1760, 2093].forEach((f, i) => tone(f, i * 0.08, 0.2, "sine", 0.06));
+    },
+    // flutter
+    chirp() {
+      [0, 0.16, 0.42].forEach((t) => glide(t, 0.1, [[0, 1900], [1, 2700]], "sine", 0.08));
+    },
+    ladybug() {
+      [523, 659, 784].forEach((f, i) => tone(f, i * 0.12, 0.2, "triangle", 0.1));
+      tone(1047, 0.4, 0.35, "triangle", 0.09);
+    },
+    // a little salute
+    swan() {
+      glide(0, 0.35, [[0, 620], [0.4, 700], [1, 520]], "triangle", 0.11, 1800);
+      noise(0.4, 0.25, 0.07, "bandpass", 1500);
+    },
+    // honk and a splash
+    unicorn() {
+      glide(0, 0.7, [[0, 700], [0.2, 1050], [1, 520]], "triangle", 0.08, null, [16, 40]);
+      bell(1976, 0.55, 0.6, 0.04);
+    },
+    // a soft whinny
+    twinkle() {
+      [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * 0.09, 0.45, 0.045));
+    },
+    sunbeam() {
+      [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.14, 0.7, 0.07));
+    }
+  };
+  function playSfx(url) {
+    const a = au(), b = loaded.get(url);
+    if (!a || !b || !prefs.sound || a.state !== "running") return false;
+    const s = a.createBufferSource(), g = a.createGain();
+    g.gain.value = 0.7;
+    s.buffer = b;
+    s.connect(g);
+    g.connect(a.destination);
+    s.start();
+    return true;
+  }
+  var worldSfx = (name) => {
+    const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", name);
+    if (!u) return false;
+    if (playSfx(u)) return true;
+    const a = au();
+    if (a) warm(a, u);
+    return false;
+  };
+  ["chime", "pop", "oops", "boom", "fanfare", "piece", "sparkle", "squeak", "whoosh", "doorOpen", "creak"].forEach((n) => {
+    const synth = sfx[n];
+    sfx[n] = (...x) => {
+      if (!worldSfx(n)) synth(...x);
+    };
+  });
+  var heroSynth = sfx.hero;
+  sfx.hero = (t) => {
+    if (!worldSfx("hero-" + t)) heroSynth(t);
+  };
+  function warmSfx(names) {
+    clipsReady.then(() => {
+      const a = au();
+      if (!a) return;
+      names.forEach((n) => {
+        const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", n);
+        if (u) warm(a, u);
+      });
+    });
+  }
+  sfx.noise = (at, d, v, freq) => noise(at, d, v, "bandpass", freq);
+  sfx.slide = (pts, d, v, at) => glide(at || 0, d, pts, "triangle", v);
+  sfx.mon = (t) => {
+    if (worldSfx("mon-" + t)) return;
+    try {
+      if (MON_SND[t]) MON_SND[t]();
+    } catch (e) {
+    }
+  };
+  var TRACKS = {
+    lullaby: {
+      eighth: 0.44,
+      bars: 16,
+      vol: 0.26,
+      lp: 2200,
+      echo: [0.52, 0.34, 0.32],
+      // first half moody A minor, second half lifts to C major so it stays gentle and never tense
+      CH: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [52, 56, 59], [57, 60, 64], [55, 60, 64], [55, 59, 62], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [53, 57, 60], [52, 56, 59]],
+      MEL: [[76, 0, 0, 81, 0, 79], [76, 0, 72, 0, 0, 0], [77, 0, 0, 81, 0, 77], [76, 0, 72, 0, 79, 0], [77, 0, 74, 0, 0, 81], [79, 0, 76, 0, 72, 0], [80, 0, 0, 83, 0, 80], [81, 0, 0, 0, 0, 0], [79, 0, 0, 84, 0, 79], [79, 0, 74, 0, 83, 0], [81, 0, 77, 0, 0, 72], [76, 0, 0, 79, 0, 76], [74, 0, 77, 0, 81, 0], [76, 0, 0, 72, 0, 69], [77, 0, 0, 72, 0, 0], [80, 0, 0, 76, 0, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 16, s = n % 6, E2 = this.eighth;
+        if (s === 0) {
+          this.CH[bar].forEach((m2) => {
+            mnote(hz(m2), t, E2 * 6.4, "sine", 0.05, 0.9);
+            mnote(hz(m2) * 1.003, t, E2 * 6.4, "triangle", 0.018, 1.1);
+          });
+          mnote(hz(this.CH[bar][0] - 24), t, E2 * 6, "sine", 0.1, 0.4);
+          if (bar % 4 === 1) mwind(t, E2 * 8, 0.035);
+        }
+        if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.6, "sine", 0.05, 0.05);
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 1.8, "sine", 0.075, 6e-3);
+          mnote(hz(m) * 2, t, 0.45, "sine", 0.022, 4e-3);
+          mnote(hz(m) * 3.01, t, 0.15, "sine", 8e-3, 2e-3);
+        }
+        if (bar === 15 && s === 5) mnote(hz(93), t, 2.2, "sine", 0.03, 0.01);
+      }
+    },
+    waltz: {
+      eighth: 0.36,
+      bars: 8,
+      vol: 0.3,
+      lp: 9e3,
+      echo: null,
+      CH: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59], [57, 60, 64], [53, 57, 60], [52, 56, 59], [57, 60, 64]],
+      MEL: [[81, 0, 76, 0, 72, 76], [77, 0, 72, 0, 69, 72], [74, 0, 77, 0, 81, 77], [76, 0, 80, 0, 83, 80], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 77, 72], [80, 0, 76, 0, 71, 76], [69, 0, 72, 0, 76, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth;
+        if (s === 0) {
+          this.CH[bar].forEach((m2) => mnote(hz(m2), t, E2 * 6.2, "triangle", 0.05, 0.5));
+          mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.8, "sine", 0.11, 0.03);
+        }
+        if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.4, "sine", 0.07, 0.03);
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 1.3, "sine", 0.085, 6e-3);
+          mnote(hz(m) * 2, t, 0.35, "sine", 0.03, 4e-3);
+        }
+      }
+    },
+    calm: {
+      eighth: 0.5,
+      bars: 8,
+      vol: 0.27,
+      lp: 3200,
+      echo: [0.6, 0.35, 0.3],
+      CH: [[48, 55, 64], [52, 55, 59], [53, 57, 60], [48, 55, 64], [57, 60, 64], [50, 57, 62], [55, 59, 62], [48, 55, 64]],
+      MEL: [[79, 0, 76, 0, 72, 0], [76, 0, 79, 0, 71, 0], [77, 0, 72, 0, 69, 0], [76, 0, 72, 0, 67, 0], [81, 0, 76, 0, 72, 0], [77, 0, 74, 0, 69, 0], [74, 0, 79, 0, 83, 0], [79, 0, 0, 0, 0, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
+        if (s === 0) {
+          C3.forEach((m2) => mnote(hz(m2 + 12), t, E2 * 6.5, "sine", 0.04, 0.8));
+          mnote(hz(C3[0] - 12), t, E2 * 6, "sine", 0.08, 0.3);
+        }
+        if (s === 2 || s === 4) mnote(hz(C3[s === 2 ? 1 : 2] + 12), t, 1.4, "sine", 0.028, 0.01);
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 1.9, "sine", 0.07, 0.01);
+          mnote(hz(m) * 2, t, 0.5, "sine", 0.018, 5e-3);
+        }
+      }
+    },
+    sunshine: {
+      eighth: 0.31,
+      bars: 8,
+      vol: 0.27,
+      lp: 9e3,
+      echo: [0.3, 0.22, 0.2],
+      CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
+      MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
+      step(t, n) {
+        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
+        if (s === 0) mnote(hz(C3[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
+        if (s === 3) mnote(hz(C3[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
+        if (s === 2 || s === 4 || s === 5) C3.forEach((m2) => mnote(hz(m2), t, E2 * 1.5, "triangle", 0.022, 0.015));
+        const m = this.MEL[bar][s];
+        if (m) {
+          mnote(hz(m), t, 1.2, "sine", 0.085, 5e-3);
+          mnote(hz(m) * 2, t, 0.4, "sine", 0.03, 3e-3);
+          mnote(hz(m) * 3.01, t, 0.12, "sine", 0.01, 2e-3);
+        }
+        if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, "sine", 0.02, 2e-3);
+      }
+    }
+  };
+  function startMusic() {
+    const a = au();
+    if (!a || !prefs.music || mus.timer) return;
+    const T2 = TRACKS[prefs.track] || TRACKS.waltz;
+    mus.T = T2;
+    mus.gain = a.createGain();
+    mus.gain.gain.value = 1e-4;
+    mus.gain.gain.linearRampToValueAtTime(T2.vol * mus.duck, a.currentTime + 2);
+    mus.gain.connect(master());
+    mus.inp = a.createGain();
+    const lp = a.createBiquadFilter();
+    lp.type = "lowpass";
+    lp.frequency.value = T2.lp;
+    mus.inp.connect(lp);
+    lp.connect(mus.gain);
+    if (T2.echo) {
+      const dl = a.createDelay(1);
+      dl.delayTime.value = T2.echo[0];
+      const fb = a.createGain();
+      fb.gain.value = T2.echo[1];
+      const wet = a.createGain();
+      wet.gain.value = T2.echo[2];
+      lp.connect(dl);
+      dl.connect(fb);
+      fb.connect(dl);
+      dl.connect(wet);
+      wet.connect(mus.gain);
+    }
+    mus.next = a.currentTime + 0.1;
+    mus.n = 0;
+    mus.timer = setInterval(() => {
+      while (mus.next < a.currentTime + 0.6) {
+        T2.step(mus.next, mus.n++);
+        mus.next += T2.eighth;
+      }
+    }, 120);
+  }
+  function stopMusic() {
+    if (!mus.timer) return;
+    clearInterval(mus.timer);
+    mus.timer = 0;
+    const g = mus.gain, a = ac;
+    mus.gain = null;
+    mus.inp = null;
+    try {
+      g.gain.cancelScheduledValues(a.currentTime);
+      g.gain.setTargetAtTime(1e-4, a.currentTime, 0.2);
+      setTimeout(() => {
+        try {
+          g.disconnect();
+        } catch (e) {
+        }
+      }, 1200);
+    } catch (e) {
+    }
+  }
+  function setTrack(name) {
+    if (!TRACKS[name]) return;
+    prefs.track = name;
+    if (mus.timer) {
+      stopMusic();
+      startMusic();
+    }
+  }
+  function setMusic(on) {
+    prefs.music = on;
+    if (on && gestured) startMusic();
+    else stopMusic();
+  }
+  function duckMusic(on) {
+    mus.duck = on ? 0.35 : 1;
+    if (mus.gain && ac) mus.gain.gain.setTargetAtTime((mus.T ? mus.T.vol : 0.26) * mus.duck, ac.currentTime, 0.2);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopMusic();
+      try {
+        if (silentEl) silentEl.pause();
+        if (ac && ac.state === "running") ac.suspend();
+      } catch (e) {
+      }
+    } else if (gestured) {
+      try {
+        if (ac) ac.resume();
+        if (silentEl) silentEl.play().catch(() => {
+        });
+      } catch (e) {
+      }
+      if (prefs.music) startMusic();
+    }
+  });
+  var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function pickVoice() {
+    try {
+      const vs = speechSynthesis.getVoices();
+      voice = vs.find((v) => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) || vs.find((v) => /^en/i.test(v.lang)) || null;
+      const local = vs.filter((v) => /^en/i.test(v.lang) && v.localService !== false);
+      cheery = [/Kate|Serena|Stephanie/i, /Moira/i, /Karen/i, /Tessa|Fiona|Martha/i, /Samantha/i, /Jenny|Aria|Ava|Allison|Zira|Female/i].reduce((found, re) => found || local.find((v) => re.test(v.name)), null) || voice;
+    } catch (e) {
+    }
+  }
+  try {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  } catch (e) {
+  }
+  var speaking = [];
+  var tail = 0;
+  var turn = 0;
+  function stopClips() {
+    turn++;
+    tail = 0;
+    speaking.forEach((s) => {
+      try {
+        s.stop();
+      } catch (e) {
+      }
+    });
+    speaking = [];
+  }
+  function playClips(urls, o) {
+    const a = au();
+    if (!a) return Promise.resolve();
+    if (o.cancel !== false) {
+      stopClips();
+      try {
+        speechSynthesis.cancel();
+      } catch (e) {
+      }
+    }
+    const mine = turn;
+    return Promise.all(urls.map((u) => load2(a, u))).then((bufs) => new Promise((res) => {
+      if (mine !== turn) return res();
+      if (!bufs.every(Boolean)) return res(deviceSay(o.text, o));
+      let at = Math.max(a.currentTime + 0.02, tail);
+      bufs.forEach((b) => {
+        const s = a.createBufferSource();
+        s.buffer = b;
+        s.connect(a.destination);
+        s.start(at);
+        at += b.duration + 0.12;
+        speaking.push(s);
+      });
+      tail = at;
+      setTimeout(res, Math.min(o.max || 3e4, (at - a.currentTime) * 1e3));
+    }));
+  }
+  var kidName = () => "";
+  var setNameSource = (fn) => {
+    kidName = fn;
+  };
+  function say(text, o) {
+    o = o || {};
+    if (!prefs.voice) return sleep(o.quiet || 350);
+    const world2 = prefs.world === "sunny" ? "sunny" : "dark", urls = clipsFor(world2, withoutName(text, kidName()));
+    if (urls) return playClips(urls, Object.assign({ text }, o));
+    if (o.cancel !== false) stopClips();
+    return deviceSay(text, o);
+  }
+  function deviceSay(text, o) {
+    if (!("speechSynthesis" in window)) return sleep(o.quiet || 350);
+    return new Promise((res) => {
+      let done = false;
+      const fin = () => {
+        if (!done) {
+          done = true;
+          res();
+        }
+      };
+      try {
+        const cancel = o.cancel !== false;
+        if (cancel) speechSynthesis.cancel();
+        setTimeout(() => {
+          try {
+            speechSynthesis.resume();
+            const happy = prefs.world === "sunny", v = happy ? cheery : voice;
+            const u = new SpeechSynthesisUtterance(text);
+            if (v) u.voice = v;
+            u.lang = v && v.lang || "en-US";
+            u.rate = (o.rate || 0.85) * (happy ? 1.08 : 1);
+            u.pitch = happy ? 1.12 : 1;
+            u.volume = 1;
+            let started = false;
+            u.onstart = () => {
+              started = true;
+            };
+            u.onend = fin;
+            u.onerror = fin;
+            setTimeout(() => {
+              if (!started) fin();
+            }, 1100);
+            setTimeout(fin, o.max || 6500);
+            speechSynthesis.speak(u);
+          } catch (e) {
+            fin();
+          }
+        }, cancel ? 80 : 0);
+      } catch (e) {
+        fin();
+      }
+    });
+  }
+  function saveForOffline() {
+    if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
+    clipsReady.then(() => trickle(allClips(prefs.world === "sunny" ? "sunny" : "dark"), "lmm-offline-audio-" + (prefs.world === "sunny" ? "sunny" : "dark")));
+  }
+  function stopSay() {
+    stopClips();
+    try {
+      speechSynthesis.cancel();
+    } catch (e) {
+    }
+  }
+  function trickle(urls, key) {
+    const sig = urls.length + ":" + (urls[0] || "") + ":" + (urls[urls.length - 1] || "");
+    try {
+      if (localStorage.getItem(key) === sig) return;
+    } catch (e) {
+    }
+    const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 3e3 }) : (f) => setTimeout(f, 250);
+    let fails = 0;
+    const next = (i) => {
+      if (i >= urls.length) {
+        if (!fails) try {
+          localStorage.setItem(key, sig);
+        } catch (e) {
+        }
+        return;
+      }
+      if (document.hidden) {
+        setTimeout(next, 2e3, i);
+        return;
+      }
+      fetch(urls[i]).then((r) => {
+        if (!r.ok) fails++;
+        return r.arrayBuffer();
+      }).catch(() => {
+        fails++;
+      }).then(() => idle(() => next(i + 1)));
+    };
+    idle(() => next(0));
+  }
+
   // ../js/hd.js
   var canHD = !/\/legacy\//.test(location.pathname);
   var hdOn = canHD && data.gfx !== "classic";
   var HD_PPU = 5;
   var cache = {};
-  function load2(src, onReady) {
+  var BY_FILE = {};
+  Object.values(HD_CHARS).forEach((m) => {
+    BY_FILE["art/hd/chars/" + m.file] = m;
+  });
+  function load3(src, onReady) {
     let i = cache[src];
     if (!i) {
       i = cache[src] = new Image();
       i.decoding = "async";
       i.waiting = [];
-      i.onload = () => {
+      const done = () => {
+        if (cache[src] !== i) return;
+        const m = BY_FILE[src];
+        if (m) i.small = shrink(i, m);
         i.ok = true;
         i.waiting.forEach((f) => f());
         i.waiting = [];
+      };
+      i.onload = () => {
+        if (i.decode) i.decode().then(done, done);
+        else done();
       };
       i.src = src;
     }
@@ -280,7 +1144,7 @@
   var hasRoom = (level) => hdOn && !!HD_ROOMS[roomKey(level)];
   function roomImg(level, onReady) {
     if (!hasRoom(level)) return null;
-    const i = load2("art/hd/rooms/" + HD_ROOMS[roomKey(level)], onReady);
+    const i = load3("art/hd/rooms/" + HD_ROOMS[roomKey(level)], onReady);
     return i.ok ? i : null;
   }
   function preloadRooms(levels, drop2) {
@@ -292,30 +1156,52 @@
         delete cache[src];
       }
     });
-    keep.forEach((src) => load2(src));
+    keep.forEach((src) => load3(src));
   }
   function charArt(key) {
     if (!hdOn || !HD_CHARS[key]) return null;
-    const i = load2("art/hd/chars/" + HD_CHARS[key].file);
-    return i.ok ? { img: i, meta: HD_CHARS[key] } : null;
+    const i = load3("art/hd/chars/" + HD_CHARS[key].file), meta = HD_CHARS[key];
+    if (!i.ok) return null;
+    if (!i.small) i.small = shrink(i, meta);
+    return { img: i.small, meta: { ...meta, cw: i.small.cw, ch: i.small.ch } };
+  }
+  function shrink(img, meta) {
+    const k = HD_PPU / (meta.cw / meta.box[2]);
+    if (!(k < 0.99)) {
+      const c2 = img;
+      c2.cw = meta.cw;
+      c2.ch = meta.ch;
+      return c2;
+    }
+    const cw = Math.round(meta.cw * k), ch = Math.round(meta.ch * k), c = document.createElement("canvas");
+    c.width = cw * meta.n;
+    c.height = ch;
+    const X = c.getContext("2d");
+    X.imageSmoothingEnabled = true;
+    X.imageSmoothingQuality = "high";
+    for (let f = 0; f < meta.n; f++) X.drawImage(img, f * meta.cw, 0, meta.cw, meta.ch, f * cw, 0, cw, ch);
+    c.cw = cw;
+    c.ch = ch;
+    img.removeAttribute("src");
+    return c;
   }
   function onCharsReady(keys, fn) {
     if (hdOn) keys.forEach((k) => {
       if (HD_CHARS[k]) {
-        load2("art/hd/chars/" + HD_CHARS[k].file, fn);
+        load3("art/hd/chars/" + HD_CHARS[k].file, fn);
       }
     });
   }
   function preloadChars(keys) {
     if (hdOn) keys.forEach((k) => {
-      if (HD_CHARS[k]) load2("art/hd/chars/" + HD_CHARS[k].file);
+      if (HD_CHARS[k]) load3("art/hd/chars/" + HD_CHARS[k].file);
     });
   }
   function drawCharFrame(K2, art, f, ox, oy, flipAbout) {
     const { img, meta } = art, [bx, by, bw, bh] = meta.box, fr = Math.min(f, meta.n - 1);
     const was = K2.imageSmoothingEnabled;
     K2.imageSmoothingEnabled = true;
-    K2.imageSmoothingQuality = "high";
+    K2.imageSmoothingQuality = "low";
     if (flipAbout != null) {
       K2.save();
       K2.translate(flipAbout * 2, 0);
@@ -328,11 +1214,7 @@
   function saveHDForOffline() {
     if (!hdOn || !("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
     const urls = Object.values(HD_ROOMS).map((f) => "art/hd/rooms/" + f).concat(Object.values(HD_CHARS).map((m) => "art/hd/chars/" + m.file));
-    const next = (i) => {
-      if (i < urls.length) fetch(urls[i]).catch(() => {
-      }).then(() => setTimeout(next, 400, i + 1));
-    };
-    next(0);
+    trickle(urls, "lmm-offline-hd");
   }
 
   // ../js/hires.js
@@ -3861,814 +4743,6 @@
     E2A[nz(k)] = v;
   });
 
-  // ../js/clips.js
-  var BASE = /\/legacy\//.test(location.pathname) ? "../audio/" : "audio/";
-  var list = { dark: {}, sunny: {}, sfx: {} };
-  var buffers = /* @__PURE__ */ new Map();
-  var clipsReady = fetch(BASE + "manifest.json").then((r) => r.ok ? r.json() : null).then((m) => {
-    if (m) list = Object.assign(list, m);
-  }).catch(() => {
-  });
-  var lineKey = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  var sentences = (text) => String(text).match(/[^.!?]+[.!?]*/g) || [];
-  function withoutName(text, name) {
-    if (!name) return text;
-    const n = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return String(text).replace(new RegExp(",? *\\b" + n + "\\b", "g"), "");
-  }
-  var TEMPLATE = /^(which one (starts|ends) with|let us spell|give me|i need|find the group with|please give me|take away|you gave me|yes|count by)\b|\b(plus|minus|and|takes? away|makes|leaves|at the end)\b/;
-  function stitch(have, key) {
-    const words2 = key.split(" ");
-    if (words2.length > 4 && !TEMPLATE.test(key)) return null;
-    const best = [];
-    const from = (i) => {
-      if (i === words2.length) return [];
-      if (best[i] !== void 0) return best[i];
-      best[i] = null;
-      for (let j = words2.length; j > i; j--) {
-        const piece = words2.slice(i, j).join(" ");
-        if (!have[piece]) continue;
-        const rest = from(j);
-        if (rest) {
-          best[i] = [have[piece]].concat(rest);
-          break;
-        }
-      }
-      return best[i];
-    };
-    return from(0);
-  }
-  function clipsFor(world2, text) {
-    const have = list[world2] || {}, keys = sentences(text).map(lineKey).filter(Boolean);
-    const files = keys.map((k) => have[k] ? [have[k]] : stitch(have, k));
-    if (!keys.length || !files.every(Boolean)) return null;
-    return [].concat(...files).map((f) => BASE + world2 + "/" + f);
-  }
-  var sfxFile = (world2, name) => {
-    const f = list.sfx[world2 + "/" + name] || list.sfx[name];
-    return f ? BASE + "sfx/" + f : null;
-  };
-  var allClips = (world2) => Object.values(list[world2] || {}).map((f) => BASE + world2 + "/" + f).concat(Object.values(list.sfx || {}).map((f) => BASE + "sfx/" + f));
-  function load3(ac2, url) {
-    if (!buffers.has(url)) {
-      buffers.set(url, fetch(url).then((r) => {
-        if (!r.ok) throw new Error(url);
-        return r.arrayBuffer();
-      }).then((b) => new Promise((ok, no) => ac2.decodeAudioData(b, ok, no))).catch(() => {
-        buffers.delete(url);
-        return null;
-      }));
-    }
-    return buffers.get(url);
-  }
-  var loaded = /* @__PURE__ */ new Map();
-  var warm = (ac2, url) => load3(ac2, url).then((b) => {
-    if (b) loaded.set(url, b);
-    return b;
-  });
-
-  // ../js/audio.js
-  var prefs = { sound: true, music: true, voice: true, track: "waltz" };
-  var ac = null;
-  var mst = null;
-  var nb = null;
-  var voice = null;
-  var cheery = null;
-  function au() {
-    try {
-      if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === "suspended") ac.resume();
-      return ac;
-    } catch (e) {
-      return null;
-    }
-  }
-  var silentEl = null;
-  function makeSilent() {
-    const n = 8e3, b = new Uint8Array(44 + n), dv = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => dv.setUint8(o + i, c.charCodeAt(0)));
-    w(0, "RIFF");
-    dv.setUint32(4, 36 + n, true);
-    w(8, "WAVEfmt ");
-    dv.setUint32(16, 16, true);
-    dv.setUint16(20, 1, true);
-    dv.setUint16(22, 1, true);
-    dv.setUint32(24, 8e3, true);
-    dv.setUint32(28, 8e3, true);
-    dv.setUint16(32, 1, true);
-    dv.setUint16(34, 8, true);
-    w(36, "data");
-    dv.setUint32(40, n, true);
-    b.fill(128, 44);
-    return URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
-  }
-  var gestured = false;
-  function unlock() {
-    au();
-    gestured = true;
-    try {
-      if (!silentEl) {
-        silentEl = new Audio(makeSilent());
-        silentEl.loop = true;
-        silentEl.setAttribute("playsinline", "");
-      }
-      if (silentEl.paused) silentEl.play().catch(() => {
-      });
-    } catch (e) {
-    }
-    if (prefs.music && !mus.timer && !document.hidden) startMusic();
-  }
-  ["pointerdown", "touchend", "click", "keydown"].forEach((ev) => document.addEventListener(ev, unlock, { passive: true }));
-  function master() {
-    const a = au();
-    if (!mst) {
-      mst = a.createDynamicsCompressor();
-      mst.threshold.value = -24;
-      mst.knee.value = 20;
-      mst.ratio.value = 8;
-      const g = a.createGain();
-      g.gain.value = 0.6;
-      mst.connect(g);
-      g.connect(a.destination);
-    }
-    return mst;
-  }
-  function tone(f, t0, d, type, v) {
-    const a = au();
-    if (!a || !prefs.sound || a.state !== "running") return;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type || "sine";
-    o.frequency.value = f;
-    const t = a.currentTime + t0;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
-    o.connect(g);
-    g.connect(master());
-    o.start(t);
-    o.stop(t + d + 0.05);
-  }
-  function bell(f, t0, d, v) {
-    tone(f, t0, d, "sine", v);
-    tone(f * 2, t0, d * 0.6, "sine", v * 0.35);
-    tone(f * 3.01, t0, d * 0.3, "sine", v * 0.12);
-  }
-  function noise(t0, d, v, ftype, freq) {
-    const a = au();
-    if (!a || !prefs.sound || a.state !== "running") return;
-    if (!nb) {
-      nb = a.createBuffer(1, a.sampleRate, a.sampleRate);
-      const dd = nb.getChannelData(0);
-      for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
-    }
-    const s = a.createBufferSource();
-    s.buffer = nb;
-    const f = a.createBiquadFilter();
-    f.type = ftype;
-    f.frequency.value = freq;
-    const g = a.createGain();
-    const t = a.currentTime + t0;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
-    s.connect(f);
-    f.connect(g);
-    g.connect(master());
-    s.start(t);
-    s.stop(t + d + 0.05);
-  }
-  var rnd = (n) => Math.floor(Math.random() * n);
-  var sfx = {
-    chime() {
-      bell(784, 0, 0.5, 0.07);
-      bell(1047, 0.09, 0.6, 0.06);
-      bell(1319, 0.2, 0.8, 0.05);
-    },
-    hero(t) {
-      try {
-        if (HERO_SND[t]) HERO_SND[t]();
-      } catch (e) {
-      }
-    },
-    pop() {
-      tone(880, 0, 0.12, "sine", 0.14);
-      tone(1320, 0.05, 0.12, "sine", 0.1);
-    },
-    oops() {
-      tone(300, 0, 0.2, "sine", 0.12);
-      tone(240, 0.14, 0.25, "sine", 0.1);
-    },
-    ping(i) {
-      tone(500 + i * 50, 0, 0.25, "triangle", 0.16);
-    },
-    boom() {
-      bell(1100 + rnd(900), 0, 0.45, 0.07);
-      tone(2600 + rnd(1400), 0.05, 0.25, "sine", 0.035);
-    },
-    fanfare() {
-      [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => bell(f, i * 0.13, 0.6, 0.11));
-    },
-    piece() {
-      [659, 784, 988, 1319].forEach((f, i) => bell(f, i * 0.07, 0.5, 0.09));
-    },
-    sparkle() {
-      [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, i * 0.05, 0.35, "sine", 0.05));
-    },
-    squeak() {
-      tone(1500, 0, 0.08, "sine", 0.07);
-      tone(1900, 0.1, 0.1, "sine", 0.06);
-      tone(1650, 0.22, 0.08, "sine", 0.05);
-    },
-    whoosh() {
-      noise(0, 0.7, 0.05, "bandpass", 900);
-      tone(520, 0, 0.5, "sine", 0.03);
-      tone(780, 0.1, 0.5, "sine", 0.025);
-    },
-    doorOpen() {
-      sfx.creak();
-      [523, 659, 784, 1047].forEach((f, i) => bell(f, 0.5 + i * 0.12, 0.9, 0.08));
-    },
-    soft() {
-      tone(660, 0, 0.1, "sine", 0.06);
-    },
-    step() {
-      noise(0, 0.06, 0.012, "lowpass", 500 + rnd(300));
-    },
-    creak() {
-      if (prefs.world === "sunny") {
-        bell(880, 0, 0.4, 0.04);
-        bell(1175, 0.1, 0.5, 0.035);
-        return;
-      }
-      const a = au();
-      if (!a || !prefs.sound || a.state !== "running") return;
-      const o = a.createOscillator(), g = a.createGain(), f = a.createBiquadFilter();
-      o.type = "sawtooth";
-      f.type = "lowpass";
-      f.frequency.value = 500;
-      const t = a.currentTime;
-      o.frequency.setValueAtTime(70, t);
-      o.frequency.linearRampToValueAtTime(115, t + 0.35);
-      o.frequency.linearRampToValueAtTime(85, t + 0.6);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.05, t + 0.08);
-      g.gain.exponentialRampToValueAtTime(1e-4, t + 0.65);
-      o.connect(f);
-      f.connect(g);
-      g.connect(master());
-      o.start(t);
-      o.stop(t + 0.7);
-      noise(0, 0.5, 0.02, "bandpass", 900);
-    }
-  };
-  var mus = { gain: null, inp: null, timer: 0, next: 0, n: 0, duck: 1, T: null };
-  var hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
-  function mnote(f, t, d, type, v, att) {
-    const a = au();
-    if (!a || !mus.inp) return;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type;
-    o.frequency.value = f;
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.linearRampToValueAtTime(v, t + (att || 0.01));
-    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
-    o.connect(g);
-    g.connect(mus.inp);
-    o.start(t);
-    o.stop(t + d + 0.05);
-  }
-  function mwind(t, d, v) {
-    const a = au();
-    if (!a || !mus.inp) return;
-    if (!nb) {
-      nb = a.createBuffer(1, a.sampleRate, a.sampleRate);
-      const dd = nb.getChannelData(0);
-      for (let i = 0; i < dd.length; i++) dd[i] = Math.random() * 2 - 1;
-    }
-    const s = a.createBufferSource();
-    s.buffer = nb;
-    s.loop = true;
-    const f = a.createBiquadFilter();
-    f.type = "bandpass";
-    f.frequency.value = 420;
-    f.Q.value = 0.7;
-    const g = a.createGain();
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.linearRampToValueAtTime(v, t + d * 0.5);
-    g.gain.linearRampToValueAtTime(1e-4, t + d);
-    s.connect(f);
-    f.connect(g);
-    g.connect(mus.inp);
-    s.start(t);
-    s.stop(t + d + 0.1);
-  }
-  function glide(t0, d, pts, type, v, lp, vib) {
-    const a = au();
-    if (!a || !prefs.sound || a.state !== "running") return;
-    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
-    o.type = type;
-    o.frequency.setValueAtTime(pts[0][1], t);
-    pts.slice(1).forEach((p) => o.frequency.linearRampToValueAtTime(p[1], t + p[0] * d));
-    g.gain.setValueAtTime(1e-4, t);
-    g.gain.linearRampToValueAtTime(v, t + Math.min(0.04, d * 0.2));
-    g.gain.exponentialRampToValueAtTime(1e-4, t + d);
-    o.connect(g);
-    let out = g;
-    if (lp) {
-      const f = a.createBiquadFilter();
-      f.type = "lowpass";
-      f.frequency.value = lp;
-      g.connect(f);
-      out = f;
-    }
-    if (vib) {
-      const l = a.createOscillator(), lg = a.createGain();
-      l.frequency.value = vib[0];
-      lg.gain.value = vib[1];
-      l.connect(lg);
-      lg.connect(o.frequency);
-      l.start(t);
-      l.stop(t + d + 0.05);
-    }
-    out.connect(master());
-    o.start(t);
-    o.stop(t + d + 0.05);
-  }
-  var HERO_SND = {
-    vp() {
-      glide(0, 0.09, [[0, 1700], [1, 2600]], "sine", 0.07);
-      glide(0.13, 0.09, [[0, 1800], [1, 2800]], "sine", 0.07);
-      bell(1568, 0.3, 0.5, 0.05);
-      bell(2093, 0.38, 0.5, 0.04);
-    },
-    // bat squeaks and a bright bell
-    wi() {
-      for (let i = 0; i < 5; i++) glide(i * 0.13, 0.11, [[0, 430 + i % 2 * 70], [1, 300 + i % 2 * 60]], "sawtooth", 0.05, 1500);
-      sfx.sparkle && setTimeout(() => sfx.sparkle(), 700);
-    },
-    // a cackle
-    gh() {
-      glide(0, 1.1, [[0, 330], [0.4, 540], [1, 300]], "sine", 0.12, null, [6, 12]);
-      glide(0, 1.1, [[0, 660], [0.4, 1080], [1, 600]], "sine", 0.03, null, [6, 20]);
-    },
-    // wooooo
-    co() {
-      [262, 330, 392].forEach((f, i) => tone(f, i * 0.17, 0.16, "triangle", 0.12));
-      tone(131, 0.55, 0.7, "sawtooth", 0.05);
-      tone(196, 0.55, 0.7, "sawtooth", 0.04);
-    },
-    // one, two, three, dramatic chord
-    fr() {
-      noise(0, 0.25, 0.08, "bandpass", 2500);
-      glide(0, 0.3, [[0, 1400], [1, 90]], "sawtooth", 0.06, 2e3);
-      glide(0.35, 0.5, [[0, 120], [0.5, 95], [1, 70]], "sawtooth", 0.1, 350, [7, 6]);
-    },
-    // zap and a grumble
-    wa() {
-      [392, 494, 587, 740, 988].forEach((f, i) => tone(f, i * 0.07, 0.35, "triangle", 0.08));
-      bell(1976, 0.4, 0.6, 0.04);
-      tone(110, 0.36, 0.3, "sine", 0.12);
-    },
-    // spell and a thump
-    ro() {
-      [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * 0.1, 0.6, 0.06));
-    },
-    // crown chime
-    lu() {
-      [1760, 2349, 1976, 2637, 2217].forEach((f, i) => tone(f, i * 0.09, 0.5, "sine", 0.045));
-    },
-    // wind chime
-    cl() {
-      glide(0, 0.28, [[0, 220], [1, 700]], "sine", 0.13);
-      [0, 1, 2].forEach((i) => glide(0.34 + i * 0.11, 0.08, [[0, 900 - i * 60], [1, 1150 - i * 60]], "sine", 0.07));
-    },
-    // boing and giggle
-    so() {
-      [[523, 0, 0.12], [523, 0.14, 0.12], [659, 0.28, 0.12], [784, 0.42, 0.5]].forEach(([f, t, d]) => tone(f, t, d, "sawtooth", 0.06));
-    },
-    // trumpet
-    br() {
-      glide(0, 0.5, [[0, 160], [0.4, 240], [1, 150]], "sawtooth", 0.09, 600, [11, 14]);
-    },
-    // happy growl
-    sp() {
-      glide(0, 0.09, [[0, 500], [1, 1100]], "sine", 0.12);
-      glide(0.13, 0.09, [[0, 700], [1, 1400]], "sine", 0.1);
-      bell(1568, 0.28, 0.4, 0.05);
-    }
-    // leafy pop
-  };
-  var MON_SND = {
-    bat() {
-      sfx.squeak();
-      setTimeout(() => sfx.squeak(), 260);
-    },
-    worm() {
-      glide(0, 0.3, [[0, 200], [0.5, 520], [1, 240]], "sine", 0.13);
-      glide(0.32, 0.25, [[0, 260], [1, 480]], "sine", 0.1);
-    },
-    knight() {
-      noise(0, 0.12, 0.12, "bandpass", 3e3);
-      tone(180, 0, 0.15, "square", 0.05);
-      noise(0.18, 0.12, 0.1, "bandpass", 2500);
-      tone(140, 0.18, 0.15, "square", 0.05);
-    },
-    gargoyle() {
-      glide(0, 0.8, [[0, 120], [0.5, 85], [1, 60]], "sawtooth", 0.1, 420, [8, 5]);
-    },
-    owl() {
-      glide(0, 0.3, [[0, 430], [1, 370]], "sine", 0.14);
-      glide(0.42, 0.5, [[0, 430], [1, 330]], "sine", 0.14);
-    },
-    skeleton() {
-      for (let i = 0; i < 7; i++) {
-        noise(i * 0.06, 0.05, 0.08, "bandpass", 3500 + i % 3 * 600);
-        tone(900 + i % 3 * 200, i * 0.06, 0.04, "square", 0.02);
-      }
-    },
-    dracula() {
-      for (let i = 0; i < 3; i++) glide(i * 0.27, 0.22, [[0, 260 - i * 30], [1, 190 - i * 25]], "sawtooth", 0.07, 900, [9, 6]);
-    },
-    flora() {
-      [1319, 1568, 1319, 1760, 2093].forEach((f, i) => tone(f, i * 0.08, 0.2, "sine", 0.06));
-    },
-    // flutter
-    chirp() {
-      [0, 0.16, 0.42].forEach((t) => glide(t, 0.1, [[0, 1900], [1, 2700]], "sine", 0.08));
-    },
-    ladybug() {
-      [523, 659, 784].forEach((f, i) => tone(f, i * 0.12, 0.2, "triangle", 0.1));
-      tone(1047, 0.4, 0.35, "triangle", 0.09);
-    },
-    // a little salute
-    swan() {
-      glide(0, 0.35, [[0, 620], [0.4, 700], [1, 520]], "triangle", 0.11, 1800);
-      noise(0.4, 0.25, 0.07, "bandpass", 1500);
-    },
-    // honk and a splash
-    unicorn() {
-      glide(0, 0.7, [[0, 700], [0.2, 1050], [1, 520]], "triangle", 0.08, null, [16, 40]);
-      bell(1976, 0.55, 0.6, 0.04);
-    },
-    // a soft whinny
-    twinkle() {
-      [1568, 2093, 2637, 3136].forEach((f, i) => bell(f, i * 0.09, 0.45, 0.045));
-    },
-    sunbeam() {
-      [784, 988, 1175, 1568].forEach((f, i) => bell(f, i * 0.14, 0.7, 0.07));
-    }
-  };
-  function playSfx(url) {
-    const a = au(), b = loaded.get(url);
-    if (!a || !b || !prefs.sound || a.state !== "running") return false;
-    const s = a.createBufferSource(), g = a.createGain();
-    g.gain.value = 0.7;
-    s.buffer = b;
-    s.connect(g);
-    g.connect(a.destination);
-    s.start();
-    return true;
-  }
-  var worldSfx = (name) => {
-    const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", name);
-    if (!u) return false;
-    if (playSfx(u)) return true;
-    const a = au();
-    if (a) warm(a, u);
-    return false;
-  };
-  ["chime", "pop", "oops", "boom", "fanfare", "piece", "sparkle", "squeak", "whoosh", "doorOpen", "creak"].forEach((n) => {
-    const synth = sfx[n];
-    sfx[n] = (...x) => {
-      if (!worldSfx(n)) synth(...x);
-    };
-  });
-  var heroSynth = sfx.hero;
-  sfx.hero = (t) => {
-    if (!worldSfx("hero-" + t)) heroSynth(t);
-  };
-  function warmSfx(names) {
-    clipsReady.then(() => {
-      const a = au();
-      if (!a) return;
-      names.forEach((n) => {
-        const u = sfxFile(prefs.world === "sunny" ? "sunny" : "dark", n);
-        if (u) warm(a, u);
-      });
-    });
-  }
-  sfx.noise = (at, d, v, freq) => noise(at, d, v, "bandpass", freq);
-  sfx.slide = (pts, d, v, at) => glide(at || 0, d, pts, "triangle", v);
-  sfx.mon = (t) => {
-    if (worldSfx("mon-" + t)) return;
-    try {
-      if (MON_SND[t]) MON_SND[t]();
-    } catch (e) {
-    }
-  };
-  var TRACKS = {
-    lullaby: {
-      eighth: 0.44,
-      bars: 16,
-      vol: 0.26,
-      lp: 2200,
-      echo: [0.52, 0.34, 0.32],
-      // first half moody A minor, second half lifts to C major so it stays gentle and never tense
-      CH: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [52, 56, 59], [57, 60, 64], [55, 60, 64], [55, 59, 62], [53, 57, 60], [55, 60, 64], [50, 53, 57], [57, 60, 64], [53, 57, 60], [52, 56, 59]],
-      MEL: [[76, 0, 0, 81, 0, 79], [76, 0, 72, 0, 0, 0], [77, 0, 0, 81, 0, 77], [76, 0, 72, 0, 79, 0], [77, 0, 74, 0, 0, 81], [79, 0, 76, 0, 72, 0], [80, 0, 0, 83, 0, 80], [81, 0, 0, 0, 0, 0], [79, 0, 0, 84, 0, 79], [79, 0, 74, 0, 83, 0], [81, 0, 77, 0, 0, 72], [76, 0, 0, 79, 0, 76], [74, 0, 77, 0, 81, 0], [76, 0, 0, 72, 0, 69], [77, 0, 0, 72, 0, 0], [80, 0, 0, 76, 0, 0]],
-      step(t, n) {
-        const bar = Math.floor(n / 6) % 16, s = n % 6, E2 = this.eighth;
-        if (s === 0) {
-          this.CH[bar].forEach((m2) => {
-            mnote(hz(m2), t, E2 * 6.4, "sine", 0.05, 0.9);
-            mnote(hz(m2) * 1.003, t, E2 * 6.4, "triangle", 0.018, 1.1);
-          });
-          mnote(hz(this.CH[bar][0] - 24), t, E2 * 6, "sine", 0.1, 0.4);
-          if (bar % 4 === 1) mwind(t, E2 * 8, 0.035);
-        }
-        if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.6, "sine", 0.05, 0.05);
-        const m = this.MEL[bar][s];
-        if (m) {
-          mnote(hz(m), t, 1.8, "sine", 0.075, 6e-3);
-          mnote(hz(m) * 2, t, 0.45, "sine", 0.022, 4e-3);
-          mnote(hz(m) * 3.01, t, 0.15, "sine", 8e-3, 2e-3);
-        }
-        if (bar === 15 && s === 5) mnote(hz(93), t, 2.2, "sine", 0.03, 0.01);
-      }
-    },
-    waltz: {
-      eighth: 0.36,
-      bars: 8,
-      vol: 0.3,
-      lp: 9e3,
-      echo: null,
-      CH: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59], [57, 60, 64], [53, 57, 60], [52, 56, 59], [57, 60, 64]],
-      MEL: [[81, 0, 76, 0, 72, 76], [77, 0, 72, 0, 69, 72], [74, 0, 77, 0, 81, 77], [76, 0, 80, 0, 83, 80], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 77, 72], [80, 0, 76, 0, 71, 76], [69, 0, 72, 0, 76, 0]],
-      step(t, n) {
-        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth;
-        if (s === 0) {
-          this.CH[bar].forEach((m2) => mnote(hz(m2), t, E2 * 6.2, "triangle", 0.05, 0.5));
-          mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.8, "sine", 0.11, 0.03);
-        }
-        if (s === 3) mnote(hz(this.CH[bar][0] - 12), t, E2 * 2.4, "sine", 0.07, 0.03);
-        const m = this.MEL[bar][s];
-        if (m) {
-          mnote(hz(m), t, 1.3, "sine", 0.085, 6e-3);
-          mnote(hz(m) * 2, t, 0.35, "sine", 0.03, 4e-3);
-        }
-      }
-    },
-    calm: {
-      eighth: 0.5,
-      bars: 8,
-      vol: 0.27,
-      lp: 3200,
-      echo: [0.6, 0.35, 0.3],
-      CH: [[48, 55, 64], [52, 55, 59], [53, 57, 60], [48, 55, 64], [57, 60, 64], [50, 57, 62], [55, 59, 62], [48, 55, 64]],
-      MEL: [[79, 0, 76, 0, 72, 0], [76, 0, 79, 0, 71, 0], [77, 0, 72, 0, 69, 0], [76, 0, 72, 0, 67, 0], [81, 0, 76, 0, 72, 0], [77, 0, 74, 0, 69, 0], [74, 0, 79, 0, 83, 0], [79, 0, 0, 0, 0, 0]],
-      step(t, n) {
-        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
-        if (s === 0) {
-          C3.forEach((m2) => mnote(hz(m2 + 12), t, E2 * 6.5, "sine", 0.04, 0.8));
-          mnote(hz(C3[0] - 12), t, E2 * 6, "sine", 0.08, 0.3);
-        }
-        if (s === 2 || s === 4) mnote(hz(C3[s === 2 ? 1 : 2] + 12), t, 1.4, "sine", 0.028, 0.01);
-        const m = this.MEL[bar][s];
-        if (m) {
-          mnote(hz(m), t, 1.9, "sine", 0.07, 0.01);
-          mnote(hz(m) * 2, t, 0.5, "sine", 0.018, 5e-3);
-        }
-      }
-    },
-    sunshine: {
-      eighth: 0.31,
-      bars: 8,
-      vol: 0.27,
-      lp: 9e3,
-      echo: [0.3, 0.22, 0.2],
-      CH: [[60, 64, 67], [59, 62, 67], [57, 60, 64], [57, 60, 65], [60, 64, 67], [59, 62, 67], [57, 60, 65], [60, 64, 67]],
-      MEL: [[84, 0, 79, 0, 76, 79], [83, 0, 79, 0, 74, 79], [81, 0, 84, 0, 81, 76], [77, 0, 81, 0, 84, 81], [84, 0, 88, 0, 84, 79], [86, 0, 83, 0, 79, 83], [84, 0, 81, 0, 77, 81], [79, 0, 84, 0, 0, 0]],
-      step(t, n) {
-        const bar = Math.floor(n / 6) % 8, s = n % 6, E2 = this.eighth, C3 = this.CH[bar];
-        if (s === 0) mnote(hz(C3[0] - 24), t, E2 * 2.6, "sine", 0.12, 0.01);
-        if (s === 3) mnote(hz(C3[2] - 24), t, E2 * 2.2, "sine", 0.08, 0.01);
-        if (s === 2 || s === 4 || s === 5) C3.forEach((m2) => mnote(hz(m2), t, E2 * 1.5, "triangle", 0.022, 0.015));
-        const m = this.MEL[bar][s];
-        if (m) {
-          mnote(hz(m), t, 1.2, "sine", 0.085, 5e-3);
-          mnote(hz(m) * 2, t, 0.4, "sine", 0.03, 3e-3);
-          mnote(hz(m) * 3.01, t, 0.12, "sine", 0.01, 2e-3);
-        }
-        if (bar % 2 === 1 && s === 5) mnote(hz(96), t, 0.35, "sine", 0.02, 2e-3);
-      }
-    }
-  };
-  function startMusic() {
-    const a = au();
-    if (!a || !prefs.music || mus.timer) return;
-    const T2 = TRACKS[prefs.track] || TRACKS.waltz;
-    mus.T = T2;
-    mus.gain = a.createGain();
-    mus.gain.gain.value = 1e-4;
-    mus.gain.gain.linearRampToValueAtTime(T2.vol * mus.duck, a.currentTime + 2);
-    mus.gain.connect(master());
-    mus.inp = a.createGain();
-    const lp = a.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = T2.lp;
-    mus.inp.connect(lp);
-    lp.connect(mus.gain);
-    if (T2.echo) {
-      const dl = a.createDelay(1);
-      dl.delayTime.value = T2.echo[0];
-      const fb = a.createGain();
-      fb.gain.value = T2.echo[1];
-      const wet = a.createGain();
-      wet.gain.value = T2.echo[2];
-      lp.connect(dl);
-      dl.connect(fb);
-      fb.connect(dl);
-      dl.connect(wet);
-      wet.connect(mus.gain);
-    }
-    mus.next = a.currentTime + 0.1;
-    mus.n = 0;
-    mus.timer = setInterval(() => {
-      while (mus.next < a.currentTime + 0.6) {
-        T2.step(mus.next, mus.n++);
-        mus.next += T2.eighth;
-      }
-    }, 120);
-  }
-  function stopMusic() {
-    if (!mus.timer) return;
-    clearInterval(mus.timer);
-    mus.timer = 0;
-    const g = mus.gain, a = ac;
-    mus.gain = null;
-    mus.inp = null;
-    try {
-      g.gain.cancelScheduledValues(a.currentTime);
-      g.gain.setTargetAtTime(1e-4, a.currentTime, 0.2);
-      setTimeout(() => {
-        try {
-          g.disconnect();
-        } catch (e) {
-        }
-      }, 1200);
-    } catch (e) {
-    }
-  }
-  function setTrack(name) {
-    if (!TRACKS[name]) return;
-    prefs.track = name;
-    if (mus.timer) {
-      stopMusic();
-      startMusic();
-    }
-  }
-  function setMusic(on) {
-    prefs.music = on;
-    if (on && gestured) startMusic();
-    else stopMusic();
-  }
-  function duckMusic(on) {
-    mus.duck = on ? 0.35 : 1;
-    if (mus.gain && ac) mus.gain.gain.setTargetAtTime((mus.T ? mus.T.vol : 0.26) * mus.duck, ac.currentTime, 0.2);
-  }
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopMusic();
-    else if (prefs.music && gestured) startMusic();
-  });
-  var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  function pickVoice() {
-    try {
-      const vs = speechSynthesis.getVoices();
-      voice = vs.find((v) => /en[-_]GB/i.test(v.lang) && /(Daniel|Arthur|Male)/i.test(v.name)) || vs.find((v) => /en[-_]US/i.test(v.lang) && /(Samantha|Google US English|Jenny|Aria|Zira|Ava|Allison)/i.test(v.name)) || vs.find((v) => /^en/i.test(v.lang)) || null;
-      const local = vs.filter((v) => /^en/i.test(v.lang) && v.localService !== false);
-      cheery = [/Kate|Serena|Stephanie/i, /Moira/i, /Karen/i, /Tessa|Fiona|Martha/i, /Samantha/i, /Jenny|Aria|Ava|Allison|Zira|Female/i].reduce((found, re) => found || local.find((v) => re.test(v.name)), null) || voice;
-    } catch (e) {
-    }
-  }
-  try {
-    pickVoice();
-    speechSynthesis.onvoiceschanged = pickVoice;
-  } catch (e) {
-  }
-  var speaking = [];
-  var tail = 0;
-  var turn = 0;
-  function stopClips() {
-    turn++;
-    tail = 0;
-    speaking.forEach((s) => {
-      try {
-        s.stop();
-      } catch (e) {
-      }
-    });
-    speaking = [];
-  }
-  function playClips(urls, o) {
-    const a = au();
-    if (!a) return Promise.resolve();
-    if (o.cancel !== false) {
-      stopClips();
-      try {
-        speechSynthesis.cancel();
-      } catch (e) {
-      }
-    }
-    const mine = turn;
-    return Promise.all(urls.map((u) => load3(a, u))).then((bufs) => new Promise((res) => {
-      if (mine !== turn) return res();
-      if (!bufs.every(Boolean)) return res(deviceSay(o.text, o));
-      let at = Math.max(a.currentTime + 0.02, tail);
-      bufs.forEach((b) => {
-        const s = a.createBufferSource();
-        s.buffer = b;
-        s.connect(a.destination);
-        s.start(at);
-        at += b.duration + 0.12;
-        speaking.push(s);
-      });
-      tail = at;
-      setTimeout(res, Math.min(o.max || 3e4, (at - a.currentTime) * 1e3));
-    }));
-  }
-  var kidName = () => "";
-  var setNameSource = (fn) => {
-    kidName = fn;
-  };
-  function say(text, o) {
-    o = o || {};
-    if (!prefs.voice) return sleep(o.quiet || 350);
-    const world2 = prefs.world === "sunny" ? "sunny" : "dark", urls = clipsFor(world2, withoutName(text, kidName()));
-    if (urls) return playClips(urls, Object.assign({ text }, o));
-    if (o.cancel !== false) stopClips();
-    return deviceSay(text, o);
-  }
-  function deviceSay(text, o) {
-    if (!("speechSynthesis" in window)) return sleep(o.quiet || 350);
-    return new Promise((res) => {
-      let done = false;
-      const fin = () => {
-        if (!done) {
-          done = true;
-          res();
-        }
-      };
-      try {
-        const cancel = o.cancel !== false;
-        if (cancel) speechSynthesis.cancel();
-        setTimeout(() => {
-          try {
-            speechSynthesis.resume();
-            const happy = prefs.world === "sunny", v = happy ? cheery : voice;
-            const u = new SpeechSynthesisUtterance(text);
-            if (v) u.voice = v;
-            u.lang = v && v.lang || "en-US";
-            u.rate = (o.rate || 0.85) * (happy ? 1.08 : 1);
-            u.pitch = happy ? 1.12 : 1;
-            u.volume = 1;
-            let started = false;
-            u.onstart = () => {
-              started = true;
-            };
-            u.onend = fin;
-            u.onerror = fin;
-            setTimeout(() => {
-              if (!started) fin();
-            }, 1100);
-            setTimeout(fin, o.max || 6500);
-            speechSynthesis.speak(u);
-          } catch (e) {
-            fin();
-          }
-        }, cancel ? 80 : 0);
-      } catch (e) {
-        fin();
-      }
-    });
-  }
-  function saveForOffline() {
-    if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) return;
-    clipsReady.then(() => {
-      const urls = allClips(prefs.world === "sunny" ? "sunny" : "dark");
-      const next = (i) => {
-        if (i < urls.length) fetch(urls[i]).catch(() => {
-        }).then(() => setTimeout(next, 60, i + 1));
-      };
-      next(0);
-    });
-  }
-  function stopSay() {
-    stopClips();
-    try {
-      speechSynthesis.cancel();
-    } catch (e) {
-    }
-  }
-
   // ../js/puzzles/sparkle.js
   var rnd2 = (n) => Math.floor(Math.random() * n);
   var pick = (a) => a[rnd2(a.length)];
@@ -7958,8 +8032,7 @@
     const s = roomScale(bg, L), painted = !(bg instanceof HTMLCanvasElement);
     K.setTransform(HI, 0, 0, HI, 0, 0);
     K.imageSmoothingEnabled = painted;
-    K.imageSmoothingQuality = "high";
-    K.clearRect(0, 0, VW, H);
+    K.imageSmoothingQuality = "low";
     K.drawImage(bg, camX * s, camY * s, VW * s, H * s, 0, 0, VW, H);
     K.save();
     K.translate(-camX, -camY);
@@ -7979,17 +8052,21 @@
   }
   var vig = null;
   function shade() {
-    if (!vig || vig.width !== VW) {
+    const bw = Math.round(VW * HI), bh = Math.round(H * HI);
+    if (!vig || vig.width !== bw || vig.height !== bh) {
       vig = document.createElement("canvas");
-      vig.width = VW;
-      vig.height = H;
-      const V = vig.getContext("2d"), g = V.createRadialGradient(VW / 2, H * 0.6, H * 0.45, VW / 2, H * 0.6, Math.max(VW, H) * 0.72);
+      vig.width = bw;
+      vig.height = bh;
+      const V = vig.getContext("2d"), g = V.createRadialGradient(bw / 2, bh * 0.6, bh * 0.45, bw / 2, bh * 0.6, Math.max(bw, bh) * 0.72);
       g.addColorStop(0, "rgba(6,3,14,0)");
       g.addColorStop(1, "rgba(6,3,14,0.55)");
       V.fillStyle = g;
-      V.fillRect(0, 0, VW, H);
+      V.fillRect(0, 0, bw, bh);
     }
-    K.drawImage(vig, 0, 0, VW, H);
+    K.save();
+    K.setTransform(1, 0, 0, 1, 0, 0);
+    K.drawImage(vig, 0, 0);
+    K.restore();
   }
 
   // ../js/icons.js
@@ -8022,7 +8099,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "c1777643a8";
+  var VERSION = "0b02220923";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

@@ -3,17 +3,21 @@
 // The old-iPad build always uses Classic, because the big pictures need more memory than it has.
 import { data } from './save.js';
 import { HD_ROOMS, HD_CHARS } from './hd-assets.js';
+import { trickle } from './audio.js';
 
 export const canHD = !/\/legacy\//.test(location.pathname);
 export const hdOn = canHD && data.gfx !== 'classic';
 export const HD_PPU = 5; // painted pixels per world unit, matches HI in hires.js
 
 const cache = {};
+const BY_FILE = {}; Object.values(HD_CHARS).forEach(m => { BY_FILE['art/hd/chars/' + m.file] = m; });
 function load(src, onReady) {
   let i = cache[src];
   if (!i) {
     i = cache[src] = new Image(); i.decoding = 'async'; i.waiting = [];
-    i.onload = () => { i.ok = true; i.waiting.forEach(f => f()); i.waiting = []; };
+    const done = () => { if (cache[src] !== i) return; const m = BY_FILE[src]; if (m) i.small = shrink(i, m); i.ok = true; i.waiting.forEach(f => f()); i.waiting = []; };
+    // decode off the main thread first, so the first frame that shows a big room does not stall
+    i.onload = () => { if (i.decode) i.decode().then(done, done); else done(); };
     i.src = src;
   }
   if (!i.ok && onReady) i.waiting.push(onReady);
@@ -40,8 +44,20 @@ export function preloadRooms(levels, drop) {
 // lands in world units, measured from the same origin the pixel sprite uses.
 export function charArt(key) {
   if (!hdOn || !HD_CHARS[key]) return null;
-  const i = load('art/hd/chars/' + HD_CHARS[key].file);
-  return i.ok ? { img: i, meta: HD_CHARS[key] } : null;
+  const i = load('art/hd/chars/' + HD_CHARS[key].file), meta = HD_CHARS[key];
+  if (!i.ok) return null;
+  if (!i.small) i.small = shrink(i, meta);
+  return { img: i.small, meta: { ...meta, cw: i.small.cw, ch: i.small.ch } };
+}
+// The sheets are painted at 10 pixels per world unit; the screen shows 5. Shrinking each sheet once, carefully,
+// means every frame after is a cheap 1:1 copy, and it needs a quarter of the memory.
+function shrink(img, meta) {
+  const k = HD_PPU / (meta.cw / meta.box[2]);
+  if (!(k < 0.99)) { const c = img; c.cw = meta.cw; c.ch = meta.ch; return c; }
+  const cw = Math.round(meta.cw * k), ch = Math.round(meta.ch * k), c = document.createElement('canvas');
+  c.width = cw * meta.n; c.height = ch; const X = c.getContext('2d'); X.imageSmoothingEnabled = true; X.imageSmoothingQuality = 'high';
+  for (let f = 0; f < meta.n; f++) X.drawImage(img, f * meta.cw, 0, meta.cw, meta.ch, f * cw, 0, cw, ch);
+  c.cw = cw; c.ch = ch; img.removeAttribute('src'); return c;
 }
 // Run fn once (again) when any of these sheets finishes loading, so one-off drawings can upgrade to HD.
 export function onCharsReady(keys, fn) { if (hdOn) keys.forEach(k => { if (HD_CHARS[k]) { load('art/hd/chars/' + HD_CHARS[k].file, fn); } }); }
@@ -49,7 +65,7 @@ export function preloadChars(keys) { if (hdOn) keys.forEach(k => { if (HD_CHARS[
 // Draw frame f of a character with its cell box offset from (ox, oy).
 export function drawCharFrame(K, art, f, ox, oy, flipAbout) {
   const { img, meta } = art, [bx, by, bw, bh] = meta.box, fr = Math.min(f, meta.n - 1);
-  const was = K.imageSmoothingEnabled; K.imageSmoothingEnabled = true; K.imageSmoothingQuality = 'high';
+  const was = K.imageSmoothingEnabled; K.imageSmoothingEnabled = true; K.imageSmoothingQuality = 'low';
   if (flipAbout != null) { K.save(); K.translate(flipAbout * 2, 0); K.scale(-1, 1); }
   K.drawImage(img, fr * meta.cw, 0, meta.cw, meta.ch, ox + bx, oy + by, bw, bh);
   if (flipAbout != null) K.restore();
@@ -59,5 +75,5 @@ export function drawCharFrame(K, art, f, ox, oy, flipAbout) {
 export function saveHDForOffline() {
   if (!hdOn || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
   const urls = Object.values(HD_ROOMS).map(f => 'art/hd/rooms/' + f).concat(Object.values(HD_CHARS).map(m => 'art/hd/chars/' + m.file));
-  const next = i => { if (i < urls.length) fetch(urls[i]).catch(() => {}).then(() => setTimeout(next, 400, i + 1)); }; next(0);
+  trickle(urls, 'lmm-offline-hd');
 }

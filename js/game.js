@@ -477,7 +477,7 @@ function render() {
   const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
   bg = buildRoom(L); // the painted room replaces the pixel one as soon as it has loaded
   const s = roomScale(bg, L), painted = !(bg instanceof HTMLCanvasElement);
-  K.setTransform(HI, 0, 0, HI, 0, 0); K.imageSmoothingEnabled = painted; K.imageSmoothingQuality = 'high'; K.clearRect(0, 0, VW, H);
+  K.setTransform(HI, 0, 0, HI, 0, 0); K.imageSmoothingEnabled = painted; K.imageSmoothingQuality = 'low'; // the painting is copied 1:1 (camera snaps to its pixels), so plain smoothing looks the same and costs far less K.clearRect(0, 0, VW, H);
   K.drawImage(bg, camX * s, camY * s, VW * s, H * s, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);
   const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine, hd: painted };
@@ -492,12 +492,14 @@ function render() {
   drawGuide(camX, camY);
   drawHud();
 }
-// Darker corners for the Manor, built once per screen width.
+// Darker corners for the Manor, built once per screen width at full screen resolution and copied 1:1.
+// (Stretching a small one up every frame with smoothing cost about two thirds of the frame rate on tablets.)
 let vig = null;
 function shade() {
-  if (!vig || vig.width !== VW) {
-    vig = document.createElement('canvas'); vig.width = VW; vig.height = H; const V = vig.getContext('2d'), g = V.createRadialGradient(VW / 2, H * 0.6, H * 0.45, VW / 2, H * 0.6, Math.max(VW, H) * 0.72);
-    g.addColorStop(0, 'rgba(6,3,14,0)'); g.addColorStop(1, 'rgba(6,3,14,0.55)'); V.fillStyle = g; V.fillRect(0, 0, VW, H);
+  const bw = Math.round(VW * HI), bh = Math.round(H * HI);
+  if (!vig || vig.width !== bw || vig.height !== bh) {
+    vig = document.createElement('canvas'); vig.width = bw; vig.height = bh; const V = vig.getContext('2d'), g = V.createRadialGradient(bw / 2, bh * 0.6, bh * 0.45, bw / 2, bh * 0.6, Math.max(bw, bh) * 0.72);
+    g.addColorStop(0, 'rgba(6,3,14,0)'); g.addColorStop(1, 'rgba(6,3,14,0.55)'); V.fillStyle = g; V.fillRect(0, 0, bw, bh);
   }
-  K.drawImage(vig, 0, 0, VW, H);
+  K.save(); K.setTransform(1, 0, 0, 1, 0, 0); K.drawImage(vig, 0, 0); K.restore();
 }

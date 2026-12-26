@@ -16,6 +16,14 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Smoother play on phones and tablets
+- Dark Manor in HD ran at about 20 frames a second on a slow tablet; it now holds close to 60, like Sunny Kingdom. The dark corners are drawn once at full size instead of being stretched every frame, and the painted room is copied with plain smoothing since it is shown 1:1.
+- Character art is shrunk once to screen size when it loads: cheaper to draw every frame and a quarter of the memory.
+- Painted rooms are decoded in the background before they appear, so starting a room no longer stutters.
+- Only the 40 most recent narration recordings stay decoded; older ones reload from the offline copy when needed.
+- Saving sounds and art for offline play now happens only when the browser is idle, and only once (later visits skip it).
+- Sound and music pause fully when the app goes to the background, and resume on return.
+
 ### HD look for the whole game
 - Every room in Dark Manor and Sunny Kingdom (all 14) is now a painted, high-resolution version of the original storybook art, with the same layout and mood.
 - All 12 heroes and 14 monsters have painted animated versions, including the title screen and hero picker portraits.

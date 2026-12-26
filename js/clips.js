@@ -41,8 +41,13 @@ export const sfxFile = (world, name) => { const f = list.sfx[world + '/' + name]
 
 export const allClips = world => Object.values(list[world] || {}).map(f => BASE + world + '/' + f).concat(Object.values(list.sfx || {}).map(f => BASE + 'sfx/' + f));
 
+// Decoded narration is big (about 0.5 MB a second), so only the most recent lines are kept; older ones load
+// again from the offline copy if they are ever needed. Sound effects stay in "loaded" for instant playback.
+const KEEP = 40;
 export function load(ac, url) {
-  if (!buffers.has(url)) {
+  if (buffers.has(url)) { const p = buffers.get(url); buffers.delete(url); buffers.set(url, p); } // most recent last
+  else {
+    for (const k of buffers.keys()) { if (buffers.size < KEEP) break; buffers.delete(k); }
     buffers.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
       .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no))) // callback form, for iOS 12
       .catch(() => { buffers.delete(url); return null; }));

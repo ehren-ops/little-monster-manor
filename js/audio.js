@@ -210,7 +210,11 @@ export function setTrack(name) { if (!TRACKS[name]) return; prefs.track = name; 
 export function setMusic(on) { prefs.music = on; if (on && gestured) startMusic(); else stopMusic(); }
 // duck the music while a puzzle is open so the narrator is easy to hear
 export function duckMusic(on) { mus.duck = on ? 0.35 : 1; if (mus.gain && ac) mus.gain.gain.setTargetAtTime((mus.T ? mus.T.vol : 0.26) * mus.duck, ac.currentTime, 0.2); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopMusic(); else if (prefs.music && gestured) startMusic(); });
+// In the background, stop all sound work (saves battery and keeps a phone cool); pick it up again on return.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { stopMusic(); try { if (silentEl) silentEl.pause(); if (ac && ac.state === 'running') ac.suspend(); } catch (e) { /* ok */ } }
+  else if (gestured) { try { if (ac) ac.resume(); if (silentEl) silentEl.play().catch(() => {}); } catch (e) { /* ok */ } if (prefs.music) startMusic(); }
+});
 
 // ---------- narration ----------
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -281,6 +285,20 @@ function deviceSay(text, o) {
 }
 export function saveForOffline() {
   if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) return;
-  clipsReady.then(() => { const urls = allClips(prefs.world === 'sunny' ? 'sunny' : 'dark'); const next = i => { if (i < urls.length) fetch(urls[i]).catch(() => {}).then(() => setTimeout(next, 60, i + 1)); }; next(0); });
+  clipsReady.then(() => trickle(allClips(prefs.world === 'sunny' ? 'sunny' : 'dark'), 'lmm-offline-audio-' + (prefs.world === 'sunny' ? 'sunny' : 'dark')));
 }
 export function stopSay() { stopClips(); try { speechSynthesis.cancel(); } catch (e) { /* none */ } }
+// Fetch a list of files into the offline copy in the background: one at a time, only when the browser is idle,
+// and only once per set of files (remembered, so later visits do no work at all).
+export function trickle(urls, key) {
+  const sig = urls.length + ':' + (urls[0] || '') + ':' + (urls[urls.length - 1] || '');
+  try { if (localStorage.getItem(key) === sig) return; } catch (e) { /* storage blocked */ }
+  const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 3000 }) : f => setTimeout(f, 250);
+  let fails = 0;
+  const next = i => {
+    if (i >= urls.length) { if (!fails) try { localStorage.setItem(key, sig); } catch (e) { /* ok */ } return; }
+    if (document.hidden) { setTimeout(next, 2000, i); return; }
+    fetch(urls[i]).then(r => { if (!r.ok) fails++; return r.arrayBuffer(); }).catch(() => { fails++; }).then(() => idle(() => next(i + 1)));
+  };
+  idle(() => next(0));
+}
