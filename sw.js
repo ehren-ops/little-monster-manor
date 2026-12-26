@@ -52,6 +52,11 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 // Network first when there is signal, so players always get the newest version. With no signal, the cached copy is used.
 self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  // Painted HD art never changes either (each file name carries its own fingerprint).
+  if (/\/art\/hd\/.+\.(jpg|png)$/.test(new URL(req.url).pathname)) {
+    e.respondWith(caches.open('lmm-art').then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));
+    return;
+  }
   // Recordings never change (the name is made from the words and the voice), so a saved copy is used first.
   if (/\/audio\/.+\.mp3$/.test(new URL(req.url).pathname)) {
     e.respondWith(caches.open('lmm-audio').then(async c => (await c.match(req)) || fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; })));

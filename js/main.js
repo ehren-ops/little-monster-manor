@@ -15,7 +15,9 @@ import { paintIcons, ic } from './icons.js';
 import { watchForUpdates } from './update.js';
 import { S as sparkleS } from './puzzles/sparkle.js';
 import { setNameSource, warmSfx, saveForOffline } from './audio.js';
-import { canStory, preload } from './storybook.js';
+import { canHD, hdOn, preloadChars, preloadRooms, saveHDForOffline } from './hd.js';
+import { HI } from './hires.js';
+import { roomScale } from './rooms.js';
 setNameSource(() => kid().name);
 setTimeout(saveForOffline, 15000);
 warmSfx(['chime', 'pop', 'oops', 'fanfare', 'piece', 'sparkle', 'creak', 'doorOpen', 'whoosh']);
@@ -146,8 +148,8 @@ function paintSettings() {
   document.querySelectorAll('#trkSeg button').forEach(b => { const on = b.dataset.t === prefs.track; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   $('trkSeg').classList.toggle('sunlock', prefs.world === 'sunny');
   $('worldDark').classList.toggle('on', prefs.world !== 'sunny'); $('worldSunny').classList.toggle('on', prefs.world === 'sunny');
-  $('lookSeg').hidden = !canStory || prefs.world === 'sunny';
-  document.querySelectorAll('#lookSeg button').forEach(b => { const on = b.dataset.l === (data.look || 'pixel'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  $('gfxSeg').hidden = !canHD;
+  document.querySelectorAll('#gfxSeg button').forEach(b => { const on = b.dataset.g === (hdOn ? 'hd' : 'classic'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   document.querySelectorAll('#settings .tog').forEach(b => {
     const on = !!prefs[b.dataset.k]; b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
   });
@@ -163,7 +165,11 @@ document.querySelectorAll('#trkSeg button').forEach(b => b.onclick = () => {
   if (prefs.world === 'sunny') { sfx.pop(); return; } // the Sunny Kingdom keeps its own music
   data.track = prefs.track = b.dataset.t; data.music = prefs.music = true; save(); setMusic(true); setTrack(prefs.track); sfx.pop(); paintSettings();
 });
-document.querySelectorAll('#lookSeg button').forEach(b => b.onclick = () => { data.look = b.dataset.l; save(); if (data.look === 'story') preload(); sfx.pop(); paintSettings(); });
+// Graphics: HD (painted, the default) or Classic (the original pixel art). The whole game redraws, so it restarts on the settings screen.
+document.querySelectorAll('#gfxSeg button').forEach(b => b.onclick = () => {
+  const want = b.dataset.g; if ((want === 'hd') === hdOn) return;
+  data.gfx = want; save(); sfx.pop(); location.hash = 'settings'; setTimeout(() => location.reload(), 150);
+});
 // Picking a world swaps the music: Sunny Kingdom plays "sunshine", Dark Manor goes back to the player's own choice.
 function chooseWorld(w) {
   data.world = prefs.world = w; prefs.track = w === 'sunny' ? 'sunshine' : data.track; save(); setTrack(prefs.track); paintWorld(); sfx.chime(); say(w === 'sunny' ? 'Sunny Kingdom!' : 'Dark Manor!', { rate: 0.85 }); paintSettings();
@@ -183,10 +189,10 @@ let hall = null;
 function fitTitle() { fitCanvas(tcv, $('titleWell')); }
 function drawTitle(f) {
   if (f === 0) paintTitleIcons();
-  hall = hall || buildRoom(rooms()[0]);
-  if (tcv.width !== 512) hiCanvas(tcv, 256, 144);
-  const r = R(tK); tK.imageSmoothingEnabled = false;
-  tK.drawImage(hall, 0, 0, 512, 288, 0, 0, 256, 144);
+  hall = buildRoom(rooms()[0]); // the painted hall takes over as soon as it has loaded
+  if (tcv.width !== 256 * HI) hiCanvas(tcv, 256, 144);
+  const r = R(tK), hs = roomScale(hall, rooms()[0]); tK.imageSmoothingEnabled = !(hall instanceof HTMLCanvasElement); tK.imageSmoothingQuality = 'high';
+  tK.drawImage(hall, 0, 0, 256 * hs, 144 * hs, 0, 0, 256, 144);
   if (sunny()) {
     drawHero(tK, 60, 82, 'cl', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'cl' ? 'so' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, myHero() === 'br' ? 'sp' : 'br', 'idle', f, true);
     // two friends come to greet you: beside the heroes on wide screens, above them on squarer ones
@@ -196,7 +202,7 @@ function drawTitle(f) {
   }
   tK.fillStyle = 'rgba(8,4,16,0.35)'; tK.fillRect(0, 0, 256, 144);
   drawHero(tK, 60, 82, 'gh', 'idle', f, false); drawHero(tK, 128, 82, myHero() === 'gh' ? 'co' : myHero(), 'idle', f, false); drawHero(tK, 196, 82, 'wa', 'idle', f, true);
-  spr(tK, rr => bat(rr, 92, 68 + (f % 2) * 2, f));
+  if (hdOn) drawMon(tK, 'bat', 103, 70 + (f % 2) * 2, f, {}); else spr(tK, rr => bat(rr, 92, 68 + (f % 2) * 2, f));
   fog(tK, f * 3, 0);
   const g = tK.createLinearGradient(0, 0, 0, 144); g.addColorStop(0, 'rgba(8,4,16,0.0)'); g.addColorStop(1, 'rgba(8,4,16,0.35)'); tK.fillStyle = g; tK.fillRect(0, 0, 256, 144);
 }
@@ -227,8 +233,8 @@ function buildSelBtns() {
   });
 }
 function drawSelect(f) {
-  if (scv.width !== 512) hiCanvas(scv, 256, 64);
-  const C = sK, r = R(C); C.imageSmoothingEnabled = false;
+  if (scv.width !== 256 * HI) hiCanvas(scv, 256, 64);
+  const C = sK, r = R(C); C.imageSmoothingEnabled = hdOn;
   if (sunny()) { r(0, 0, 256, 64, '#fff1b8'); for (let x = 6; x < 256; x += 24) r(x, 0, 10, 56, '#ffe89a'); r(0, 56, 256, 8, '#ff9ac0'); }
   else { r(0, 0, 256, 64, '#16122a'); bricks(r, 256, 56, '#241e3e', '#2e2750', '#1c1834', '#302a54'); r(0, 56, 256, 8, '#120f22'); }
   heroes().forEach((t, i) => {
@@ -359,7 +365,8 @@ $('doneTitle').onclick = () => { sfx.pop(); $('done').hidden = true; show('title
 addEventListener('resize', () => { if (current === 'title') fitTitle(); if (current === 'select') fitSelect(); });
 paintWorld();
 buildSelBtns();
-show('title');
+if (hdOn) { preloadRooms([LEVELS[0], SUNNY[0]]); preloadChars([...HEROES, ...SUN_HEROES].map(h => 'h_' + h).concat(['bat', 'flora', 'chirp', 'dracula', 'sunbeam'].map(m => 'm_' + m))); setTimeout(saveHDForOffline, 25000); }
+if (location.hash === '#settings') { history.replaceState(null, '', location.pathname); show('settings'); } else show('title');
 window.__lmm = { stats, kid, data, go: id => { wk().lvl = id; if (!kid().name) kid().name = 'Tester'; if (!wk().hero) wk().hero = heroes()[0]; save(); play(); }, state: debugState, ending: () => { kid().name = kid().name || 'Tester'; onEnding({ id: 7 }); } };
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => {}); });

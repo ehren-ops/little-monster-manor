@@ -34,7 +34,7 @@ export function react(level, lx, ly) {
 }
 
 const COL = ['#ff7fb0', '#ffd25a', '#b992ff', '#7fd0ff', '#ff9a5a'];
-export function drawReactions(K, list, sun) {
+export function drawReactions(K, list, sun, hd) {
   const r = R(K);
   list.forEach(f => {
     const t = ++f.t, p = t / 70, x = Math.round(f.x), y = Math.round(f.y), d = f.d;
@@ -46,7 +46,7 @@ export function drawReactions(K, list, sun) {
     else if (f.kind === 'hearts') for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); r(hx - 2, hy, 2, 2, '#ff7fb0'); r(hx + 1, hy, 2, 2, '#ff7fb0'); r(hx - 1, hy + 2, 3, 1, '#ff7fb0'); r(hx, hy + 3, 1, 1, '#ff7fb0'); }
     else if (f.kind === 'ring') for (let i = 0; i < 2; i++) { const q = (p * 2 + i * 0.5) % 1; K.strokeStyle = 'rgba(' + (sun ? '214,40,120,' : '255,226,140,') + (0.8 * (1 - q)).toFixed(2) + ')'; K.lineWidth = 1.5; K.beginPath(); K.arc(x, y, 6 + q * Math.min(34, f.w), 0, 7); K.stroke(); }
     else if (f.kind === 'sparkle') for (let i = 0; i < 6; i++) { const q = ((t + i * 9) % 30) / 30, sx = x + Math.cos(i * 2.4) * f.w * 0.4, sy = y + Math.sin(i * 1.7) * f.h * 0.4, n = Math.round(Math.sin(q * Math.PI) * 3), c = sun ? '#c02a92' : '#fff3ff'; r(sx - n, sy, n * 2 + 1, 1, c); r(sx, sy - n, 1, n * 2 + 1, c); }
-    else if (f.kind === 'face') face(r, d, t, sun);
+    else if (f.kind === 'face') { if (hd) { glow(K, x, y, 16 + Math.sin(t / 4) * 3, 'rgba(255,230,160,' + (0.35 * (1 - p)).toFixed(2) + ')'); for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); r(hx - 2, hy, 2, 2, '#ff7fb0'); r(hx + 1, hy, 2, 2, '#ff7fb0'); r(hx - 1, hy + 2, 3, 1, '#ff7fb0'); r(hx, hy + 3, 1, 1, '#ff7fb0'); } } else face(r, d, t, sun); }
   });
   return list.filter(f => f.t < 70);
 }

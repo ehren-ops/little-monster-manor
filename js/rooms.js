@@ -2,6 +2,7 @@
 import { R, W, H, arch, bricks, win, glow, sconceStatic, flame, cobweb, fog } from './render.js';
 import { buildSunny, sunnyMotion } from './rooms-sunny.js';
 import { hiRoom } from './hires.js';
+import { roomImg, hdOn } from './hd.js';
 
 function makeCanvas(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
@@ -161,13 +162,17 @@ function drawLink(r, K, L, lk, pl, th) {
   else if (lk.type === 'ride') { const mx = (ax + bx) / 2, my = (ay + by) / 2; r(Math.min(ax, bx), Math.round(my) - 1, Math.abs(bx - ax), 3, '#3a2a14'); }
   else if (lk.type === 'hop') { r(Math.min(ax, bx) + 2, Math.max(ay, by) + 8, Math.abs(bx - ax) - 4, 2, 'rgba(255,255,255,0.0)'); }
 }
-// The finished room is drawn at double size: copy it using coordinates times HI.
+// The finished room: the painted HD picture when there is one (and it has loaded), otherwise the pixel room
+// drawn at double size. Either way, copy from it with coordinates times roomScale(room, level).
 const rooms = {};
 export function buildRoom(level) {
+  const hd = roomImg(level);
+  if (hd) return hd;
   const key = (level.sunny ? 's' : 'd') + level.id;
   if (!rooms[key]) { Object.keys(rooms).forEach(k => delete rooms[k]); rooms[key] = hiRoom(paintRoom(level), level.sunny); } // keep one, big rooms use memory
   return rooms[key];
 }
+export const roomScale = (room, level) => room.width / level.w;
 function paintRoom(level) {
   if (level.sunny) return buildSunny(level);
   const w = level.w, h = level.h || H, cv = makeCanvas(w, h), K = cv.getContext('2d'), r = R(K), th = TH[level.theme || 'hall'], pl = id => level.platforms.find(p => p.id === id);
@@ -228,13 +233,35 @@ function nightLife(K, r, level, t) {
   }
 }
 
+// HD: the painting already shows the candles and fires, so they only breathe with a soft glow,
+// and the moving parts (pendulum, clock hands, gears, chimney smoke) still move on top of it.
+function hdLights(K, level, t) {
+  const b = (i, a, s) => (a + Math.sin(t / (s || 11) + i * 2.1) * a * 0.35).toFixed(3);
+  if (level.sunny) return;
+  level.decor.forEach((d, i) => {
+    switch (d.t) {
+      case 'sconce': glow(K, d.x + 2, d.y - 1, 12, 'rgba(255,175,80,' + b(i, 0.14) + ')'); break;
+      case 'lamp': glow(K, d.x + 3, 48, 18, 'rgba(255,200,110,' + b(i, 0.12) + ')'); break;
+      case 'torch': glow(K, d.x + 1, d.y, 16, 'rgba(255,160,70,' + b(i, 0.15, 7) + ')'); break;
+      case 'lantern': glow(K, d.x + 8, d.y + 9, 14, 'rgba(255,220,130,' + b(i, 0.12, 20) + ')'); break;
+      case 'candelabra': glow(K, d.x + 12, 46, 16, 'rgba(255,175,80,' + b(i, 0.14) + ')'); break;
+      case 'chandelier': glow(K, d.x + 35, d.y - 4, 30, 'rgba(255,190,100,' + b(i, 0.12) + ')'); break;
+      case 'skullcandles': glow(K, d.x + 14, d.y + 12, 16, 'rgba(255,170,80,' + b(i, 0.14) + ')'); break;
+      case 'fireplace': glow(K, d.x + 32, 96, 30, 'rgba(255,130,50,' + b(i, 0.18, 6) + ')'); glow(K, d.x + 32, 100, 14, 'rgba(255,200,90,' + b(i + 1, 0.22, 5) + ')'); break;
+      case 'pendulum': { const a = Math.sin(t / 36) * 0.5; K.save(); K.translate(d.x, 158); K.rotate(a); K.fillStyle = '#c89a3a'; K.fillRect(-1, 0, 2, 70); K.fillStyle = '#e8c25a'; K.beginPath(); K.arc(0, 74, 9, 0, 7); K.fill(); K.fillStyle = '#a07a1a'; K.beginPath(); K.arc(0, 74, 4, 0, 7); K.fill(); K.restore(); break; }
+      case 'clockface': { const cx = d.x, cy = d.y + 2, ma = t / 240, ha = t / 2880; K.lineCap = 'round'; K.strokeStyle = '#3a1020'; K.lineWidth = 3; K.beginPath(); K.moveTo(cx, cy); K.lineTo(cx + Math.sin(ha + 1.5) * 14, cy - Math.cos(ha + 1.5) * 14); K.stroke(); K.strokeStyle = '#14303a'; K.lineWidth = 2; K.beginPath(); K.moveTo(cx, cy); K.lineTo(cx + Math.sin(ma) * 21, cy - Math.cos(ma) * 21); K.stroke(); K.fillStyle = '#c89a3a'; K.beginPath(); K.arc(cx, cy, 2.2, 0, 7); K.fill(); break; }
+      case 'chimney': { for (let j = 0; j < 4; j++) { const p = ((t / 2 + j * 40) % 160) / 160; K.fillStyle = 'rgba(200,190,230,' + (0.28 * (1 - p)).toFixed(3) + ')'; K.beginPath(); K.arc(d.x + 24 + Math.sin(p * 6 + j) * 6, 34 - p * 34, 4 + p * 7, 0, 7); K.fill(); } break; }
+    }
+  });
+}
 // Dynamic layer drawn in world space (camera translate already applied).
 // st = { t (frames), doneHs:{}, doorOpen, unlocked }
 const flicker = (K, r, x, y, f, glowR) => { glow(K, x + 1, y, glowR || 12, 'rgba(255,170,70,0.10)'); r(x, y - 1, 2, 3, f % 2 ? '#ffb347' : '#ffd27a'); r(x, y - 2, 1, 1, '#fff3b0'); };
 export function drawDynamic(K, level, st) {
-  const r = R(K), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny;
+  const r = R(K), f = Math.floor(st.t / 18), t = st.t, sun = level.sunny, hd = st.hd;
+  if (hd) { hdLights(K, level, t); }
   if (sun) sunnyMotion(K, level, t);
-  (sun ? [] : level.decor).forEach(d => {
+  (sun || hd ? [] : level.decor).forEach(d => {
     switch (d.t) {
       case 'sconce': flame(K, r, d.x, d.y, f + (d.x >> 3)); break;
       case 'lamp': flicker(K, r, d.x + 3, 50, f, 22); break;

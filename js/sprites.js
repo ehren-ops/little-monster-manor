@@ -1,6 +1,7 @@
 // Heroes and monsters, ported from reference/mockup.js (chibi, ghost, bat).
 import { R, spr } from './render.js';
 import { sprite } from './hires.js';
+import { charArt, drawCharFrame } from './hd.js';
 import { sunChibi, SUN_HEROES, SUN_NAMES, SUN_MON, SUN_WIDE } from './sprites-sunny.js';
 export { SUN_HEROES };
 
@@ -75,7 +76,18 @@ export function poseOf(kind, frame) {
 }
 // Hero with outline. cx = center x, top = y of head top. flip faces left.
 const OX = 7, OY = 19, BW = 34, BH = 52; // room around the sprite for hats, capes and raised arms
-export function drawChibi(K, x, y, t, frame = 0, pose = {}, key = '') {
+// HD frames in each hero sheet: 0 stand, 1 step left foot, 2 step right foot, 3 cheer.
+const HD_WALK = [1, 0, 2, 0];
+export function hdHeroFrame(kind, frame, pose) {
+  if (kind === 'walk') return HD_WALK[frame % 4];
+  if (kind === 'climb') return 1 + (frame % 2);
+  if (kind === 'cheer' || (pose && pose.up)) return 3;
+  return 0;
+}
+// Painted hero if there is one: drawn so its box matches the pixel hero's (feet on the same line).
+function drawHDHero(K, x, y, t, f) { const a = charArt('h_' + t); if (!a) return false; drawCharFrame(K, a, f, x + 9, y); return true; }
+export function drawChibi(K, x, y, t, frame = 0, pose = {}, key = '', hdf) {
+  if (drawHDHero(K, x, y, t, hdf != null ? hdf : hdHeroFrame('idle', frame, pose))) return;
   const oc = SUN_HEROES.includes(t) ? '#4a2a4a' : undefined, f = frame % 4;
   const c = sprite('h|' + t + '|' + f + '|' + key + '|' + JSON.stringify(pose), BW, BH, C => spr(C, rr => chibi(rr, OX, OY, t, f, pose), oc));
   K.drawImage(c, x - OX, y - OY, BW, BH);
@@ -84,7 +96,7 @@ export function drawHero(K, cx, top, t, kind, frame, flip) {
   const pose = poseOf(kind, frame);
   K.save();
   if (flip) { K.translate(cx * 2, 0); K.scale(-1, 1); }
-  drawChibi(K, cx - 9, top + (pose.bob || 0), t, frame, pose);
+  drawChibi(K, cx - 9, top + (pose.bob || 0), t, frame, pose, '', hdHeroFrame(kind, frame, pose));
   K.restore();
 }
 // Big friendly bat monster (2x). wave = faster flap.
@@ -137,7 +149,14 @@ const MON = {
     r(x + 8, y + 8, 4, 1, '#7a1430'); r(x + 8, y + 9, 1, 1, '#fff'); r(x + 11, y + 9, 1, 1, '#fff'); r(x + 3, y + 22 + b, 5, 2, '#14101c'); r(x + 12, y + 22 + b, 5, 2, '#14101c');
   }
 };
+// Painted monster frames: 0 and 1 are the two animation poses, 2 (when there is one) wears the sunglasses or crown.
+function drawHDMon(K, type, cx, y, f, opt) {
+  const a = charArt('m_' + type); if (!a) return false;
+  const fr = opt.shades && a.meta.n > 2 ? 2 : f % 2;
+  drawCharFrame(K, a, fr, cx, y, opt.flip ? cx : null); return true;
+}
 export function drawMon(K, type, cx, y, f, opt = {}) {
+  if (drawHDMon(K, type, cx, y, f, opt)) return;
   if (type === 'bat') return drawBatBig(K, cx, y, f);
   const fn = MON[type] || SUN_MON[type]; if (!fn) return;
   const wide = type === 'dracula' ? 20 : SUN_WIDE[type] || 16, bw = wide + 12, bh = 52, ox = 6, oy = 16;

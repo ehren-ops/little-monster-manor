@@ -1,6 +1,8 @@
 // Sharper graphics. The art is drawn small, doubled with the Scale2x pixel-art method (which rounds off
 // staircase edges instead of just making blocks bigger), then given a little light from above.
-export const HI = 2;
+import { hdOn, HD_PPU } from './hd.js';
+// HD draws everything at 5 backing pixels per world unit (to match the painted art). Classic stays at 2.
+export const HI = hdOn ? HD_PPU : 2;
 
 const blank = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 // Give a screen canvas twice the pixels while the drawing code keeps using its small coordinates.

@@ -1,7 +1,7 @@
 // Level play: walking, platforms and links (ladders, stairs, hops, gears, the well), hotspots, the path-guard monster, key pieces, the exit.
 import { R, W, H, glow, fog } from './render.js';
 import { drawHero, drawMon } from './sprites.js';
-import { buildRoom, drawDynamic } from './rooms.js';
+import { buildRoom, drawDynamic, roomScale } from './rooms.js';
 import { HI, hiCanvas } from './hires.js';
 import { Loop, input, fitCanvas, bindKeys, holdButton } from './engine.js';
 import { runPuzzle, getRunStats } from './puzzles/core.js';
@@ -12,7 +12,7 @@ import { LEVELS } from './levels.js';
 import { SUNNY } from './levels-sunny.js';
 import { sunny, wk } from './world.js';
 import { react, drawReactions } from './reactions.js';
-import { storyOn, storyRoom, drawRoom, drawHeroArt, drawBatArt, SS } from './storybook.js';
+import { hdOn, preloadRooms, preloadChars } from './hd.js';
 const rooms = () => sunny() ? SUNNY : LEVELS;
 
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ function drawFireflies() {
   const fly1 = (x, y, i) => {
     if (G.level.sunny) { const w = (t >> 3) + i & 1 ? 2 : 4, c = WINGS[i], px = Math.round(x), py = Math.round(y); glow(K, px, py, 8, 'rgba(255,255,255,0.45)'); r(px - w, py - 3, w, 4, c); r(px + 1, py - 3, w, 4, c); r(px - w + 1, py + 1, w - 1, 2, c); r(px + 1, py + 1, w - 1, 2, c); r(px, py - 3, 1, 6, '#4a2350'); r(px - 1, py - 4, 1, 1, '#4a2350'); r(px + 1, py - 4, 1, 1, '#4a2350'); return; }
     const b = 0.6 + 0.4 * Math.sin(t / 9 + i * 2);
-    if (G.level.story2) { glow(K, x, y, 5 + b * 2, 'rgba(220,255,120,' + (0.3 + b * 0.25).toFixed(2) + ')'); K.fillStyle = '#f8ffc8'; K.beginPath(); K.arc(x, y, 0.8, 0, 7); K.fill(); return; }
+    if (hdOn) { glow(K, x, y, 5 + b * 2, 'rgba(220,255,120,' + (0.3 + b * 0.25).toFixed(2) + ')'); K.fillStyle = '#f8ffc8'; K.beginPath(); K.arc(x, y, 0.8, 0, 7); K.fill(); return; }
     glow(K, x, y, 6 + b * 2, 'rgba(220,255,120,' + (0.20 + b * 0.2).toFixed(2) + ')'); r(Math.round(x) - 1, Math.round(y) - 1, 2, 2, '#f4ffb0'); r(Math.round(x) - 2 - (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); r(Math.round(x) + 1 + (t >> 2 & 1), Math.round(y) - 2, 1, 1, '#c8d8ff'); };
   G.ff.forEach(s => {
     if (all) fly1(G.x + Math.cos(t / 40 + s.i * 1.26) * 17, G.y - 18 + Math.sin(t / 27 + s.i * 1.9) * 13, s.i);
@@ -98,10 +98,8 @@ function fit() {
   const bw = well.clientWidth || innerWidth, bh = well.clientHeight || innerHeight;
   scale = Math.max(1, Math.min(bh / H, bw / W));
   VW = Math.max(W, Math.min(G ? G.level.w : 512, Math.ceil(bw / scale)));
-  const art = G && G.level.story2;
-  if (art) { if (cv.width !== VW * SS || cv.height !== H * SS) { cv.width = VW * SS; cv.height = H * SS; } }
-  else if (cv.width !== VW * HI || cv.height !== H * HI) hiCanvas(cv, VW, H);
-  cv.style.imageRendering = art ? 'auto' : '';
+  if (cv.width !== VW * HI || cv.height !== H * HI) hiCanvas(cv, VW, H);
+  cv.style.imageRendering = hdOn ? 'auto' : '';
   cv.style.width = Math.round(VW * scale) + 'px'; cv.style.height = Math.round(H * scale) + 'px';
   if (G) G.cam.x = Math.max(0, Math.min(G.level.w - VW, G.cam.x));
 }
@@ -150,8 +148,9 @@ function camUpdate() {
 export function startLevel(id, callbacks) {
   setup(); cb = callbacks || {};
   let level = rooms().find(l => l.id === id); const ls = levelState(id), k = wk();
-  if (storyOn(id)) level = storyRoom(level);
-  bg = level.story2 ? null : buildRoom(level);
+  bg = buildRoom(level);
+  const list = rooms(), i = list.indexOf(level); preloadRooms(list.slice(i, i + 2));
+  preloadChars(['h_' + (k.hero || (level.sunny ? 'ro' : 'vp'))].concat(level.monster ? ['m_' + level.monster.type] : []));
   G = { level, ls, p: level.start.p, x: level.start.x, y: 0, dir: 1, moving: false, cam: { x: 0, y: 0 }, t: 0, goal: null, steps: [], trav: null, linkCool: 0, busy: false, cool: 0, cheer: 0, fly: [], hud: pieces(id), mon: { t: 0, state: ls.monster ? 'gone' : 'idle', x: level.monster ? level.monster.x : 0, d: level.monster && level.monster.dir === 'left' ? 1 : -1, wait: 0 }, ended: false, vine: 0, idle: 0, pop: null, fx: [], ff: fireflySpots(level) };
   ls.ff = ls.ff || {};
   const sv = k.x != null && !ls.done && k.p && level.platforms.find(p => p.id === k.p);
@@ -442,8 +441,7 @@ function drawMonster() {
   else { const pulse = (Math.sin(t / 54 * Math.PI * 2) + 1) / 2; glow(K, x, y + 8, 22 + pulse * 5, 'rgba(255,224,138,' + (0.10 + pulse * 0.16).toFixed(3) + ')'); }
   const shades = (m.type === 'dracula' || m.type === 'sunbeam') && G.mon.state === 'leaving'; // sunglasses, or the crown
   { const fl = plat(m.p).y, sw = flyer || m.type === 'gargoyle' ? 9 : 14; K.fillStyle = 'rgba(0,0,0,0.28)'; K.beginPath(); K.ellipse(x, fl + 2, sw, 2.5, 0, 0, 7); K.fill(); }
-  if (G.level.story2) drawBatArt(K, x, y + 6, t * (G.mon.state === 'leaving' ? 2 : 1));
-  else drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
+  drawMon(K, m.type, x, y, f, { flip: G.mon.d < 0, shades });
   if (G.mon.state === 'leaving' && G.mon.t < 70) { const r = R(K); const hy = y - 8 - (G.mon.t % 30) / 3; r(x - 2, hy, 2, 2, '#ff9ac0'); r(x, hy - 1, 2, 2, '#ff9ac0'); r(x + 2, hy, 2, 2, '#ff9ac0'); r(x - 1, hy + 2, 4, 1, '#ff9ac0'); }
 }
 function drawHeroLayer() {
@@ -453,7 +451,6 @@ function drawHeroLayer() {
   else if (T) { const lt = T.lk.type; if (lt === 'ladder' || lt === 'vine' || (lt === 'well' && T.ty < T.fy)) { kind = 'climb'; fr = Math.floor(G.t / 8); } else if (lt === 'stairs') { kind = 'walk'; fr = Math.floor(G.t / 7); } else if (lt === 'hop' || lt === 'well') { kind = 'cheer'; fr = Math.floor(G.t / 6); } }
   else if (G.moving) { kind = 'walk'; fr = Math.floor(G.t / 7); }
   const hero = wk().hero || (G.level.sunny ? 'ro' : 'vp');
-  if (G.level.story2) { drawHeroArt(K, snap(G.x), snap(G.y), kind, G.t, G.dir < 0); return; }
   const top = G.y - (FEET - HERO_TOP) + (hero === 'gh' ? Math.round(Math.sin(G.t / 18) * 2) - 1 : 0);
   const r = R(K); if (!T || T.lk.type === 'stairs') r(snap(G.x) - 8, snap(G.y), 16, 2, 'rgba(0,0,0,0.3)');
   const ea = G.exitAnim; let ey = 0, ex = 0; if (ea) { ey = ea.kind === 'lift' ? -ea.t * 1.4 : -Math.sin(Math.min(1, ea.t / 70) * Math.PI / 2) * 40; ex = ea.kind === 'glide' ? ea.t * 1.6 : 0; }
@@ -461,7 +458,7 @@ function drawHeroLayer() {
 }
 function drawHud() {
   const r = R(K); const hw = 34, light = G.level.sunny;
-  const small = G.level.story2 ? 0.55 : 1; // the painted room keeps its corner clear so the cat portrait shows
+  const small = 1;
   K.save(); K.scale(small, small); r(4, 4, hw, 34, light ? 'rgba(255,255,255,0.88)' : 'rgba(8,4,16,0.7)'); r(4, 4, hw, 1, '#c89a3a'); r(4, 37, hw, 1, '#c89a3a');
   drawItem(K, itemKey(), G.hud, 6, 6, 30, light ? '#e6cfe0' : '#4a3d6e');
   if ((wk().eggs || {})[G.level.id]) { const ex = 4 + hw + 4; r(ex, 5, 12, 12, G.level.sunny ? 'rgba(255,255,255,0.85)' : 'rgba(8,4,16,0.65)'); r(ex + 6, 7, 2, 8, '#ff9ac0'); r(ex + 3, 10, 8, 2, '#ff9ac0'); r(ex + 5, 9, 4, 4, '#ffd0e4'); }
@@ -476,16 +473,17 @@ function drawHud() {
 function render() {
   if (!G) return;
   const L = G.level, camX = snap(G.cam.x), camY = snap(G.cam.y);
-  const art = L.story2, S = art ? SS : HI;
-  K.setTransform(S, 0, 0, S, 0, 0); K.imageSmoothingEnabled = !!art; K.clearRect(0, 0, VW, H);
-  if (art) K.imageSmoothingQuality = 'high'; else K.drawImage(bg, camX * HI, camY * HI, VW * HI, H * HI, 0, 0, VW, H);
+  bg = buildRoom(L); // the painted room replaces the pixel one as soon as it has loaded
+  const s = roomScale(bg, L), painted = !(bg instanceof HTMLCanvasElement);
+  K.setTransform(HI, 0, 0, HI, 0, 0); K.imageSmoothingEnabled = painted; K.imageSmoothingQuality = 'high'; K.clearRect(0, 0, VW, H);
+  K.drawImage(bg, camX * s, camY * s, VW * s, H * s, 0, 0, VW, H);
   K.save(); K.translate(-camX, -camY);
-  const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine };
-  if (art) drawRoom(K, L, st); else drawDynamic(K, L, st);
-  G.fx = drawReactions(K, G.fx, L.sunny);
+  const st = { t: G.t, egg: eggOpen(), doneHs: G.ls.hs, doorOpen: doorOpen(), unlocked: G.vine >= 1, vine: G.vine, hd: painted };
+  drawDynamic(K, L, st);
+  G.fx = drawReactions(K, G.fx, L.sunny, painted);
   drawMonster(); drawHeroLayer(); drawFireflies();
   K.restore();
-  if (!art && !L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);
+  if (!L.sunny && (L.h === undefined || L.h <= H)) fog(K, G.t, camX);
   if (!L.sunny) shade();
   K.imageSmoothingEnabled = false; // puzzle pieces and arrows stay crisp
   drawMazeGlow(camX, camY);
