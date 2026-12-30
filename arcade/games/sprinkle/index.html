@@ -43,14 +43,15 @@
 <script src="ui.js"></script>
 <script src="actors3d.js"></script>
 <script src="extras.js"></script>
+<script src="journey.js"></script>
 <script src="game.js"></script>
 <script src="troll.js"></script>
 <script src="turns.js"></script>
 <script>
-$('help').onclick=()=>ask('How to play','Draw a card and hop to the next square of that color. Double cards go to the second one. Follow the arrows and count your hops. Mega treat cards take you to a giant treat where you count and feast. Eat candies for points. Eat the same candy twice in a row for a combo. Every 10 candy points fills your Sprinkle Meter for a bonus burst. Watch out for sticky spills, gnomes and honey. First to the Sugar Castle gets 10 bonus points, and the highest score wins.',['Got it']);
+$('help').onclick=()=>ask('How to play','Draw a card and hop to the next square of that color. Double cards go to the second one. Follow the arrows and count your hops. Mega treat cards take you to a giant treat where you count and feast. Eat candies for points. Eat the same candy twice in a row for a combo. Every 10 candy points fills your Sprinkle Meter for a bonus burst. Watch out for sticky spills, gnomes, honey and taffy pits. Turn on tap to count on the start screen for little ones. Your game saves after every turn. First to the Sugar Castle gets 10 bonus points, and the highest score wins.',['Got it']);
 
 window.PADCFG={
-  prefer:()=>['modal','setup'].map(i=>document.getElementById(i)).filter(m=>m&&!m.hidden).map(m=>m.querySelector('.go,.big,button.primary')||[...m.querySelectorAll('button')].pop())[0]||document.getElementById('deck'),
+  prefer:()=>document.getElementById('tap')||['modal','setup'].map(i=>document.getElementById(i)).filter(m=>m&&!m.hidden).map(m=>m.querySelector('.go,.big,button.primary')||[...m.querySelectorAll('button')].pop())[0]||document.getElementById('deck'),
   on:{x:()=>document.getElementById('find').click(),y:()=>document.getElementById('mapbtn').click()},
   rstick:(x,y,dt)=>{cam.yaw+=x*2.2*dt;cam.intro=0;cam.user=Math.max(.6,Math.min(2,cam.user+y*dt))},
   help:[['Draw a card','{a}'],['Look around','Right stick'],['Find me','{x}'],['Map','{y}']]

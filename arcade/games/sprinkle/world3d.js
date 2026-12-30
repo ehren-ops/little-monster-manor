@@ -137,6 +137,10 @@ tiles.forEach(t=>{
   const c=t.type==='honey'?'#ffb81f':COLORS[t.col].c;
   staticMesh(G.cyl,M('#ffffff'),p.x,p.y+.3,p.z,2.45,.45,2.45);
   staticMesh(G.cyl,M(c,{shininess:120,specular:0xaaaaaa}),p.x,p.y+.48,p.z,2.1,.4,2.1);
+  if(t.type==='taffy'){
+    [[2.3,'#ff4fa8'],[1.55,'#8fe3d0'],[.8,'#ff4fa8']].forEach(([r,k])=>staticMesh(G.torus,M(k,{shininess:150,specular:0xffffff}),p.x,p.y+.62,p.z,r*.85,r*.85,.7).rotation.x=Math.PI/2);
+    for(let i=0;i<4;i++){const a=i*1.6+t.i,s=mesh(G.cyl,M('#ff8fd0',{shininess:150}),p.x+Math.cos(a)*1.5,p.y+1,p.z+Math.sin(a)*1.5,.14,.9,.14);anim.push(tm=>{const k=.6+Math.abs(Math.sin(tm*1.8+i))*.7;s.scale.set(.2-k*.07,k,.2-k*.07);s.position.y=p.y+.6+k/2})}
+  }
   if(t.type==='honey'){
     for(let i=0;i<5;i++){const a=i*1.3+t.i;staticMesh(G.sphere,M('#ffc12e',{shininess:140,specular:0xffffff}),p.x+Math.cos(a)*2.2,p.y+.35,p.z+Math.sin(a)*2.2,1,.3,1)}
     const drop=mesh(G.sphere,M('#ffb000',{shininess:140}),p.x+1.2,p.y+4,p.z,.25,.4,.25);

@@ -69,6 +69,8 @@ tiles.forEach((t,idx)=>{
     t.eaten=false;t.pile=R()<.22;
   }
 });
+// sticky taffy pits beside the sand traps: land on one and you miss a turn
+S2.filter(t=>t.y>=765&&t.y<=935&&t!==S2[S2.length-1]).filter((t,i)=>i%4===1).forEach(t=>{t.type='taffy';t.treat=null});
 // colors repeat in a fixed order so hops stay short enough to count
 (function(){const depth=new Map([[0,0]]),q=[0];
   while(q.length){const i=q.shift();tiles[i].next.forEach(n=>{if(!depth.has(n)){depth.set(n,depth.get(i)+1);q.push(n)}})}

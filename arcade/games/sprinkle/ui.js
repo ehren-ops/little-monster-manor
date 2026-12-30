@@ -45,6 +45,7 @@ function showSetup(onStart){
     <h2 class="logo">Sprinkle<br class="brk"> Kingdom</h2>
     <p class="tag">Who is going on the candy adventure?</p>
     <div id="rows"></div>
+    <label class="tapopt"><input type="checkbox" id="tapopt"> 👆 Tap to count each hop (little ones)</label>
     <button id="go">🍭 Start the adventure</button></div>`;
     const rows=m.querySelector('#rows');
     S.forEach((s,i)=>{
@@ -70,6 +71,15 @@ function showSetup(onStart){
       rows.appendChild(r);
     });
     m.scrollTop=st;
+    const box=m.querySelector('#tapopt');box.checked=tapOn;box.onchange=()=>setTap(box.checked);
+    const saved=loadSave();
+    if(saved){
+      const b=document.createElement('button');b.id='resume';b.className='go';
+      b.textContent='▶ Continue: '+saved.players.map(p=>p.emoji+' '+p.name).join(', ');
+      b.onclick=()=>{m.hidden=true;resumeGame(saved)};
+      m.querySelector('.tag').after(b);
+      m.querySelector('#go').textContent='🍭 Start a new adventure';
+    }
     m.querySelector('#go').onclick=()=>{
       const act=S.filter(s=>s.on);
       if(act.length<1){return}

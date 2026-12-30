@@ -57,14 +57,14 @@ function showFace(c){
   f.classList.toggle('mega',c.k==='mega');
 }
 async function play(){
-  try{await playInner()}catch(e){console.error(e);dismissTroll(true);clearRoute();cam.feature=null;$('modal').hidden=true;extraTurn=false;busy=false;if(!over)endTurn()}
+  try{await playInner()}catch(e){console.error(e);cancelTap();dismissTroll(true);clearRoute();cam.feature=null;$('modal').hidden=true;extraTurn=false;busy=false;if(!over)endTurn()}
 }
 async function playInner(){
   if(busy||over)return;
   busy=true;cam.intro=0;$('deck').disabled=true;$('deck').querySelector('.lbl').textContent='Drawing...';
   const p=players[turn];extraTurn=false;focus(p);
   if(p.skip>0){
-    p.skip--;pop('🍯','Stuck!',`${p.name} is stuck in the honey`,'#e9961f');say(`${p.name} is stuck in the honey. Squish squish.`);
+    const goo=p.stuck==='taffy'?'taffy':'honey';p.skip--;p.stuck=null;pop(goo==='taffy'?'🕸️':'🍯','Stuck!',`${p.name} is stuck in the ${goo}`,goo==='taffy'?'#e8386d':'#e9961f');say(`${p.name} is stuck in the ${goo}. Squish squish.`);
     await wait(1600);return endTurn();
   }
   const c=drawCard(p);showFace(c);sfx('card',{v:.9});sfx('pop',{v:.35,wait:.2});
@@ -106,12 +106,12 @@ function announce(p,again){
 }
 function endTurn(){
   if(!extraTurn)turn=(turn+1)%players.length;
-  drawScore();busy=false;
+  drawScore();busy=false;saveGame();
   const p=players[turn];focus(p);announce(p,extraTurn);
   if(p.cpu)setTimeout(play,3000);
 }
 function finish(p){
-  over=true;addPts(p,10);rain();
+  over=true;clearSave();addPts(p,10);rain();
   const f=CASTLE;burst(f.x,f.y,['🎉','✨','💖','🌈','⭐','🍭','🎊','💜'],'sparkle',80);
   sfx('win',{v:1});sfx('clap',{v:.8,wait:.8});SND.duck(4,.35);
   const sorted=[...players].sort((a,b)=>b.pts-a.pts);
@@ -122,15 +122,23 @@ function finish(p){
   m.hidden=false;$('again').onclick=()=>{m.hidden=true;newGame()};
 }
 function newGame(){
-  dismissTroll(true);players.forEach(removeToken);cam.who=null;cam.feature=null;cam.zoom=1;cam.yaw=0;clearRoute();
+  dismissTroll(true);players.forEach(removeToken);cam.who=null;cam.feature=null;cam.zoom=1;cam.yaw=0;clearRoute();cancelTap();
   showSetup(cfg=>{
     players=cfg.map((c,i)=>({...c,pos:0,trail:[],pts:0,candies:0,meter:0,skip:0,last:null,streak:0}));
     players.forEach(mkToken);players.forEach(p=>place(p,0));
-    resetCandy();turn=0;over=false;busy=false;extraTurn=false;
+    resetCandy();turn=0;over=false;busy=false;extraTurn=false;seenLands=new Set(['PEPPERMINT FOREST']);saveGame();
     $('cardface').textContent='?';drawScore();focus(players[0]);snapCam();flyover();
     const p=players[0];announce(p,false);
     if(p.cpu)setTimeout(play,5200);
   });
+}
+function resumeGame(s){
+  players=s.players.map(p=>({...p,trail:[...p.trail]}));players.forEach(mkToken);players.forEach(p=>place(p,p.pos));
+  resetCandy();s.eaten.forEach(i=>{const t=tiles[i];if(t){t.eaten=true;removeCandy(t)}});
+  seenLands=new Set(s.seen);turn=s.turn;over=false;busy=false;extraTurn=false;
+  $('cardface').textContent='?';drawScore();focus(players[turn]);snapCam();
+  const p=players[turn];announce(p,s.again);
+  if(p.cpu)setTimeout(play,3000);
 }
 $('deck').addEventListener('click',()=>{if(!players[turn].cpu&&Date.now()>readyAt)play()});
 resetCandy();requestAnimationFrame(frame);newGame();

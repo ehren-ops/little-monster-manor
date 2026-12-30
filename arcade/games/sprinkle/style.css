@@ -153,3 +153,11 @@ button:disabled{opacity:.55;filter:grayscale(.3)}
 #modal.troll{background:transparent}
 #modal.troll .box h2{font-size:19px}
 @media (orientation:landscape){#modal.troll{justify-content:flex-end}#modal.troll .box{max-width:290px;padding:12px}}
+
+/* tap to count, saved game */
+#tap{position:absolute;z-index:30;transform:translate(-50%,-50%);width:clamp(96px,14vmin,150px);height:clamp(96px,14vmin,150px);border-radius:50%;border:6px solid #fff;background:var(--pc,#ff5fb8);color:#fff;font:700 clamp(34px,6vmin,62px)/1 Fredoka,system-ui,sans-serif;box-shadow:0 8px 0 rgba(0,0,0,.25);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:tappulse 1s ease-in-out infinite;text-shadow:0 2px 0 rgba(0,0,0,.3);touch-action:manipulation}
+#tap span{font-size:.6em}
+@keyframes tappulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+#resume{display:block;width:100%;margin:0 0 12px;padding:14px 16px;border:4px solid #fff;border-radius:24px;background:#2fb985;color:#fff;font:700 clamp(17px,2.6vmin,26px) Fredoka,system-ui,sans-serif;box-shadow:0 6px 0 rgba(0,0,0,.2);cursor:pointer}
+.tapopt{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;font-weight:600;color:#5b2a86;cursor:pointer}
+.tapopt input{width:24px;height:24px;accent-color:#ff5fb8}

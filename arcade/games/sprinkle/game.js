@@ -1,7 +1,7 @@
 let players=[],turn=0,busy=false,over=false,extraTurn=false;
 function drawScore(){
   $('score').innerHTML=players.map((p,i)=>`<span class="pill ${i===turn&&!over?'on':''}" style="--pc:${p.color}">
-   <b>${p.emoji} ${p.name}</b> <em>${p.pts}</em>${p.skip?' 🍯':''}
+   <b>${p.emoji} ${p.name}</b> <em>${p.pts}</em>${p.skip?(p.stuck==='taffy'?' 🕸️':' 🍯'):''}
    <span class="meter" title="Sprinkle Meter"><i style="width:${Math.min(100,p.meter*10)}%"></i></span></span>`).join('');
 }
 async function chooseFork(p,t){
@@ -10,11 +10,12 @@ async function chooseFork(p,t){
   const i=await ask(f.title,f.text,f.opts,pick);
   return t.fork[i];
 }
-async function stepForward(p){
+async function stepForward(p,num){
   const t=tiles[p.pos];
   if(!t.next.length)return false;
   let n=t.next[0];
   if(t.next.length>1)n=await chooseFork(p,t);
+  await tapStep(p,n,num);
   p.trail.push(p.pos);place(p,n);hop(p);focus(p);sfx('hop',{v:.55,rate:.9+(p.trail.length%8)*.06,fix:1});
   await wait(STEP);return true;
 }
@@ -43,7 +44,7 @@ async function walkForward(p,n){
   await preview(p,planSteps(p.pos,n),'#2fd39a','Go forward.');
   for(let k=0;k<n;k++){
     const forked=tiles[p.pos].next.length>1;
-    if(!await stepForward(p))break;countHop(k+1,p);
+    if(!await stepForward(p,k+1))break;countHop(k+1,p);
     if(forked)showRoute(p.pos,planSteps(p.pos,n-k-1),'#2fd39a');
   }
   clearRoute();
@@ -51,7 +52,7 @@ async function walkForward(p,n){
 async function walkBack(p,n){
   const back=p.trail.slice(-n).reverse();
   if(back.length){showRoute(p.pos,back,'#e8386d');const msg=`Go back. Count ${back.length} hop${back.length>1?'s':''}!`;say(msg);speak(msg);await wait(1500)}
-  for(let k=0;k<n&&p.trail.length;k++){place(p,p.trail.pop());focus(p);sfx('hop',{v:.5,rate:Math.max(.55,1-k*.06),fix:1});countHop(k+1,p);await wait(STEP)}
+  for(let k=0;k<n&&p.trail.length;k++){await tapStep(p,p.trail[p.trail.length-1],k+1);place(p,p.trail.pop());focus(p);sfx('hop',{v:.5,rate:Math.max(.55,1-k*.06),fix:1});countHop(k+1,p);await wait(STEP)}
   clearRoute();focus(p);
 }
 async function moveToColor(p,col,count){
@@ -59,7 +60,7 @@ async function moveToColor(p,col,count){
   await preview(p,planColor(p.pos,col,count),c.c,`Go to ${count>1?'the second ':''}${c.n}.`);
   while(true){
     const forked=tiles[p.pos].next.length>1;
-    if(!await stepForward(p))break;
+    if(!await stepForward(p,n+1))break;
     countHop(++n,p);
     const t=tiles[p.pos];
     if(t.type==='castle')break;
@@ -83,7 +84,7 @@ async function megaTrip(p){
   const info=MEGA[m.tile.mega];
   await preview(p,m.path,'#ffb300',`Off to the ${info.name.toLowerCase()}.`);
   let n=0;
-  for(const i of m.path){p.trail.push(p.pos);place(p,i);focus(p);sfx('hop',{v:.55,rate:1+Math.min(12,n)*.05,fix:1});countHop(++n,p);await wait(STEP)}
+  for(const i of m.path){await tapStep(p,i,n+1);p.trail.push(p.pos);place(p,i);focus(p);sfx('hop',{v:.55,rate:1+Math.min(12,n)*.05,fix:1});countHop(++n,p);await wait(STEP)}
   clearRoute();
 }
 async function megaFeast(p,t){
@@ -160,6 +161,7 @@ const FX={
   sour:'Sour lemon! Pucker up and drop 2 points.',honey:'Sticky honey! Glooop. You miss your next turn.',
   dance:'Gummy bear dance party! Go again!',bakery:'The gingerbread baker gives you a fresh cookie!'};
 async function land(p,depth=0){
+  await arrive(p);
   const t=tiles[p.pos];
   if(t.type!=='plain'&&t.type!=='start'&&FX[t.type])say(FX[t.type]);
   const mv={hill:[4,1],slide:[6,1],hiccup:[2,1],sneeze:[-3,1]}[t.type];
@@ -170,7 +172,9 @@ async function land(p,depth=0){
     if(mv[0]>0)await walkForward(p,mv[0]);else await walkBack(p,-mv[0]);
     return land(p,depth+1);
   }
-  if(t.type==='honey'){p.skip=1;sfx('honey',{v:.9});sfx('back',{v:.6,wait:.3});burst(t.x,t.y,['🍯','💧','🍯'],'sparkle',30);await wait(900);drawScore()}
+  if(t.type==='taffy'){p.skip=1;p.stuck='taffy';pop('🕸️','Sticky Taffy!','Miss your next turn','#e8386d');say('Stretch! Snap! Stuck in the taffy.');speak('You are stuck in the taffy!');
+    sfx('honey',{v:.9});sfx('back',{v:.6,wait:.3});burst(t.x,t.y,['🕸️','💗','🕸️'],'sparkle',30);await wait(1800);drawScore()}
+  else if(t.type==='honey'){p.skip=1;p.stuck='honey';sfx('honey',{v:.9});sfx('back',{v:.6,wait:.3});burst(t.x,t.y,['🍯','💧','🍯'],'sparkle',30);await wait(900);drawScore()}
   else if(t.type==='dance'){extraTurn=true;burst(t.x,t.y,['🎵','🎶','💃','🎵'],'sparkle',40);sfx('good',{v:.8});await wait(1000)}
   else if(t.type==='sour'){addPts(p,-2);burst(t.x,t.y,['🍋','💦','😖'],'sparkle',36);sfx('sour',{v:.8});await wait(900)}
   else if(t.type==='bakery'&&!t.eaten){

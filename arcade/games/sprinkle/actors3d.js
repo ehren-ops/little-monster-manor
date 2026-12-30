@@ -1,6 +1,6 @@
 // ---- collectible candy, player tokens, effects and camera
-const ICON={hill:'☁️',slide:'🌈',sneeze:'🤧',dance:'🧸',hiccup:'🫧',story:'📖',mega:'🌟',sour:'🍋',bakery:'🏠',start:'🚩'};
-const TILE_HINT={hill:'+4',slide:'+6',sneeze:'-3',hiccup:'+2',sour:'-2'};
+const ICON={hill:'☁️',slide:'🌈',sneeze:'🤧',dance:'🧸',hiccup:'🫧',story:'📖',mega:'🌟',sour:'🍋',bakery:'🏠',start:'🚩',taffy:'🕸️'};
+const TILE_HINT={hill:'+4',slide:'+6',sneeze:'-3',hiccup:'+2',sour:'-2',taffy:'STUCK'};
 function candyModel(e,i){
   const g=new THREE.Group(),c=CC[i%6],add=(geo,m,x,y,z,sx,sy,sz)=>mesh(geo,m,x,y,z,sx,sy,sz,g);
   const gloss=col=>M(col,{shininess:140,specular:0xffffff});
@@ -31,7 +31,7 @@ tiles.forEach(t=>{
   if(t.type==='plain'||t.type==='castle'||t.type==='honey'&&false)return;
   const s=sprite(t.type==='honey'?'🍯':ICON[t.type],2.4,x,t.h+2.6,z);
   anim.push(tm=>s.position.y=t.h+2.6+Math.sin(tm*2+t.i)*.3);
-  if(TILE_HINT[t.type])sprite(TILE_HINT[t.type],1.3,x,t.h+4.3,z,scene,'#ffffff',t.type==='sneeze'||t.type==='sour'?'#e8386d':'#1f9a6e');
+  if(TILE_HINT[t.type])sprite(TILE_HINT[t.type],1.3,x,t.h+4.3,z,scene,'#ffffff',['sneeze','sour','taffy'].includes(t.type)?'#e8386d':'#1f9a6e');
 });
 [F1,F2].forEach(t=>{sprite('🔀',2.4,WX(t.x),t.h+4.8,WZ(t.y))});
 // ---- tokens
