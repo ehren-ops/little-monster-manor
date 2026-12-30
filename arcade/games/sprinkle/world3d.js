@@ -89,7 +89,7 @@ function bake(){
 // ---- sky and ground
 scene.background=canvasTex(4,256,(c)=>{const g=c.createLinearGradient(0,0,0,256);
   g.addColorStop(0,'#9d7bff');g.addColorStop(.3,'#c9a6ff');g.addColorStop(.55,'#ffc4ea');g.addColorStop(1,'#ffe9f6');c.fillStyle=g;c.fillRect(0,0,4,256)});
-const REGION=[[145,'#ff9fd6'],[72,'#c79bff'],[28,'#ffb36b'],[5,'#ff9fd0'],[-25,'#b99cff'],[-55,'#8fd9ff'],[-150,'#ffd59a']];
+const REGION=[[150,'#ffe6ee'],[86,'#ffe6ee'],[78,'#d9b3ff'],[53,'#d9b3ff'],[47,'#d9a47c'],[17,'#d9a47c'],[10,'#ffc2ea'],[-5,'#ffc2ea'],[-11,'#ffdf9e'],[-28,'#ffdf9e'],[-34,'#bb9cff'],[-57,'#bb9cff'],[-63,'#eebb8e'],[-87,'#eebb8e'],[-93,'#d6f0ff'],[-160,'#d6f0ff']];
 (function ground(){
   const g=new THREE.PlaneGeometry(300,320,60,160);g.rotateX(-Math.PI/2);
   const pos=g.attributes.position,col=[],a=new THREE.Color(),b=new THREE.Color();

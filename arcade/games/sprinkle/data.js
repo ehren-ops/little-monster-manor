@@ -73,7 +73,7 @@ tiles.forEach((t,idx)=>{
 (function(){const depth=new Map([[0,0]]),q=[0];
   while(q.length){const i=q.shift();tiles[i].next.forEach(n=>{if(!depth.has(n)){depth.set(n,depth.get(i)+1);q.push(n)}})}
   tiles.forEach(t=>t.col=depth.get(t.i)%6)})();
-// giant treat landmarks on the stretches everyone travels
-const MEGA_TILES=[[S0,.35,'strawberry'],[S0,.8,'marshmallow'],[S2,.33,'fountain'],[S2,.74,'sundae'],[S4,.55,'cupcake']].map(([seg,f,key])=>{
+// giant treat landmarks, each in its matching land
+const MEGA_TILES=[[S0,.35,'strawberry'],[S0,.9,'fountain'],[S2,.2,'marshmallow'],[S4,.3,'cupcake'],[S4,.75,'sundae']].map(([seg,f,key])=>{
   const t=seg[Math.round(f*(seg.length-1))];t.type='mega';t.mega=key;t.treat=null;return t});
 if(typeof module!=='undefined')module.exports={tiles,S0,B1,B2,S2,B3,B4,S4};
