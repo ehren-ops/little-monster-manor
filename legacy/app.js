@@ -252,7 +252,7 @@
   }
 
   // ../js/hd-assets.js
-  var HD_ROOMS = { "d1": "d1.9e159f8d.jpg", "d2": "d2.eb1c7128.jpg", "d3": "d3.964aef77.jpg", "d4": "d4.534c1a28.jpg", "d5": "d5.1fd0724a.jpg", "d6": "d6.f970fc8d.jpg", "d7": "d7.9130ef77.jpg", "s1": "s1.8299ae0f.jpg", "s2": "s2.791455fd.jpg", "s3": "s3.9c7d4c7f.jpg", "s4": "s4.bf2d01e4.jpg", "s5": "s5.ff9c7223.jpg", "s6": "s6.fb808dcb.jpg", "s7": "s7.85c128bb.jpg" };
+  var HD_ROOMS = { "d1": "d1.f48c612c.jpg", "d2": "d2.2b63ae36.jpg", "d3": "d3.964aef77.jpg", "d4": "d4.8860a782.jpg", "d5": "d5.1fd0724a.jpg", "d6": "d6.f970fc8d.jpg", "d7": "d7.2b105031.jpg", "s1": "s1.5d74f002.jpg", "s2": "s2.dc12e93b.jpg", "s3": "s3.9c7d4c7f.jpg", "s4": "s4.511dc719.jpg", "s5": "s5.ff9c7223.jpg", "s6": "s6.fb808dcb.jpg", "s7": "s7.5ace85cf.jpg" };
   var HD_CHARS = { "h_br": { "n": 4, "cw": 240, "ch": 390, "box": [-12, -9, 24, 39], "file": "h_br.1a2c3ec6.webp" }, "h_cl": { "n": 4, "cw": 280, "ch": 480, "box": [-14, -18, 28, 48], "file": "h_cl.201f6288.webp" }, "h_co": { "n": 4, "cw": 280, "ch": 390, "box": [-14, -8, 28, 39], "file": "h_co.dc1156ce.webp" }, "h_fr": { "n": 4, "cw": 280, "ch": 410, "box": [-14, -11, 28, 41], "file": "h_fr.9caec40a.webp" }, "h_gh": { "n": 4, "cw": 260, "ch": 330, "box": [-13, -3, 26, 33], "file": "h_gh.e86ccc64.webp" }, "h_lu": { "n": 4, "cw": 360, "ch": 420, "box": [-18, -12, 36, 42], "file": "h_lu.21b76ea3.webp" }, "h_ro": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_ro.f41251ef.webp" }, "h_so": { "n": 4, "cw": 260, "ch": 400, "box": [-13, -10, 26, 40], "file": "h_so.b811ef9c.webp" }, "h_sp": { "n": 4, "cw": 300, "ch": 430, "box": [-15, -13, 30, 43], "file": "h_sp.bc58b6fb.webp" }, "h_vp": { "n": 4, "cw": 260, "ch": 420, "box": [-13, -12, 26, 42], "file": "h_vp.4cecc266.webp" }, "h_wa": { "n": 4, "cw": 360, "ch": 470, "box": [-18, -17, 36, 47], "file": "h_wa.9136b1dc.webp" }, "h_wi": { "n": 4, "cw": 320, "ch": 480, "box": [-16, -18, 32, 48], "file": "h_wi.1100e330.webp" }, "m_bat": { "n": 2, "cw": 400, "ch": 210, "box": [-20, -4, 40, 21], "file": "m_bat.2f301630.webp" }, "m_chirp": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -6, 40, 43], "file": "m_chirp.80d8073b.webp" }, "m_dracula": { "n": 3, "cw": 480, "ch": 580, "box": [-24, -5, 48, 58], "file": "m_dracula.b200b651.webp" }, "m_flora": { "n": 2, "cw": 400, "ch": 430, "box": [-20, -8, 40, 43], "file": "m_flora.b48d7587.webp" }, "m_gargoyle": { "n": 2, "cw": 440, "ch": 430, "box": [-22, -4, 44, 43], "file": "m_gargoyle.29c3e790.webp" }, "m_knight": { "n": 2, "cw": 460, "ch": 480, "box": [-23, -5, 46, 48], "file": "m_knight.85686b8e.webp" }, "m_ladybug": { "n": 2, "cw": 440, "ch": 500, "box": [-22, -7, 44, 50], "file": "m_ladybug.029f2b27.webp" }, "m_owl": { "n": 2, "cw": 400, "ch": 410, "box": [-20, -4, 40, 41], "file": "m_owl.e10c58c0.webp" }, "m_skeleton": { "n": 2, "cw": 320, "ch": 470, "box": [-16, -4, 32, 47], "file": "m_skeleton.f6078289.webp" }, "m_sunbeam": { "n": 3, "cw": 400, "ch": 620, "box": [-20, -13, 40, 62], "file": "m_sunbeam.d13b7680.webp" }, "m_swan": { "n": 2, "cw": 480, "ch": 510, "box": [-24, -8, 48, 51], "file": "m_swan.a1bc9774.webp" }, "m_twinkle": { "n": 2, "cw": 460, "ch": 400, "box": [-23, -3, 46, 40], "file": "m_twinkle.30047d08.webp" }, "m_unicorn": { "n": 2, "cw": 460, "ch": 630, "box": [-23, -18, 46, 63], "file": "m_unicorn.41cd5ca3.webp" }, "m_worm": { "n": 2, "cw": 380, "ch": 400, "box": [-19, -3, 38, 40], "file": "m_worm.0414955c.webp" } };
 
   // ../js/clips.js
@@ -1115,7 +1115,7 @@
     "d1/candles": [233, 46, 22, 58],
     "d1/cat": [112, 18, 37, 48],
     "d2/fire": [446, 71, 64, 39],
-    "d2/globe": [229, 65, 30, 44],
+    "d2/globe": [226, 63, 33, 47],
     "d2/ink": [500, 40, 44, 21],
     "d2/shelf": [82, 27, 61, 74],
     "d3/chandelier": [448, 117, 62, 50],
@@ -1146,7 +1146,7 @@
     "s2/fire": [444, 75, 66, 39],
     "s2/globe": [226, 60, 35, 47],
     "s2/ink": [500, 32, 44, 30],
-    "s2/shelf": [79, 15, 70, 97],
+    "s2/shelf": [79, 20, 68, 90],
     "s3/chandelier": [458, 117, 56, 43],
     "s3/mirror": [276, 30, 44, 72],
     "s3/portraits": [69, 194, 136, 50],
@@ -2238,6 +2238,136 @@
   }
   function hdSplash(K2, x) {
     ell(K2, x + 0.5, 253.5, 3.5, 0.6, "rgba(143,216,255,0.6)");
+  }
+  function hdSpark(K2, x, y, sun) {
+    const c = sun ? "#ffffff" : "#fff3b0", s = sun ? 2.6 : 1.6;
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.moveTo(x, y - s);
+    K2.quadraticCurveTo(x, y, x + s, y);
+    K2.quadraticCurveTo(x, y, x, y + s);
+    K2.quadraticCurveTo(x, y, x - s, y);
+    K2.quadraticCurveTo(x, y, x, y - s);
+    K2.fill();
+    if (sun) ell(K2, x, y, 0.6, 0.6, "#f0a400");
+  }
+  function hdTwinkle(K2, x, y, a, c) {
+    K2.globalAlpha = a;
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.moveTo(x, y - 4.5);
+    K2.quadraticCurveTo(x, y, x + 4.5, y);
+    K2.quadraticCurveTo(x, y, x, y + 4.5);
+    K2.quadraticCurveTo(x, y, x - 4.5, y);
+    K2.quadraticCurveTo(x, y, x, y - 4.5);
+    K2.fill();
+    K2.globalAlpha = 1;
+  }
+  function hdExitDoor(K2, x, y, w, h, t, sun) {
+    const arc = (ox, oy, ww, hh) => {
+      K2.beginPath();
+      K2.moveTo(ox, oy + hh);
+      K2.lineTo(ox, oy + ww / 2);
+      K2.arc(ox + ww / 2, oy + ww / 2, ww / 2, Math.PI, 0);
+      K2.lineTo(ox + ww, oy + hh);
+      K2.closePath();
+    };
+    const g = K2.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, "#fff8d8");
+    g.addColorStop(1, "#ffd98a");
+    arc(x + 2, y + 2, w - 4, h - 4);
+    K2.fillStyle = g;
+    K2.fill();
+    K2.lineWidth = 2;
+    K2.strokeStyle = sun ? "#ffffff" : "#2a2048";
+    arc(x + 1, y + 1, w - 2, h - 2);
+    K2.stroke();
+    ell(K2, x + w / 2, y + 34 + Math.sin(t / 16) * 1.5, 2.2, 2.2, "#ffffff");
+    ell(K2, x + 7, y + 18, 0.6, 0.6, "#ffffff");
+    ell(K2, x + w - 8, y + 42, 0.6, 0.6, "#ffffff");
+  }
+  function hdArrow(K2, mid, by, c) {
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.moveTo(mid - 5, by);
+    K2.lineTo(mid + 5, by);
+    K2.lineTo(mid + 5, by + 2);
+    K2.lineTo(mid + 2, by + 2);
+    K2.lineTo(mid + 2, by + 4);
+    K2.lineTo(mid + 4.5, by + 4);
+    K2.lineTo(mid, by + 10);
+    K2.lineTo(mid - 4.5, by + 4);
+    K2.lineTo(mid - 2, by + 4);
+    K2.lineTo(mid - 2, by + 2);
+    K2.lineTo(mid - 5, by + 2);
+    K2.closePath();
+    K2.lineJoin = "round";
+    K2.strokeStyle = "rgba(0,0,0,0.25)";
+    K2.lineWidth = 0.6;
+    K2.fill();
+    K2.stroke();
+  }
+  function hdVine(K2, x, top, bottom) {
+    K2.strokeStyle = "#3fa864";
+    K2.lineWidth = 2.4;
+    K2.lineCap = "round";
+    K2.beginPath();
+    K2.moveTo(x, bottom);
+    for (let y = bottom; y > top; y -= 4) K2.lineTo(x + Math.sin(y / 9) * 1.2, Math.max(top, y - 4));
+    K2.stroke();
+    for (let y = bottom - 6; y > top; y -= 10) {
+      ell(K2, x - 3.5, y, 3, 1.5, "#5fd08a", -0.5);
+      ell(K2, x + 3.5, y - 4, 3, 1.5, "#5fd08a", 0.5);
+    }
+  }
+  function hdHeart(K2, x, y, c) {
+    K2.fillStyle = c;
+    K2.beginPath();
+    K2.moveTo(x, y + 3.2);
+    K2.bezierCurveTo(x - 4, y + 0.5, x - 2.6, y - 2.6, x, y - 0.6);
+    K2.bezierCurveTo(x + 2.6, y - 2.6, x + 4, y + 0.5, x, y + 3.2);
+    K2.fill();
+  }
+  function hdGear(K2, x, y, rad, ang) {
+    const n = rad >= 10 ? 10 : 8, ri = rad + 0.5, ro = rad + Math.min(5, rad * 0.6);
+    K2.save();
+    K2.translate(x, y);
+    K2.rotate(ang);
+    K2.beginPath();
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * Math.PI * 2, s = Math.PI / n;
+      K2.lineTo(Math.cos(a0 - s * 0.55) * ri, Math.sin(a0 - s * 0.55) * ri);
+      K2.lineTo(Math.cos(a0 - s * 0.35) * ro, Math.sin(a0 - s * 0.35) * ro);
+      K2.lineTo(Math.cos(a0 + s * 0.35) * ro, Math.sin(a0 + s * 0.35) * ro);
+      K2.lineTo(Math.cos(a0 + s * 0.55) * ri, Math.sin(a0 + s * 0.55) * ri);
+    }
+    K2.closePath();
+    K2.restore();
+    const g = K2.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad * 1.05);
+    g.addColorStop(0, "#f3d27a");
+    g.addColorStop(0.55, "#c8963a");
+    g.addColorStop(1, "#7a5216");
+    K2.fillStyle = g;
+    K2.fill();
+    K2.lineWidth = Math.max(0.5, rad * 0.06);
+    K2.strokeStyle = "#4a300c";
+    K2.stroke();
+    K2.save();
+    K2.translate(x, y);
+    K2.rotate(ang);
+    K2.lineWidth = rad * 0.08;
+    K2.strokeStyle = "rgba(74,48,12,0.55)";
+    K2.beginPath();
+    K2.arc(0, 0, rad * 0.58, 0, 7);
+    K2.stroke();
+    for (let i = 0; i < 4; i++) {
+      K2.rotate(Math.PI / 2);
+      K2.fillStyle = "rgba(74,48,12,0.35)";
+      K2.fillRect(rad * 0.22, -rad * 0.06, rad * 0.34, rad * 0.12);
+    }
+    K2.restore();
+    ell(K2, x, y, rad * 0.24, rad * 0.24, "#6a4614");
+    ell(K2, x - rad * 0.06, y - rad * 0.07, rad * 0.12, rad * 0.12, "#f6dc8a");
   }
 
   // ../js/rooms-sunny.js
@@ -4466,6 +4596,10 @@
       const sp = Math.floor(t / 9) % 4;
       const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
       const spark = (x, y) => {
+        if (hd) {
+          hdSpark(K2, x, y, sun);
+          return;
+        }
         if (!sun) {
           r(x, y, 1, 1, "#fff3b0");
           return;
@@ -4481,7 +4615,8 @@
       if (lk.type === "vine") {
         const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p);
         const grow = st.unlocked ? 1 : Math.min(1, st.vine || 0), top = A.y - (A.y - B.y) * grow;
-        if (st.unlocked || grow > 0) {
+        if ((st.unlocked || grow > 0) && hd) hdVine(K2, lk.a.x, top, A.y);
+        else if (st.unlocked || grow > 0) {
           r(lk.a.x - 1, top, 3, A.y - top, "#3fb86a");
           r(lk.a.x + 1, top, 1, A.y - top, "#2a8a4a");
           for (let y = A.y - 6; y > top; y -= 10) {
@@ -4492,7 +4627,11 @@
       }
       if (lk.type === "ride") {
         const A = level.platforms.find((p) => p.id === lk.a.p), B = level.platforms.find((p) => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2;
-        if (!sun) {
+        if (!sun && hd) {
+          hdGear(K2, mx, my, 14, t / 40);
+          hdGear(K2, lk.a.x + 6, A.y - 2, 6, -t / 25);
+          hdGear(K2, lk.b.x - 6, B.y - 2, 6, t / 25);
+        } else if (!sun) {
           gear(K2, mx, my, 14, t / 40, "#a07a1a", "#6a4a1a");
           gear(K2, lk.a.x + 6, A.y - 2, 6, -t / 25, "#a07a1a", "#6a4a1a");
           gear(K2, lk.b.x - 6, B.y - 2, 6, t / 25, "#a07a1a", "#6a4a1a");
@@ -4508,8 +4647,11 @@
       if (a > 0) {
         const c = sun ? "rgba(150,60,200," : "rgba(255,240,255,";
         glow(K2, cx, cy, 6 + a * 4, (sun ? "rgba(190,100,255," : "rgba(255,220,255,") + (a * 0.35).toFixed(2) + ")");
-        r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ")");
-        r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ")");
+        if (hd) hdTwinkle(K2, cx, cy, a, sun ? "#9a3cc8" : "#fff0ff");
+        else {
+          r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ")");
+          r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ")");
+        }
       }
     }
     const ex = level.exit, ep = level.platforms.find((p) => p.id === ex.p);
@@ -4517,15 +4659,24 @@
       const p = 0.6 + 0.4 * Math.sin(t / 12), [hx, hy, hw] = ex.hit, mid = hx + hw / 2;
       if (ex.kind === "door") {
         const dy = ep.y - 72;
-        arch(r, ex.x, dy, 30, 62, sun ? "#ffffff" : "#2a2048", 2);
-        arch(r, ex.x + 2, dy + 2, 26, 58, "#ffe9a8", 0);
+        if (hd) hdExitDoor(K2, ex.x, dy, 30, 62, t, sun);
+        else {
+          arch(r, ex.x, dy, 30, 62, sun ? "#ffffff" : "#2a2048", 2);
+          arch(r, ex.x + 2, dy + 2, 26, 58, "#ffe9a8", 0);
+        }
         glow(K2, ex.x + 15, dy + 38, 30 + p * 4, "rgba(255,233,168,0.12)");
-        r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, "#fff");
-        r(ex.x + 7, dy + 18, 1, 1, "#fff");
-        r(ex.x + 22, dy + 42, 1, 1, "#fff");
+        if (!hd) {
+          r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, "#fff");
+          r(ex.x + 7, dy + 18, 1, 1, "#fff");
+          r(ex.x + 22, dy + 42, 1, 1, "#fff");
+        }
       } else glow(K2, mid, hy + 30, 34 + p * 5, "rgba(255,233,168,0.18)");
       const by = hy - 16 + Math.round(Math.sin(t / 8) * 3);
       const ac2 = sun ? "#d6287a" : "#ffd25a";
+      if (hd) {
+        hdArrow(K2, mid, by, ac2);
+        return;
+      }
       r(mid - 4, by, 8, 3, ac2);
       r(mid - 3, by + 3, 6, 3, ac2);
       r(mid - 2, by + 6, 4, 2, ac2);
@@ -7199,10 +7350,7 @@
       }
       else if (f.kind === "hearts") for (let i = 0; i < 3; i++) {
         const hx = x + (i - 1) * 10, hy = y - 6 - (t * 0.7 + i * 8) % 36;
-        r(hx - 2, hy, 2, 2, "#ff7fb0");
-        r(hx + 1, hy, 2, 2, "#ff7fb0");
-        r(hx - 1, hy + 2, 3, 1, "#ff7fb0");
-        r(hx, hy + 3, 1, 1, "#ff7fb0");
+        hdHeart(K2, hx, hy + 1, "#ff7fb0");
       }
       else if (f.kind === "ring") for (let i = 0; i < 2; i++) {
         const q2 = (p * 2 + i * 0.5) % 1;
@@ -7222,10 +7370,7 @@
           glow(K2, x, y, 16 + Math.sin(t / 4) * 3, "rgba(255,230,160," + (0.35 * (1 - p)).toFixed(2) + ")");
           for (let i = 0; i < 3; i++) {
             const hx = x + (i - 1) * 10, hy = y - 6 - (t * 0.7 + i * 8) % 36;
-            r(hx - 2, hy, 2, 2, "#ff7fb0");
-            r(hx + 1, hy, 2, 2, "#ff7fb0");
-            r(hx - 1, hy + 2, 3, 1, "#ff7fb0");
-            r(hx, hy + 3, 1, 1, "#ff7fb0");
+            hdHeart(K2, hx, hy + 1, "#ff7fb0");
           }
         } else face(r, d, t, sun);
       }
@@ -8224,7 +8369,7 @@
   }
 
   // ../js/version.js
-  var VERSION = "b29942e987";
+  var VERSION = "73c87ac9c4";
 
   // ../js/update.js
   var legacy = /\/legacy\//.test(location.pathname);

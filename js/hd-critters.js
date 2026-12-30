@@ -60,3 +60,59 @@ export function hdBat(K, x, y, up) {
 
 export function hdDrip(K, x, y) { ell(K, x + 0.5, y + 1.5, 0.6, 1.3, '#8fd8ff'); }
 export function hdSplash(K, x) { ell(K, x + 0.5, 253.5, 3.5, 0.6, 'rgba(143,216,255,0.6)'); }
+
+// Small effects, smooth for HD: sparkles on puzzle objects, the secret's twinkle, the open exit, the vine, hearts.
+export function hdSpark(K, x, y, sun) {
+  const c = sun ? '#ffffff' : '#fff3b0', s = sun ? 2.6 : 1.6;
+  K.fillStyle = c; K.beginPath();
+  K.moveTo(x, y - s); K.quadraticCurveTo(x, y, x + s, y); K.quadraticCurveTo(x, y, x, y + s); K.quadraticCurveTo(x, y, x - s, y); K.quadraticCurveTo(x, y, x, y - s); K.fill();
+  if (sun) ell(K, x, y, 0.6, 0.6, '#f0a400');
+}
+export function hdTwinkle(K, x, y, a, c) {
+  K.globalAlpha = a; K.fillStyle = c; K.beginPath();
+  K.moveTo(x, y - 4.5); K.quadraticCurveTo(x, y, x + 4.5, y); K.quadraticCurveTo(x, y, x, y + 4.5); K.quadraticCurveTo(x, y, x - 4.5, y); K.quadraticCurveTo(x, y, x, y - 4.5); K.fill();
+  K.globalAlpha = 1;
+}
+export function hdExitDoor(K, x, y, w, h, t, sun) {
+  const arc = (ox, oy, ww, hh) => { K.beginPath(); K.moveTo(ox, oy + hh); K.lineTo(ox, oy + ww / 2); K.arc(ox + ww / 2, oy + ww / 2, ww / 2, Math.PI, 0); K.lineTo(ox + ww, oy + hh); K.closePath(); };
+  const g = K.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#fff8d8'); g.addColorStop(1, '#ffd98a');
+  arc(x + 2, y + 2, w - 4, h - 4); K.fillStyle = g; K.fill();
+  K.lineWidth = 2; K.strokeStyle = sun ? '#ffffff' : '#2a2048'; arc(x + 1, y + 1, w - 2, h - 2); K.stroke();
+  ell(K, x + w / 2, y + 34 + Math.sin(t / 16) * 1.5, 2.2, 2.2, '#ffffff');
+  ell(K, x + 7, y + 18, 0.6, 0.6, '#ffffff'); ell(K, x + w - 8, y + 42, 0.6, 0.6, '#ffffff');
+}
+export function hdArrow(K, mid, by, c) {
+  K.fillStyle = c; K.beginPath(); K.moveTo(mid - 5, by); K.lineTo(mid + 5, by); K.lineTo(mid + 5, by + 2); K.lineTo(mid + 2, by + 2); K.lineTo(mid + 2, by + 4);
+  K.lineTo(mid + 4.5, by + 4); K.lineTo(mid, by + 10); K.lineTo(mid - 4.5, by + 4); K.lineTo(mid - 2, by + 4); K.lineTo(mid - 2, by + 2); K.lineTo(mid - 5, by + 2); K.closePath();
+  K.lineJoin = 'round'; K.strokeStyle = 'rgba(0,0,0,0.25)'; K.lineWidth = 0.6; K.fill(); K.stroke();
+}
+export function hdVine(K, x, top, bottom) {
+  K.strokeStyle = '#3fa864'; K.lineWidth = 2.4; K.lineCap = 'round'; K.beginPath(); K.moveTo(x, bottom);
+  for (let y = bottom; y > top; y -= 4) K.lineTo(x + Math.sin(y / 9) * 1.2, Math.max(top, y - 4)); K.stroke();
+  for (let y = bottom - 6; y > top; y -= 10) { ell(K, x - 3.5, y, 3, 1.5, '#5fd08a', -0.5); ell(K, x + 3.5, y - 4, 3, 1.5, '#5fd08a', 0.5); }
+}
+export function hdHeart(K, x, y, c) {
+  K.fillStyle = c; K.beginPath(); K.moveTo(x, y + 3.2);
+  K.bezierCurveTo(x - 4, y + 0.5, x - 2.6, y - 2.6, x, y - 0.6); K.bezierCurveTo(x + 2.6, y - 2.6, x + 4, y + 0.5, x, y + 3.2); K.fill();
+}
+// A brass gear with painted-style shading (the gear lifts in the clock tower), for HD.
+export function hdGear(K, x, y, rad, ang) {
+  const n = rad >= 10 ? 10 : 8, ri = rad + 0.5, ro = rad + Math.min(5, rad * 0.6);
+  K.save(); K.translate(x, y); K.rotate(ang);
+  K.beginPath();
+  for (let i = 0; i < n; i++) {
+    const a0 = i / n * Math.PI * 2, s = Math.PI / n;
+    K.lineTo(Math.cos(a0 - s * 0.55) * ri, Math.sin(a0 - s * 0.55) * ri); K.lineTo(Math.cos(a0 - s * 0.35) * ro, Math.sin(a0 - s * 0.35) * ro);
+    K.lineTo(Math.cos(a0 + s * 0.35) * ro, Math.sin(a0 + s * 0.35) * ro); K.lineTo(Math.cos(a0 + s * 0.55) * ri, Math.sin(a0 + s * 0.55) * ri);
+  }
+  K.closePath();
+  K.restore();
+  const g = K.createRadialGradient(x - rad * 0.35, y - rad * 0.4, rad * 0.1, x, y, rad * 1.05);
+  g.addColorStop(0, '#f3d27a'); g.addColorStop(0.55, '#c8963a'); g.addColorStop(1, '#7a5216');
+  K.fillStyle = g; K.fill(); K.lineWidth = Math.max(0.5, rad * 0.06); K.strokeStyle = '#4a300c'; K.stroke();
+  K.save(); K.translate(x, y); K.rotate(ang);
+  K.lineWidth = rad * 0.08; K.strokeStyle = 'rgba(74,48,12,0.55)'; K.beginPath(); K.arc(0, 0, rad * 0.58, 0, 7); K.stroke();
+  for (let i = 0; i < 4; i++) { K.rotate(Math.PI / 2); K.fillStyle = 'rgba(74,48,12,0.35)'; K.fillRect(rad * 0.22, -rad * 0.06, rad * 0.34, rad * 0.12); }
+  K.restore();
+  ell(K, x, y, rad * 0.24, rad * 0.24, '#6a4614'); ell(K, x - rad * 0.06, y - rad * 0.07, rad * 0.12, rad * 0.12, '#f6dc8a');
+}

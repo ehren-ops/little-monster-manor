@@ -1,6 +1,6 @@
 // Room builder: draws a level's static background once to an offscreen canvas, then dynamic glows per frame.
 import { R, W, H, arch, bricks, win, glow, sconceStatic, flame, cobweb, fog } from './render.js';
-import { hdBat, hdSpider, hdDrip, hdSplash } from './hd-critters.js';
+import { hdBat, hdSpider, hdDrip, hdSplash, hdSpark, hdTwinkle, hdExitDoor, hdArrow, hdVine, hdGear } from './hd-critters.js';
 import { buildSunny, sunnyMotion } from './rooms-sunny.js';
 import { hiRoom } from './hires.js';
 import { roomImg, hdOn } from './hd.js';
@@ -291,7 +291,7 @@ export function drawDynamic(K, level, st) {
     const f = hd && h.frame, [hx, hy, hw, hh] = f || h.hit, pad = f ? -3 : 4.5, x0 = hx + pad, y0 = hy + pad, x1 = hx + hw - pad, y1 = hy + hh - pad, c = 6; // HD: just outside the painted object
     K.beginPath(); [[x0, y0, 1, 1], [x1, y0, -1, 1], [x0, y1, 1, -1], [x1, y1, -1, -1]].forEach(([px, py, dx, dy]) => { K.moveTo(px, py + dy * c); K.lineTo(px, py); K.lineTo(px + dx * c, py); }); K.stroke();
     const sp = Math.floor(t / 9) % 4; const ox = [0, 1, 0, -1][sp], oy = [-1, 0, 1, 0][sp];
-    const spark = (x, y) => { if (!sun) { r(x, y, 1, 1, '#fff3b0'); return; } r(x - 2, y, 5, 1, '#ffffff'); r(x, y - 2, 1, 5, '#ffffff'); r(x, y, 1, 1, '#f0a400'); };
+    const spark = (x, y) => { if (hd) { hdSpark(K, x, y, sun); return; } if (!sun) { r(x, y, 1, 1, '#fff3b0'); return; } r(x - 2, y, 5, 1, '#ffffff'); r(x, y - 2, 1, 5, '#ffffff'); r(x, y, 1, 1, '#f0a400'); };
     spark(gx + gr * 0.6 | 0, gy - gr * 0.6 + oy | 0); spark(gx - gr * 0.7 + ox | 0, gy + gr * 0.4 | 0);
   });
   // ladders: a gentle pulse on the rungs so children see they can climb
@@ -299,18 +299,19 @@ export function drawDynamic(K, level, st) {
     if (lk.type === 'vine') {
       const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p);
       const grow = st.unlocked ? 1 : Math.min(1, (st.vine || 0)), top = A.y - (A.y - B.y) * grow;
-      if (st.unlocked || grow > 0) { r(lk.a.x - 1, top, 3, A.y - top, '#3fb86a'); r(lk.a.x + 1, top, 1, A.y - top, '#2a8a4a'); for (let y = A.y - 6; y > top; y -= 10) { r(lk.a.x - 5, y, 5, 3, '#4fd07a'); r(lk.a.x + 3, y - 4, 5, 3, '#4fd07a'); } }
+      if ((st.unlocked || grow > 0) && hd) hdVine(K, lk.a.x, top, A.y); else if (st.unlocked || grow > 0) { r(lk.a.x - 1, top, 3, A.y - top, '#3fb86a'); r(lk.a.x + 1, top, 1, A.y - top, '#2a8a4a'); for (let y = A.y - 6; y > top; y -= 10) { r(lk.a.x - 5, y, 5, 3, '#4fd07a'); r(lk.a.x + 3, y - 4, 5, 3, '#4fd07a'); } }
     }
     if (lk.type === 'ride') {
       const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p), mx = (lk.a.x + lk.b.x) / 2, my = (A.y + B.y) / 2;
-      if (!sun) { gear(K, mx, my, 14, t / 40, '#a07a1a', '#6a4a1a'); gear(K, lk.a.x + 6, A.y - 2, 6, -t / 25, '#a07a1a', '#6a4a1a'); gear(K, lk.b.x - 6, B.y - 2, 6, t / 25, '#a07a1a', '#6a4a1a'); }
+      if (!sun && hd) { hdGear(K, mx, my, 14, t / 40); hdGear(K, lk.a.x + 6, A.y - 2, 6, -t / 25); hdGear(K, lk.b.x - 6, B.y - 2, 6, t / 25); }
+      else if (!sun) { gear(K, mx, my, 14, t / 40, '#a07a1a', '#6a4a1a'); gear(K, lk.a.x + 6, A.y - 2, 6, -t / 25, '#a07a1a', '#6a4a1a'); gear(K, lk.b.x - 6, B.y - 2, 6, t / 25, '#a07a1a', '#6a4a1a'); }
     }
     if (lk.type === 'ladder') { const A = level.platforms.find(p => p.id === lk.a.p), B = level.platforms.find(p => p.id === lk.b.p); glow(K, lk.a.x, (A.y + B.y) / 2, 14 + pulse * 3, 'rgba(255,224,138,' + (0.06 + pulse * 0.10).toFixed(3) + ')'); }
   });
   // a quiet twinkle where this room's secret hides
   if (st.egg && level.egg) {
     const [hx, hy, hw, hh] = level.egg.hit, ph = (t % 150) / 150, a = ph < 0.3 ? Math.sin(ph / 0.3 * Math.PI) : 0, cx = hx + hw / 2, cy = hy + hh / 2;
-    if (a > 0) { const c = sun ? 'rgba(150,60,200,' : 'rgba(255,240,255,'; glow(K, cx, cy, 6 + a * 4, (sun ? 'rgba(190,100,255,' : 'rgba(255,220,255,') + (a * 0.35).toFixed(2) + ')'); r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ')'); r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ')'); }
+    if (a > 0) { const c = sun ? 'rgba(150,60,200,' : 'rgba(255,240,255,'; glow(K, cx, cy, 6 + a * 4, (sun ? 'rgba(190,100,255,' : 'rgba(255,220,255,') + (a * 0.35).toFixed(2) + ')'); if (hd) hdTwinkle(K, cx, cy, a, sun ? '#9a3cc8' : '#fff0ff'); else { r(cx - 1, cy - 4, 2, 8, c + a.toFixed(2) + ')'); r(cx - 4, cy - 1, 8, 2, c + a.toFixed(2) + ')');  }}
   }
   // the way out
   const ex = level.exit, ep = level.platforms.find(p => p.id === ex.p);
@@ -318,12 +319,13 @@ export function drawDynamic(K, level, st) {
     const p = 0.6 + 0.4 * Math.sin(t / 12), [hx, hy, hw] = ex.hit, mid = hx + hw / 2;
     if (ex.kind === 'door') {
       const dy = ep.y - 72;
-      arch(r, ex.x, dy, 30, 62, sun ? '#ffffff' : '#2a2048', 2); arch(r, ex.x + 2, dy + 2, 26, 58, '#ffe9a8', 0);
+      if (hd) hdExitDoor(K, ex.x, dy, 30, 62, t, sun);
+      else { arch(r, ex.x, dy, 30, 62, sun ? '#ffffff' : '#2a2048', 2); arch(r, ex.x + 2, dy + 2, 26, 58, '#ffe9a8', 0); }
       glow(K, ex.x + 15, dy + 38, 30 + p * 4, 'rgba(255,233,168,0.12)');
-      r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, '#fff'); r(ex.x + 7, dy + 18, 1, 1, '#fff'); r(ex.x + 22, dy + 42, 1, 1, '#fff');
+      if (!hd) { r(ex.x + 13, dy + 32 + (t >> 4 & 1), 4, 4, '#fff'); r(ex.x + 7, dy + 18, 1, 1, '#fff'); r(ex.x + 22, dy + 42, 1, 1, '#fff'); }
     } else glow(K, mid, hy + 30, 34 + p * 5, 'rgba(255,233,168,0.18)');
     const by = hy - 16 + Math.round(Math.sin(t / 8) * 3);
-    const ac = sun ? '#d6287a' : '#ffd25a'; r(mid - 4, by, 8, 3, ac); r(mid - 3, by + 3, 6, 3, ac); r(mid - 2, by + 6, 4, 2, ac); r(mid - 1, by + 8, 2, 2, ac);
+    const ac = sun ? '#d6287a' : '#ffd25a'; if (hd) { hdArrow(K, mid, by, ac); return; } r(mid - 4, by, 8, 3, ac); r(mid - 3, by + 3, 6, 3, ac); r(mid - 2, by + 6, 4, 2, ac); r(mid - 1, by + 8, 2, 2, ac);
   }
 }
 

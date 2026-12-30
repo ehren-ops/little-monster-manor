@@ -16,6 +16,11 @@ Test other difficulties with `?d=medium` or `?d=hard` on the URL (the Settings s
 
 ## Changelog
 
+### Cleaner room joins and smoother effects
+- Sunny room 2: repainted the left part, so the wall trim no longer steps up behind the globe.
+- Every room painted in parts (8 of 14) is now joined along the line where the parts match best, instead of a soft blend. The faint double images at joins (a ghost railing and ladder in Sunny room 2, among others) are gone. Object frames were re-checked; the Dark room 2 globe and the Sunny room 2 bookshelf were updated.
+- In HD, the open exit door, its bouncing arrow, the sparkles on puzzle objects, the secret's twinkle, the climbing vine, the hearts after a solve, and the clock tower's gear lifts are drawn smooth to match the paintings (they were pixel blocks).
+
 ### Brackets that fit, and a calmer counting game
 - In HD, the corner brackets, glow, tap area and walk-to spot of every puzzle object follow where the painting actually shows it (the globe, clocks, chimneys and others had drifted from the pixel layout). Measured per object in js/hd-frames.js.
 - Counting is reworked: items sit in a neat grid in rows of five, each tap puts a number badge on the item and updates a "Counted" tally, and a Start over button clears it. A wrong answer starts a count-along that numbers each item out loud, then lights up the right answer. Questions start at two items.

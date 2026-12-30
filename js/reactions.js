@@ -1,6 +1,7 @@
 // Tap the scenery and something happens. Purely for fun: nothing here changes the game.
 // Each entry: [left, top, width, height] from the decor's x (top is a room y, or from the decor's y when it has one), then effect and sound.
 import { R, glow } from './render.js';
+import { hdHeart } from './hd-critters.js';
 import { sfx } from './audio.js';
 
 const TAP = {
@@ -43,10 +44,10 @@ export function drawReactions(K, list, sun, hd) {
     else if (f.kind === 'puff') for (let i = 0; i < 5; i++) { K.fillStyle = 'rgba(' + (sun ? '255,255,255,' : '200,190,230,') + (0.6 * (1 - p)).toFixed(2) + ')'; K.beginPath(); K.arc(x + (i - 2) * 6 + Math.sin(t / 8 + i) * 3, y - t * 0.6 - (i % 2) * 6, 3 + p * 7, 0, 7); K.fill(); }
     else if (f.kind === 'notes') for (let i = 0; i < 3; i++) { const nx = x + (i - 1) * 12 + Math.sin(t / 8 + i * 2) * 4, ny = y - ((t * 0.8 + i * 9) % 46), c = sun ? COL[i] : '#ffe9a8'; r(nx, ny, 3, 3, c); r(nx + 2, ny - 7, 1, 8, c); r(nx + 3, ny - 7, 3, 2, c); }
     else if (f.kind === 'bubbles') for (let i = 0; i < 6; i++) { K.strokeStyle = sun ? '#2a80c8' : '#8fffb0'; K.lineWidth = 1; K.beginPath(); K.arc(x + Math.sin(i * 3 + t / 10) * f.w / 3, y + 8 - ((t + i * 12) % 50), 2 + (i % 3), 0, 7); K.stroke(); }
-    else if (f.kind === 'hearts') for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); r(hx - 2, hy, 2, 2, '#ff7fb0'); r(hx + 1, hy, 2, 2, '#ff7fb0'); r(hx - 1, hy + 2, 3, 1, '#ff7fb0'); r(hx, hy + 3, 1, 1, '#ff7fb0'); }
+    else if (f.kind === 'hearts') for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); hdHeart(K, hx, hy + 1, '#ff7fb0'); }
     else if (f.kind === 'ring') for (let i = 0; i < 2; i++) { const q = (p * 2 + i * 0.5) % 1; K.strokeStyle = 'rgba(' + (sun ? '214,40,120,' : '255,226,140,') + (0.8 * (1 - q)).toFixed(2) + ')'; K.lineWidth = 1.5; K.beginPath(); K.arc(x, y, 6 + q * Math.min(34, f.w), 0, 7); K.stroke(); }
     else if (f.kind === 'sparkle') for (let i = 0; i < 6; i++) { const q = ((t + i * 9) % 30) / 30, sx = x + Math.cos(i * 2.4) * f.w * 0.4, sy = y + Math.sin(i * 1.7) * f.h * 0.4, n = Math.round(Math.sin(q * Math.PI) * 3), c = sun ? '#c02a92' : '#fff3ff'; r(sx - n, sy, n * 2 + 1, 1, c); r(sx, sy - n, 1, n * 2 + 1, c); }
-    else if (f.kind === 'face') { if (hd) { glow(K, x, y, 16 + Math.sin(t / 4) * 3, 'rgba(255,230,160,' + (0.35 * (1 - p)).toFixed(2) + ')'); for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); r(hx - 2, hy, 2, 2, '#ff7fb0'); r(hx + 1, hy, 2, 2, '#ff7fb0'); r(hx - 1, hy + 2, 3, 1, '#ff7fb0'); r(hx, hy + 3, 1, 1, '#ff7fb0'); } } else face(r, d, t, sun); }
+    else if (f.kind === 'face') { if (hd) { glow(K, x, y, 16 + Math.sin(t / 4) * 3, 'rgba(255,230,160,' + (0.35 * (1 - p)).toFixed(2) + ')'); for (let i = 0; i < 3; i++) { const hx = x + (i - 1) * 10, hy = y - 6 - ((t * 0.7 + i * 8) % 36); hdHeart(K, hx, hy + 1, '#ff7fb0'); } } else face(r, d, t, sun); }
   });
   return list.filter(f => f.t < 70);
 }
