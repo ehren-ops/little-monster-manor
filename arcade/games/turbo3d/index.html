@@ -108,25 +108,31 @@ function gain(v,to){var g=ac.createGain();g.gain.value=v;g.connect(to);return g}
 /* call on any tap or key: browsers only allow sound after one */
 S.wake=function(){try{
   if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();var c=ac.createDynamicsCompressor();c.threshold.value=-10;c.ratio.value=5;c.release.value=.18;c.connect(ac.destination);
-    bus=gain(on.mute?0:1,c);mus=gain(on.music?1:0,bus);fx=gain(1,bus);lps=gain(1,bus);
-    ready=true;var q=[];(C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)q.push(k+i)});var nx=function(){var n=q.shift();if(n)dec(n).catch(function(){}).then(function(){setTimeout(nx,30)})};setTimeout(function(){if(want)S.music(want)},250);setTimeout(nx,500)}
+    bus=gain(on.mute?0:1,c);mus=gain(on.music?lvl:0,bus);fx=gain(1,bus);lps=gain(1,bus);
+    ready=true;for(var ek in early)S.loop.apply(S,early[ek]);var q=[];(C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)q.push(k+i)});var nx=function(){var n=q.shift();if(n)dec(n).catch(function(){}).then(function(){setTimeout(nx,30)})};setTimeout(function(){if(want)S.music(want)},250);setTimeout(nx,500)}
   if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
 S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
-S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
-S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+var lvl=1,early={};
+S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?lvl:0,ac.currentTime,.15)};
+S.level=function(v){if(lvl===v)return;lvl=v;if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
 /* change tune: the old one fades under the new one */
-S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
-  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
-  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
-  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
-S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if((cur?cur.n:null)===(n||null)&&!(next&&next.n!==n))return;if(next&&next.n===n)return;
+  if(cur&&cur.n===n){next=null;return}
+  if(!n){next=null;swap(null,.9);return}
+  if(Date.now()<rest)return;
+  var me=next={n:n,v:C.music[n][1]};dec(n).then(function(b){if(next!==me)return;next=null;var f=o.fade||.9,s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=me.r=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g;swap(me,f)}).catch(function(){if(next===me){next=null;rest=Date.now()+1500;setTimeout(function(){if(want===n&&!next)S.music(n,o)},4000)}})};
+var next=null,rest=0;
+function swap(me,f){var old=cur;cur=me;if(!old)return;var t=ac.currentTime;old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,f/3);old.s.stop(t+f*2);if(!(C.keep||[]).includes(old.n))delete buf[old.n]}
+/* fetch a tune or two ahead of time */
+S.ahead=function(){[].forEach.call(arguments,function(n){if(C.music[n])get(n).catch(function(){})})};
+S.tempo=function(r){if(cur&&cur.s&&cur.r!==r&&(cur.r=r))cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
 S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
 /* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
 S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
-  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+  dec(k+i).then(function(b){if(ac.currentTime>t+.12)return;var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
 /* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
-S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
-  if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
+S.loop=function(k,v,rate,glide){if(!ac){early[k]=[k,v,rate,glide];return}var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){setTimeout(function(){delete loops[k]},1500)})}
+  if(L.v!==v&&(!v||!L.v||Math.abs(L.v-v)>.012)){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&(!L.r||Math.abs(L.r/rate-1)>.02)){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
 S.hush=function(){for(var k in loops)S.loop(k,0)};
 /* recorded voice: a sentence is put together from the longest recorded pieces. Resolves when it has been said, or returns null when a piece is missing */
 var NUM='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '),vcur=[],vtok=0,vend=0,vbuf={},vkeys=[],vg=null;
@@ -147,7 +153,8 @@ S.say=function(text,o){o=o||{};if(!ac||on.mute||ac.state!=='running')return null
 /* fetch quietly while the title screen is up, so nothing has to load at the first tap */
 S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get(vname())}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
 if(document.readyState==='complete')setTimeout(S.early,300);else addEventListener('load',function(){setTimeout(S.early,300)});
-S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+setTimeout(function(){S.ahead('t3d-race')},2500);
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),next:next&&next.n,loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
 document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 ['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
 })();
