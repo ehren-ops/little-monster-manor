@@ -85,20 +85,26 @@ S.wake=function(){try{
     ready=true;var q=[];(C.sfx?Object.keys(C.sfx):[]).forEach(function(k){for(var i=1;i<=C.sfx[k];i++)q.push(k+i)});var nx=function(){var n=q.shift();if(n)dec(n).catch(function(){}).then(function(){setTimeout(nx,30)})};setTimeout(function(){if(want)S.music(want)},250);setTimeout(nx,500)}
   if(ac.state!=='running'&&!document.hidden)ac.resume()}catch(e){}};
 S.mute=function(v){on.mute=v;if(ac)bus.gain.setTargetAtTime(v?0:1,ac.currentTime,.04)};
-S.musicOn=function(v){on.music=v;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
-S.level=function(v){if(ac&&on.music)mus.gain.setTargetAtTime(v,ac.currentTime,.25)};
+S.musicOn=function(v){on.music=v;lvl=null;if(ac)mus.gain.setTargetAtTime(v?1:0,ac.currentTime,.15)};
+var lvl=null;
+S.level=function(v){if(ac&&on.music&&lvl!==v){lvl=v;mus.gain.setTargetAtTime(v,ac.currentTime,.25)}};
 /* change tune: the old one fades under the new one */
-S.music=function(n,o){want=n;o=o||{};if(!ac)return;if(cur&&cur.n===n)return;var f=o.fade||.9,old=cur;cur=n?{n:n,v:C.music[n][1]}:null;var me=cur;
-  if(old&&old.g){old.g.gain.cancelScheduledValues(ac.currentTime);old.g.gain.setTargetAtTime(0,ac.currentTime,f/3);old.s.stop(ac.currentTime+f*2)}
-  if(old&&old.n&&!(C.keep||[]).includes(old.n))delete buf[old.n];
-  if(!n)return;dec(n).then(function(b){if(cur!==me)return;var s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g}).catch(function(){if(cur===me)cur=null})};
-S.tempo=function(r){if(cur&&cur.s)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
+S.music=function(n,o){want=n;o=o||{};if(!ac)return;if((cur?cur.n:null)===(n||null)&&!(next&&next.n!==n))return;if(next&&next.n===n)return;
+  if(cur&&cur.n===n){next=null;return}
+  if(!n){next=null;swap(null,.9);return}
+  if(Date.now()<rest)return;
+  var me=next={n:n,v:C.music[n][1]};dec(n).then(function(b){if(next!==me)return;next=null;var f=o.fade||.9,s=ac.createBufferSource(),g=gain(0,mus),L=C.music[n][0];s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+L;s.playbackRate.value=me.r=o.rate||1;s.connect(g);s.start(0,.0);g.gain.setTargetAtTime(me.v,ac.currentTime,f/4);me.s=s;me.g=g;swap(me,f)}).catch(function(){if(next===me){next=null;rest=Date.now()+1500}})};
+var next=null,rest=0;
+function swap(me,f){var old=cur;cur=me;if(!old)return;var t=ac.currentTime;old.g.gain.cancelScheduledValues(t);old.g.gain.setTargetAtTime(0,t,f/3);old.s.stop(t+f*2);if(!(C.keep||[]).includes(old.n))delete buf[old.n]}
+/* fetch a tune or two ahead of time */
+S.ahead=function(){[].forEach.call(arguments,function(n){if(C.music[n])get(n).catch(function(){})})};
+S.tempo=function(r){if(cur&&cur.s&&cur.r!==r&&(cur.r=r))cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.3)};
 S.duck=function(t,v){if(!cur||!cur.g)return;var g=cur.g.gain,n=ac.currentTime;g.cancelScheduledValues(n);g.setTargetAtTime((v||.35)*cur.v,n,.05);g.setTargetAtTime(cur.v,n+(t||.8),.3)};
 /* one-shot: v loudness, rate pitch, pan -1..1, wait seconds. Small random changes keep repeats fresh */
 S.play=function(k,o){if(!ac||on.mute||!C.sfx||!C.sfx[k]||ac.state!=='running')return;o=o||{};var n=C.sfx[k],i=1+Math.floor(Math.random()*n);if(n>1&&last[k]===i)i=i%n+1;last[k]=i;var t=ac.currentTime+(o.wait||0);
-  dec(k+i).then(function(b){var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
+  dec(k+i).then(function(b){if(ac.currentTime>t+.12)return;var s=ac.createBufferSource(),g=gain((o.v===undefined?1:o.v)*(.93+Math.random()*.07),fx);s.buffer=b;s.playbackRate.value=(o.rate||1)*(o.fix?1:.97+Math.random()*.06);if(o.pan&&ac.createStereoPanner){var p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));s.connect(p);p.connect(g)}else s.connect(g);s.start(Math.max(t,ac.currentTime))}).catch(function(){})};
 /* a sound that keeps going, such as an engine or crickets. Call as often as you like with a new volume and rate */
-S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){})}
+S.loop=function(k,v,rate,glide){if(!ac)return;var L=loops[k],n=ac.currentTime;if(!L){if(v<=0)return;L=loops[k]={g:gain(0,lps)};dec(k).then(function(b){var s=ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=.06+C.loops[k];s.connect(L.g);s.start();L.s=s;if(L.r)s.playbackRate.value=L.r}).catch(function(){setTimeout(function(){delete loops[k]},1500)})}
   if(L.v!==v){L.v=v;L.g.gain.setTargetAtTime(v,n,glide||.08)}if(rate&&L.r!==rate){L.r=rate;if(L.s)L.s.playbackRate.setTargetAtTime(rate,n,glide||.08)}};
 S.hush=function(){for(var k in loops)S.loop(k,0)};
 /* recorded voice: a sentence is put together from the longest recorded pieces. Resolves when it has been said, or returns null when a piece is missing */
@@ -120,7 +126,7 @@ S.say=function(text,o){o=o||{};if(!ac||on.mute||ac.state!=='running')return null
 /* fetch quietly while the title screen is up, so nothing has to load at the first tap */
 S.early=function(){get('sfx').catch(function(){}).then(function(){if(C.voice)return get(vname())}).catch(function(){}).then(function(){if(want)return get(want)}).catch(function(){})};
 if(document.readyState==='complete')setTimeout(S.early,300);else addEventListener('load',function(){setTimeout(S.early,300)});
-S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
+S.state=function(){return{ctx:ac&&ac.state,music:cur&&cur.n,playing:!!(cur&&cur.s),next:next&&next.n,loops:Object.keys(loops).map(function(k){return k+':'+(loops[k].v||0).toFixed(2)}),files:Object.keys(buf).length}};
 document.addEventListener('visibilitychange',function(){if(!ac)return;document.hidden?ac.suspend():ac.resume()});
 ['pointerdown','touchend','keydown','click'].forEach(function(n){addEventListener(n,S.wake,{capture:true,passive:true})});
 })();
@@ -160,6 +166,9 @@ try{muted=localStorage.getItem('razzaah-mute')==='1'}catch(e){}
 const audio=()=>SND.wake(),sfx=(k,o)=>SND.play(k,o);
 let wasUp=false,wasGrind=false;
 SND.mute(muted);
+/* get every tune for this and the next level while the title is up */
+const readyTunes=()=>SND.ahead('raz-'+(lv+1),'raz-'+(lv+2));
+addEventListener('load',()=>setTimeout(()=>readyTunes(),1200));
 /* tune, wheels and evening air follow what is happening */
 setInterval(()=>{
   const on=state==='play',ground=on&&P.y<=0&&!P.grind&&!L().fly;
@@ -196,8 +205,8 @@ function menu(){
 }
 let cardNext=null;
 function card(title,story,news,label,next){state='card';held=false;$('ctitle').textContent=title;$('cstory').textContent=story;$('cnews').textContent=news;$('cgo').textContent=label;cardNext=next;show('card')}
-function intro(keepScore){reset(keepScore);card('LEVEL '+(lv+1)+': '+L().n,L().story,L().news,"LET'S ROLL",go)}
-function go(){state='play';show(null);say(L().n+': '+need+' DELIVERIES')}
+function intro(keepScore){readyTunes();reset(keepScore);card('LEVEL '+(lv+1)+': '+L().n,L().story,L().news,"LET'S ROLL",go)}
+function go(){readyTunes();state='play';show(null);say(L().n+': '+need+' DELIVERIES')}
 function start(){audio();endless=false;intro(false)}
 function pause(){if(state==='play'){held=false;state='paused';show('paused')}}
 function startEndless(){audio();endless=true;lv=0;area=1;reset(false);go()}
@@ -455,6 +464,7 @@ function warning(a,b){
   poly([a,b-20+bob,a+13,b+2+bob,a-13,b+2+bob],'#ffd60a',2.5);
   rr(a-1.8,b-13+bob,3.6,8,1.5,'#c80f1e',0);dot(a,b-2+bob,2,'#c80f1e');
 }
+const BIG=1.25;
 function drawObstacle(o){
   const a=o.x;
   if(o.type==='rail'){
@@ -466,10 +476,11 @@ function drawObstacle(o){
   }
   const air=o.type==='pigeon'||o.type==='cloud'||o.type==='balloon'||o.type==='ball';
   const mid=a+o.w/2,pulse=.5+.2*Math.sin(t*8);
-  if(!air){x.fillStyle='rgba(255,30,50,'+pulse+')';x.beginPath();x.ellipse(mid,2,o.w*.7+9,6,0,0,Math.PI*2);x.fill()}
-  else{const cy=-o.y-o.h/2,r=o.w*.5+18,g=x.createRadialGradient(mid,cy,4,mid,cy,r);g.addColorStop(0,'rgba(255,30,50,'+pulse+')');g.addColorStop(1,'rgba(255,30,50,0)');x.fillStyle=g;x.beginPath();x.arc(mid,cy,r,0,Math.PI*2);x.fill()}
-  RIM=true;hazardShape(o);RIM=false;hazardShape(o);
-  if(!L().fly)warning(mid,o.type==='pigeon'?-o.y-33:-o.y-o.h-18);
+  const big=air||o.type==='ice'?1:BIG;
+  if(!air){x.fillStyle='rgba(255,30,50,'+pulse+')';x.beginPath();x.ellipse(mid,4,o.w*.8+12,8,0,0,Math.PI*2);x.fill();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(mid,3,o.w*.6*big,4,0,0,Math.PI*2);x.fill()}
+  else{x.fillStyle='rgba(0,0,0,.28)';if(!L().fly){x.beginPath();x.ellipse(mid,8,o.w*.55,4,0,0,Math.PI*2);x.fill()}const cy=-o.y-o.h/2,r=o.w*.5+18,g=x.createRadialGradient(mid,cy,4,mid,cy,r);g.addColorStop(0,'rgba(255,30,50,'+pulse+')');g.addColorStop(1,'rgba(255,30,50,0)');x.fillStyle=g;x.beginPath();x.arc(mid,cy,r,0,Math.PI*2);x.fill()}
+  x.save();if(big>1){x.translate(mid,3);x.scale(big,big);x.translate(-mid,0)}RIM=true;hazardShape(o);RIM=false;hazardShape(o);x.restore();
+  if(!L().fly)warning(mid,o.type==='pigeon'?-o.y-33:-o.y-o.h*big-18);
 }
 function sneaker(a,b){rr(a-6,b-6,14,8,4,'#2f7de1');line([a-4,b+1,a+6,b+1],'#fff',2)}
 function drawRazz(){
@@ -520,6 +531,8 @@ function drawRazz(){
   rr(13,-66,15,5,2.5,'#c42f20');dot(6,-70,3.5,'#ffd23f',1.2);
   x.restore();
 }
+/* how far in front of the houses you skate */
+const LANE=17,WALK=34,lane=()=>L().fly?0:LANE;
 const wrap=(v,n)=>((v%n)+n)%n;
 function each(scroll,par,step,fn){const off=scroll*par;for(let i=-1;i<VW/step+2;i++){const n=Math.floor(off/step)+i;fn(n*step-off,n)}}
 function scenery(scroll){
@@ -548,10 +561,11 @@ function scenery(scroll){
 function ground(scroll){
   const l=L(),depth=(H-gy)/k;
   if(l.fly){x.fillStyle=l.road;x.fillRect(0,20,VW,depth);for(let r=0;r<2;r++)each(scroll,1-r*.3,46,(a,n)=>dot(a,14+r*22+wrap(n*13,8),30,r?'#e4ddfb':'#fff'));return}
-  x.fillStyle=l.walk;x.fillRect(0,0,VW,22);x.fillStyle='rgba(0,0,0,.16)';for(let a=-(scroll%(lv===1?18:60));a<VW;a+=lv===1?18:60)x.fillRect(a,0,2,22);
-  x.fillStyle=l.road;x.fillRect(0,22,VW,depth);
-  if(l.stripe){x.fillStyle=l.stripe;for(let a=-(scroll%80);a<VW;a+=80)x.fillRect(a,52,38,4)}
-  else each(scroll,1,47,(a,n)=>{dot(a,34+wrap(n*29,44),lv===1?2:3,lv===1?'#c9a86a':'#fff')});
+  x.fillStyle=l.walk;x.fillRect(0,0,VW,WALK);x.fillStyle='rgba(0,0,0,.16)';for(let a=-(scroll%(lv===1?18:60));a<VW;a+=lv===1?18:60)x.fillRect(a,0,2,WALK);
+  x.fillStyle='rgba(0,0,0,.2)';x.fillRect(0,0,VW,5);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(0,WALK-4,VW,2);
+  x.fillStyle=l.road;x.fillRect(0,WALK,VW,depth);x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,WALK,VW,4);
+  if(l.stripe){x.fillStyle=l.stripe;for(let a=-(scroll%80);a<VW;a+=80)x.fillRect(a,58,38,4)}
+  else each(scroll,1,47,(a,n)=>{dot(a,44+wrap(n*29,38),lv===1?2:3,lv===1?'#c9a86a':'#fff')});
 }
 function draw(){
   x.setTransform(dpr,0,0,dpr,0,0);
@@ -569,6 +583,7 @@ function draw(){
     if(lv===3){rr(h.x-40,-148,80,9,4,'#fff',0);rr(h.x-67,-113,134,8,4,'#fff',1)}
   }
   ground(scroll);
+  x.save();x.translate(0,lane());
   for(const o of obs)drawObstacle(o);
   for(const b of boxes){const y=-b.y-14+Math.sin(t*5+b.x*.02)*3;
     if(b.pow){const p=POWS[b.pow];dot(b.x,y,20+Math.sin(t*6)*2,p.c);dot(b.x,y,15,'#fff',1.5);x.font='20px system-ui';x.textAlign='center';x.textBaseline='middle';x.fillText(p.e,b.x,y+1);x.textBaseline='alphabetic'}
@@ -581,7 +596,7 @@ function draw(){
   for(const f of flying){x.save();x.translate(f.x,-f.y);x.rotate(f.t*14);pizzaBox(0,0,1.1);x.restore()}
   if(lv===3)for(let i=0;i<40;i++)dot(wrap(i*83-scroll*.3,VW),-wrap(i*47-t*35,240)-0,1.6,'#fff');
   for(const p of pops){x.globalAlpha=Math.min(1,p.t*2);text(p.text,Math.max(50,Math.min(VW-50,p.x)),-p.y,15,p.c)}
-  x.globalAlpha=1;x.restore();
+  x.globalAlpha=1;x.restore();x.restore();
   $('toss').classList.toggle('ready',!!tg&&pizzas>0);
   if(state!=='title'){
     text('SCORE '+score,10,26,18,'#fff','left');
